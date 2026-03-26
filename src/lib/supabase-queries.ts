@@ -1,20 +1,62 @@
 import { supabase } from "@/integrations/supabase/client";
 
-export async function fetchListings(searchQuery?: string, categoryId?: string) {
+export type SortOption = "rating" | "newest" | "price_asc" | "price_desc";
+
+export interface ListingFilters {
+  searchQuery?: string;
+  categoryId?: string;
+  minRating?: number;
+  priceRange?: string[];
+  location?: string;
+  sort?: SortOption;
+}
+
+const priceOrder: Record<string, number> = { "$": 1, "$$": 2, "$$$": 3, "$$$$": 4 };
+
+export async function fetchListings(filters: ListingFilters = {}) {
   let query = supabase
     .from("listings")
-    .select("*, categories(name, icon)")
-    .order("rating", { ascending: false });
+    .select("*, categories(name, icon)");
 
-  if (searchQuery) {
-    query = query.or(`title.ilike.%${searchQuery}%,description.ilike.%${searchQuery}%,location.ilike.%${searchQuery}%`);
+  if (filters.searchQuery) {
+    const q = filters.searchQuery;
+    query = query.or(`title.ilike.%${q}%,description.ilike.%${q}%,location.ilike.%${q}%`);
   }
-  if (categoryId) {
-    query = query.eq("category_id", categoryId);
+  if (filters.categoryId) {
+    query = query.eq("category_id", filters.categoryId);
+  }
+  if (filters.minRating && filters.minRating > 0) {
+    query = query.gte("rating", filters.minRating);
+  }
+  if (filters.priceRange && filters.priceRange.length > 0) {
+    query = query.in("price_range", filters.priceRange);
+  }
+  if (filters.location) {
+    query = query.ilike("location", `%${filters.location}%`);
+  }
+
+  // Sort
+  const sort = filters.sort || "rating";
+  if (sort === "rating") {
+    query = query.order("rating", { ascending: false });
+  } else if (sort === "newest") {
+    query = query.order("created_at", { ascending: false });
+  } else {
+    // price sorts — we'll sort client-side since price_range is text
+    query = query.order("rating", { ascending: false });
   }
 
   const { data, error } = await query;
   if (error) throw error;
+
+  // Client-side price sort
+  if (sort === "price_asc" || sort === "price_desc") {
+    data?.sort((a, b) => {
+      const diff = (priceOrder[a.price_range] || 0) - (priceOrder[b.price_range] || 0);
+      return sort === "price_asc" ? diff : -diff;
+    });
+  }
+
   return data;
 }
 
@@ -45,4 +87,14 @@ export async function fetchReviewsByListing(listingId: string) {
     .order("created_at", { ascending: false });
   if (error) throw error;
   return data;
+}
+
+export async function fetchLocations(): Promise<string[]> {
+  const { data, error } = await supabase
+    .from("listings")
+    .select("location");
+  if (error) throw error;
+  // Extract unique city/area names
+  const unique = [...new Set(data?.map((d) => d.location) || [])];
+  return unique.sort();
 }
