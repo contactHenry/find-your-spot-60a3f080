@@ -4,24 +4,56 @@ import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import CategoryGrid from "@/components/CategoryGrid";
 import ListingsGrid from "@/components/ListingsGrid";
+import SortBar from "@/components/SortBar";
+import { DesktopFilterSidebar, MobileFilterSheet } from "@/components/FilterSidebar";
 import Footer from "@/components/Footer";
-import { fetchListings, fetchCategories } from "@/lib/supabase-queries";
+import { fetchListings, fetchCategories, type SortOption } from "@/lib/supabase-queries";
 import { useDebounce } from "@/hooks/use-debounce";
 
 const Index = () => {
   const [searchInput, setSearchInput] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const debouncedSearch = useDebounce(searchInput, 300);
+  const [minRating, setMinRating] = useState(0);
+  const [selectedPrices, setSelectedPrices] = useState<string[]>([]);
+  const [locationFilter, setLocationFilter] = useState("");
+  const [sort, setSort] = useState<SortOption>("rating");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
-  const { data: categories = [], isLoading: catLoading } = useQuery({
+  const debouncedSearch = useDebounce(searchInput, 300);
+  const debouncedLocation = useDebounce(locationFilter, 300);
+
+  const { data: categories = [] } = useQuery({
     queryKey: ["categories"],
     queryFn: fetchCategories,
   });
 
-  const { data: listings = [], isLoading: listLoading } = useQuery({
-    queryKey: ["listings", debouncedSearch, selectedCategory],
-    queryFn: () => fetchListings(debouncedSearch || undefined, selectedCategory || undefined),
+  const { data: listings = [], isLoading } = useQuery({
+    queryKey: ["listings", debouncedSearch, selectedCategory, minRating, selectedPrices, debouncedLocation, sort],
+    queryFn: () => fetchListings({
+      searchQuery: debouncedSearch || undefined,
+      categoryId: selectedCategory || undefined,
+      minRating,
+      priceRange: selectedPrices.length > 0 ? selectedPrices : undefined,
+      location: debouncedLocation || undefined,
+      sort,
+    }),
   });
+
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (selectedCategory) count++;
+    if (minRating > 0) count++;
+    if (selectedPrices.length > 0) count++;
+    if (locationFilter) count++;
+    return count;
+  }, [selectedCategory, minRating, selectedPrices, locationFilter]);
+
+  const clearAllFilters = () => {
+    setSelectedCategory(null);
+    setMinRating(0);
+    setSelectedPrices([]);
+    setLocationFilter("");
+  };
 
   const title = useMemo(() => {
     if (debouncedSearch) return `Results for "${debouncedSearch}"`;
@@ -32,20 +64,63 @@ const Index = () => {
     return "Featured Listings";
   }, [debouncedSearch, selectedCategory, categories]);
 
+  const hasActiveSearch = debouncedSearch || activeFilterCount > 0;
+
+  const filterProps = {
+    categories,
+    selectedCategory,
+    onSelectCategory: setSelectedCategory,
+    minRating,
+    onMinRatingChange: setMinRating,
+    selectedPrices,
+    onPricesChange: setSelectedPrices,
+    locationFilter,
+    onLocationChange: setLocationFilter,
+    activeFilterCount,
+    onClearAll: clearAllFilters,
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar searchQuery={searchInput} onSearchChange={setSearchInput} />
       <HeroSection searchQuery={searchInput} onSearchChange={setSearchInput} />
-      <CategoryGrid
-        categories={categories}
-        selectedCategory={selectedCategory}
-        onSelectCategory={setSelectedCategory}
-      />
-      <ListingsGrid
-        listings={listings as any}
-        isLoading={listLoading}
-        title={title}
-      />
+
+      {/* Category chips (visible when no active search/filters) */}
+      {!hasActiveSearch && (
+        <CategoryGrid
+          categories={categories}
+          selectedCategory={selectedCategory}
+          onSelectCategory={setSelectedCategory}
+        />
+      )}
+
+      {/* Results section with filters */}
+      <section className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl md:text-3xl font-serif">{title}</h2>
+          <MobileFilterSheet {...filterProps} />
+        </div>
+
+        <div className="flex gap-8">
+          <DesktopFilterSidebar {...filterProps} />
+
+          <div className="flex-1 min-w-0">
+            <SortBar
+              resultCount={(listings as any[]).length}
+              sort={sort}
+              onSortChange={setSort}
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
+            />
+            <ListingsGrid
+              listings={listings as any}
+              isLoading={isLoading}
+              viewMode={viewMode}
+            />
+          </div>
+        </div>
+      </section>
+
       <div className="flex-1" />
       <Footer />
     </div>
