@@ -1,0 +1,99 @@
+import { useState } from "react";
+import { Star } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+
+interface ReviewFormProps {
+  listingId: string;
+}
+
+const ReviewForm = ({ listingId }: ReviewFormProps) => {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [rating, setRating] = useState(0);
+  const [hovered, setHovered] = useState(0);
+  const [comment, setComment] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  if (!user) {
+    return (
+      <div className="rounded-xl border bg-secondary/30 p-6 text-center space-y-3">
+        <p className="text-muted-foreground text-sm">Sign in to leave a review</p>
+        <Link to="/auth"><Button size="sm">Sign In</Button></Link>
+      </div>
+    );
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (rating === 0) { toast({ title: "Please select a rating", variant: "destructive" }); return; }
+    if (comment.trim().length < 3) { toast({ title: "Please write a comment", variant: "destructive" }); return; }
+    setSubmitting(true);
+
+    // Find the user's profile id
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("user_id", user.id)
+      .single();
+
+    const { error } = await supabase.from("reviews").insert({
+      listing_id: listingId,
+      user_id: profile?.id ?? null,
+      rating,
+      comment: comment.trim(),
+    });
+
+    setSubmitting(false);
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Review submitted!", description: "Thanks for your feedback." });
+      setRating(0);
+      setComment("");
+      queryClient.invalidateQueries({ queryKey: ["reviews", listingId] });
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="rounded-xl border bg-secondary/30 p-6 space-y-4">
+      <h3 className="font-semibold">Write a Review</h3>
+      <div className="flex gap-1">
+        {[1, 2, 3, 4, 5].map((s) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => setRating(s)}
+            onMouseEnter={() => setHovered(s)}
+            onMouseLeave={() => setHovered(0)}
+            className="transition-transform hover:scale-110"
+          >
+            <Star
+              className={`h-6 w-6 ${
+                s <= (hovered || rating) ? "fill-star text-star" : "text-border"
+              }`}
+            />
+          </button>
+        ))}
+      </div>
+      <Textarea
+        placeholder="Share your experience…"
+        value={comment}
+        onChange={(e) => setComment(e.target.value)}
+        maxLength={500}
+        rows={3}
+      />
+      <Button type="submit" disabled={submitting} size="sm">
+        {submitting ? "Submitting…" : "Submit Review"}
+      </Button>
+    </form>
+  );
+};
+
+export default ReviewForm;
