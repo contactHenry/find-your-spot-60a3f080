@@ -1,8 +1,9 @@
-import { Search, Heart, Menu, X } from "lucide-react";
+import { Search, Heart, Menu, X, LogOut, User } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 
 interface NavbarProps {
   searchQuery: string;
@@ -11,6 +12,13 @@ interface NavbarProps {
 
 const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/");
+  };
 
   return (
     <nav className="sticky top-0 z-50 border-b bg-card/80 backdrop-blur-lg">
@@ -33,10 +41,20 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
         </div>
 
         <div className="hidden md:flex items-center gap-2">
-          <Button variant="ghost" size="sm">
-            <Heart className="h-4 w-4 mr-1" /> Favorites
-          </Button>
-          <Button size="sm">Sign In</Button>
+          <Link to="/favorites">
+            <Button variant="ghost" size="sm">
+              <Heart className="h-4 w-4 mr-1" /> Favorites
+            </Button>
+          </Link>
+          {user ? (
+            <Button variant="outline" size="sm" onClick={handleSignOut}>
+              <LogOut className="h-4 w-4 mr-1" /> Sign Out
+            </Button>
+          ) : (
+            <Link to="/auth">
+              <Button size="sm">Sign In</Button>
+            </Link>
+          )}
         </div>
 
         <Button
@@ -61,10 +79,20 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
             />
           </div>
           <div className="flex gap-2">
-            <Button variant="ghost" size="sm" className="flex-1">
-              <Heart className="h-4 w-4 mr-1" /> Favorites
-            </Button>
-            <Button size="sm" className="flex-1">Sign In</Button>
+            <Link to="/favorites" className="flex-1">
+              <Button variant="ghost" size="sm" className="w-full">
+                <Heart className="h-4 w-4 mr-1" /> Favorites
+              </Button>
+            </Link>
+            {user ? (
+              <Button variant="outline" size="sm" className="flex-1" onClick={handleSignOut}>
+                <LogOut className="h-4 w-4 mr-1" /> Sign Out
+              </Button>
+            ) : (
+              <Link to="/auth" className="flex-1">
+                <Button size="sm" className="w-full">Sign In</Button>
+              </Link>
+            )}
           </div>
         </div>
       )}

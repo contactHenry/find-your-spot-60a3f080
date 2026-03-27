@@ -1,15 +1,20 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, MapPin, Heart, Mail, Share2, Clock } from "lucide-react";
+import { ArrowLeft, MapPin, Heart, Share2, Clock } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import StarRating from "@/components/StarRating";
 import ListingCard from "@/components/ListingCard";
+import ReviewForm from "@/components/ReviewForm";
+import ContactDialog from "@/components/ContactDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import { useFavorites } from "@/hooks/useFavorites";
 import { fetchListingById, fetchReviewsByListing, fetchListings } from "@/lib/supabase-queries";
 import { format } from "date-fns";
 
@@ -28,6 +33,12 @@ const RatingBar = ({ stars, count, total }: { stars: number; count: number; tota
 
 const ListingDetail = () => {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
+  const { favoriteIds, toggleFavorite, isToggling } = useFavorites();
+  const { toast } = useToast();
+  const navigate = useNavigate();
+
+  const isFavorited = id ? favoriteIds.includes(id) : false;
 
   const { data: listing, isLoading } = useQuery({
     queryKey: ["listing", id],
@@ -48,11 +59,24 @@ const ListingDetail = () => {
     select: (data) => data?.filter((l) => l.id !== id).slice(0, 4) ?? [],
   });
 
-  // Rating breakdown
   const ratingBreakdown = [5, 4, 3, 2, 1].map((stars) => ({
     stars,
     count: reviews.filter((r) => Math.round(r.rating) === stars).length,
   }));
+
+  const handleFavorite = () => {
+    if (!user) { navigate("/auth"); return; }
+    if (id) toggleFavorite(id);
+  };
+
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast({ title: "Link copied!" });
+    } catch {
+      toast({ title: "Couldn't copy link", variant: "destructive" });
+    }
+  };
 
   if (isLoading) {
     return (
@@ -74,9 +98,7 @@ const ListingDetail = () => {
         <Navbar searchQuery="" onSearchChange={() => {}} />
         <div className="container mx-auto px-4 py-20 text-center">
           <h1 className="text-2xl font-serif mb-4">Listing not found</h1>
-          <Link to="/">
-            <Button variant="outline">Back to Home</Button>
-          </Link>
+          <Link to="/"><Button variant="outline">Back to Home</Button></Link>
         </div>
       </div>
     );
@@ -86,25 +108,16 @@ const ListingDetail = () => {
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar searchQuery="" onSearchChange={() => {}} />
 
-      {/* Back link */}
       <div className="container mx-auto px-4 pt-6">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to listings
+        <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <ArrowLeft className="h-4 w-4" /> Back to listings
         </Link>
       </div>
 
       {/* Hero Image */}
       <div className="container mx-auto px-4 mt-4">
         <div className="relative w-full h-64 sm:h-80 md:h-[420px] rounded-2xl overflow-hidden">
-          <img
-            src={listing.image_url}
-            alt={listing.title}
-            className="w-full h-full object-cover"
-          />
+          <img src={listing.image_url} alt={listing.title} className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
           <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
             <div>
@@ -127,13 +140,11 @@ const ListingDetail = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main content */}
           <div className="lg:col-span-2 space-y-8">
-            {/* Quick info */}
             <div className="flex flex-wrap items-center gap-4">
               <StarRating rating={listing.rating} />
               <span className="text-muted-foreground">·</span>
               <div className="flex items-center gap-1.5 text-muted-foreground">
-                <MapPin className="h-4 w-4" />
-                <span>{listing.location}</span>
+                <MapPin className="h-4 w-4" /><span>{listing.location}</span>
               </div>
               <span className="text-muted-foreground">·</span>
               <span className="text-muted-foreground">{reviews.length} reviews</span>
@@ -141,13 +152,11 @@ const ListingDetail = () => {
 
             <Separator />
 
-            {/* Overview */}
             <section>
               <h2 className="text-xl font-serif mb-4">Overview</h2>
               <p className="text-muted-foreground leading-relaxed">{listing.description}</p>
             </section>
 
-            {/* Key Highlights */}
             <section className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               {[
                 { label: "Price Range", value: listing.price_range },
@@ -169,11 +178,15 @@ const ListingDetail = () => {
                 Reviews <span className="text-muted-foreground font-sans text-base">({reviews.length})</span>
               </h2>
 
-              {/* Rating breakdown */}
               <div className="mb-6 max-w-xs space-y-1.5">
                 {ratingBreakdown.map((r) => (
                   <RatingBar key={r.stars} stars={r.stars} count={r.count} total={reviews.length} />
                 ))}
+              </div>
+
+              {/* Review Form */}
+              <div className="mb-8">
+                <ReviewForm listingId={id!} />
               </div>
 
               <div className="space-y-6">
@@ -186,9 +199,7 @@ const ListingDetail = () => {
                     </Avatar>
                     <div className="flex-1 space-y-1">
                       <div className="flex items-center justify-between">
-                        <p className="font-medium text-sm">
-                          {(review.profiles as any)?.name ?? "Anonymous"}
-                        </p>
+                        <p className="font-medium text-sm">{(review.profiles as any)?.name ?? "Anonymous"}</p>
                         <div className="flex items-center gap-1 text-xs text-muted-foreground">
                           <Clock className="h-3 w-3" />
                           {format(new Date(review.created_at), "MMM d, yyyy")}
@@ -200,7 +211,7 @@ const ListingDetail = () => {
                   </div>
                 ))}
                 {reviews.length === 0 && (
-                  <p className="text-muted-foreground text-sm">No reviews yet.</p>
+                  <p className="text-muted-foreground text-sm">No reviews yet. Be the first!</p>
                 )}
               </div>
             </section>
@@ -214,23 +225,25 @@ const ListingDetail = () => {
                 <StarRating rating={listing.rating} />
               </div>
               <Separator />
-              <Button className="w-full gap-2" size="lg">
-                <Mail className="h-4 w-4" />
-                Get in Touch
+              <ContactDialog listingTitle={listing.title} />
+              <Button
+                variant="outline"
+                className={`w-full gap-2 ${isFavorited ? "border-primary text-primary" : ""}`}
+                size="lg"
+                onClick={handleFavorite}
+                disabled={isToggling}
+              >
+                <Heart className={`h-4 w-4 ${isFavorited ? "fill-primary" : ""}`} />
+                {isFavorited ? "Saved" : "Save to Favorites"}
               </Button>
-              <Button variant="outline" className="w-full gap-2" size="lg">
-                <Heart className="h-4 w-4" />
-                Save to Favorites
-              </Button>
-              <Button variant="ghost" className="w-full gap-2">
-                <Share2 className="h-4 w-4" />
-                Share
+              <Button variant="ghost" className="w-full gap-2" onClick={handleShare}>
+                <Share2 className="h-4 w-4" /> Share
               </Button>
             </div>
           </div>
         </div>
 
-        {/* Related listings */}
+        {/* Related */}
         {related.length > 0 && (
           <section className="mt-16">
             <Separator className="mb-8" />
