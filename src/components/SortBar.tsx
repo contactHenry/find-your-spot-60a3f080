@@ -15,12 +15,13 @@ const SortBar = ({ resultCount, sort, onSortChange, viewMode, onViewModeChange }
   return (
     <div className="flex items-center justify-between gap-4 mb-6">
       <p className="text-sm text-muted-foreground">
-        <span className="font-semibold text-foreground">{resultCount}</span> result{resultCount !== 1 ? "s" : ""}
+        <span className="font-semibold text-foreground">{resultCount}</span>{" "}
+        result{resultCount !== 1 ? "s" : ""}
       </p>
       <div className="flex items-center gap-2">
         <Select value={sort} onValueChange={(v) => onSortChange(v as SortOption)}>
-          <SelectTrigger className="w-[160px] h-9 bg-secondary border-0 text-sm">
-            <ArrowUpDown className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
+          <SelectTrigger className="w-[160px] h-9 bg-secondary border-0 text-xs rounded-full">
+            <ArrowUpDown className="h-3 w-3 mr-1 text-muted-foreground" />
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -30,7 +31,7 @@ const SortBar = ({ resultCount, sort, onSortChange, viewMode, onViewModeChange }
             <SelectItem value="price_desc">Price: High → Low</SelectItem>
           </SelectContent>
         </Select>
-        <div className="hidden sm:flex border rounded-lg overflow-hidden">
+        <div className="hidden sm:flex rounded-full border overflow-hidden">
           <Button
             variant="ghost"
             size="icon"

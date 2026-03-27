@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import CategoryGrid from "@/components/CategoryGrid";
+import TrustStrip from "@/components/TrustStrip";
 import ListingsGrid from "@/components/ListingsGrid";
 import SortBar from "@/components/SortBar";
 import { DesktopFilterSidebar, MobileFilterSheet } from "@/components/FilterSidebar";
@@ -61,7 +62,7 @@ const Index = () => {
       const cat = categories.find((c) => c.id === selectedCategory);
       return cat ? cat.name : "Listings";
     }
-    return "Featured Listings";
+    return "Featured";
   }, [debouncedSearch, selectedCategory, categories]);
 
   const hasActiveSearch = debouncedSearch || activeFilterCount > 0;
@@ -81,11 +82,10 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-background">
       <Navbar searchQuery={searchInput} onSearchChange={setSearchInput} />
       <HeroSection searchQuery={searchInput} onSearchChange={setSearchInput} />
 
-      {/* Category chips (visible when no active search/filters) */}
       {!hasActiveSearch && (
         <CategoryGrid
           categories={categories}
@@ -94,14 +94,21 @@ const Index = () => {
         />
       )}
 
-      {/* Results section with filters */}
-      <section className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl md:text-3xl font-serif">{title}</h2>
+      {!hasActiveSearch && <TrustStrip />}
+
+      {/* Results section */}
+      <section className="container mx-auto px-4 py-12">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h2 className="text-2xl md:text-3xl font-serif">{title}</h2>
+            {!hasActiveSearch && (
+              <p className="text-sm text-muted-foreground mt-1">Hand-picked places you'll love</p>
+            )}
+          </div>
           <MobileFilterSheet {...filterProps} />
         </div>
 
-        <div className="flex gap-8">
+        <div className="flex gap-10">
           <DesktopFilterSidebar {...filterProps} />
 
           <div className="flex-1 min-w-0">

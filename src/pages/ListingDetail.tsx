@@ -20,14 +20,14 @@ import { format } from "date-fns";
 
 const RatingBar = ({ stars, count, total }: { stars: number; count: number; total: number }) => (
   <div className="flex items-center gap-2 text-sm">
-    <span className="w-8 text-muted-foreground">{stars}★</span>
-    <div className="flex-1 h-2 rounded-full bg-secondary overflow-hidden">
+    <span className="w-6 text-muted-foreground text-xs">{stars}★</span>
+    <div className="flex-1 h-1.5 rounded-full bg-secondary overflow-hidden">
       <div
-        className="h-full rounded-full bg-star transition-all"
+        className="h-full rounded-full bg-foreground transition-all"
         style={{ width: total > 0 ? `${(count / total) * 100}%` : "0%" }}
       />
     </div>
-    <span className="w-8 text-right text-muted-foreground">{count}</span>
+    <span className="w-6 text-right text-xs text-muted-foreground">{count}</span>
   </div>
 );
 
@@ -80,13 +80,13 @@ const ListingDetail = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex flex-col">
+      <div className="min-h-screen flex flex-col bg-background">
         <Navbar searchQuery="" onSearchChange={() => {}} />
         <div className="container mx-auto px-4 py-8 space-y-6">
-          <Skeleton className="h-8 w-32" />
-          <Skeleton className="h-[400px] w-full rounded-2xl" />
-          <Skeleton className="h-10 w-2/3" />
-          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-6 w-32 rounded-full" />
+          <Skeleton className="h-[420px] w-full rounded-2xl" />
+          <Skeleton className="h-8 w-2/3 rounded-full" />
+          <Skeleton className="h-20 w-full rounded-2xl" />
         </div>
       </div>
     );
@@ -94,11 +94,11 @@ const ListingDetail = () => {
 
   if (!listing) {
     return (
-      <div className="min-h-screen flex flex-col">
+      <div className="min-h-screen flex flex-col bg-background">
         <Navbar searchQuery="" onSearchChange={() => {}} />
-        <div className="container mx-auto px-4 py-20 text-center">
+        <div className="container mx-auto px-4 py-24 text-center">
           <h1 className="text-2xl font-serif mb-4">Listing not found</h1>
-          <Link to="/"><Button variant="outline">Back to Home</Button></Link>
+          <Link to="/"><Button variant="outline" className="rounded-full">Back to Home</Button></Link>
         </div>
       </div>
     );
@@ -116,56 +116,59 @@ const ListingDetail = () => {
 
       {/* Hero Image */}
       <div className="container mx-auto px-4 mt-4">
-        <div className="relative w-full h-64 sm:h-80 md:h-[420px] rounded-2xl overflow-hidden">
+        <div className="relative w-full h-64 sm:h-80 md:h-[460px] rounded-2xl overflow-hidden">
           <img src={listing.image_url} alt={listing.title} className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-          <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
+          <div className="absolute bottom-8 left-8 right-8 flex items-end justify-between">
             <div>
-              <Badge className="mb-2 bg-card/90 text-foreground backdrop-blur-sm border-0">
+              <Badge className="mb-3 bg-card/90 text-foreground backdrop-blur-md border-0 rounded-full px-3 py-1 text-xs font-medium shadow-soft">
                 {listing.categories?.name}
               </Badge>
-              <h1 className="text-2xl md:text-4xl font-serif text-white drop-shadow-lg">
+              <h1 className="text-3xl md:text-5xl font-serif text-white drop-shadow-lg">
                 {listing.title}
               </h1>
             </div>
-            <Badge className="bg-card/90 text-foreground backdrop-blur-sm border-0 text-lg px-3 py-1">
+            <span className="text-2xl font-serif text-white drop-shadow-lg">
               {listing.price_range}
-            </Badge>
+            </span>
           </div>
         </div>
       </div>
 
       {/* Content */}
-      <div className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main content */}
-          <div className="lg:col-span-2 space-y-8">
-            <div className="flex flex-wrap items-center gap-4">
+      <div className="container mx-auto px-4 py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+          {/* Main */}
+          <div className="lg:col-span-2 space-y-10">
+            {/* Quick info */}
+            <div className="flex flex-wrap items-center gap-4 text-sm">
               <StarRating rating={listing.rating} />
-              <span className="text-muted-foreground">·</span>
+              <span className="text-border">·</span>
               <div className="flex items-center gap-1.5 text-muted-foreground">
                 <MapPin className="h-4 w-4" /><span>{listing.location}</span>
               </div>
-              <span className="text-muted-foreground">·</span>
+              <span className="text-border">·</span>
               <span className="text-muted-foreground">{reviews.length} reviews</span>
             </div>
 
             <Separator />
 
+            {/* Overview */}
             <section>
               <h2 className="text-xl font-serif mb-4">Overview</h2>
-              <p className="text-muted-foreground leading-relaxed">{listing.description}</p>
+              <p className="text-muted-foreground leading-relaxed text-[15px]">{listing.description}</p>
             </section>
 
+            {/* Highlights */}
             <section className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               {[
                 { label: "Price Range", value: listing.price_range },
                 { label: "Category", value: listing.categories?.name ?? "—" },
                 { label: "Rating", value: `${listing.rating} / 5` },
               ].map((h) => (
-                <div key={h.label} className="rounded-xl bg-secondary/50 p-4">
-                  <p className="text-xs text-muted-foreground mb-1">{h.label}</p>
-                  <p className="font-semibold">{h.value}</p>
+                <div key={h.label} className="rounded-2xl bg-secondary/60 p-5">
+                  <p className="text-xs text-muted-foreground mb-1 uppercase tracking-wider">{h.label}</p>
+                  <p className="font-semibold text-lg">{h.value}</p>
                 </div>
               ))}
             </section>
@@ -175,38 +178,36 @@ const ListingDetail = () => {
             {/* Reviews */}
             <section>
               <h2 className="text-xl font-serif mb-6">
-                Reviews <span className="text-muted-foreground font-sans text-base">({reviews.length})</span>
+                Reviews <span className="text-muted-foreground font-sans text-sm">({reviews.length})</span>
               </h2>
 
-              <div className="mb-6 max-w-xs space-y-1.5">
+              <div className="mb-8 max-w-xs space-y-2">
                 {ratingBreakdown.map((r) => (
                   <RatingBar key={r.stars} stars={r.stars} count={r.count} total={reviews.length} />
                 ))}
               </div>
 
-              {/* Review Form */}
-              <div className="mb-8">
+              <div className="mb-10">
                 <ReviewForm listingId={id!} />
               </div>
 
-              <div className="space-y-6">
+              <div className="space-y-8">
                 {reviews.map((review) => (
                   <div key={review.id} className="flex gap-4">
-                    <Avatar className="h-10 w-10 shrink-0">
-                      <AvatarFallback className="bg-primary/10 text-primary text-sm">
+                    <Avatar className="h-9 w-9 shrink-0">
+                      <AvatarFallback className="bg-secondary text-foreground text-xs font-medium">
                         {(review.profiles as any)?.name?.charAt(0)?.toUpperCase() ?? "U"}
                       </AvatarFallback>
                     </Avatar>
-                    <div className="flex-1 space-y-1">
+                    <div className="flex-1 space-y-1.5">
                       <div className="flex items-center justify-between">
                         <p className="font-medium text-sm">{(review.profiles as any)?.name ?? "Anonymous"}</p>
-                        <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                          <Clock className="h-3 w-3" />
+                        <span className="text-xs text-muted-foreground">
                           {format(new Date(review.created_at), "MMM d, yyyy")}
-                        </div>
+                        </span>
                       </div>
                       <StarRating rating={review.rating} />
-                      <p className="text-sm text-muted-foreground">{review.comment}</p>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{review.comment}</p>
                     </div>
                   </div>
                 ))}
@@ -218,25 +219,27 @@ const ListingDetail = () => {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-4">
-            <div className="sticky top-24 space-y-4 rounded-2xl border bg-card p-6">
+          <div>
+            <div className="sticky top-[88px] space-y-4 rounded-2xl border border-border/60 bg-card p-6 shadow-card">
               <div className="text-center space-y-2">
-                <p className="text-2xl font-serif">{listing.title}</p>
-                <StarRating rating={listing.rating} />
+                <p className="text-xl font-serif">{listing.title}</p>
+                <div className="flex justify-center">
+                  <StarRating rating={listing.rating} />
+                </div>
               </div>
               <Separator />
               <ContactDialog listingTitle={listing.title} />
               <Button
                 variant="outline"
-                className={`w-full gap-2 ${isFavorited ? "border-primary text-primary" : ""}`}
+                className={`w-full gap-2 rounded-xl ${isFavorited ? "border-accent text-accent" : ""}`}
                 size="lg"
                 onClick={handleFavorite}
                 disabled={isToggling}
               >
-                <Heart className={`h-4 w-4 ${isFavorited ? "fill-primary" : ""}`} />
+                <Heart className={`h-4 w-4 transition-all ${isFavorited ? "fill-accent text-accent" : ""}`} />
                 {isFavorited ? "Saved" : "Save to Favorites"}
               </Button>
-              <Button variant="ghost" className="w-full gap-2" onClick={handleShare}>
+              <Button variant="ghost" className="w-full gap-2 rounded-xl" onClick={handleShare}>
                 <Share2 className="h-4 w-4" /> Share
               </Button>
             </div>
@@ -245,9 +248,10 @@ const ListingDetail = () => {
 
         {/* Related */}
         {related.length > 0 && (
-          <section className="mt-16">
-            <Separator className="mb-8" />
-            <h2 className="text-xl font-serif mb-6">Similar Listings</h2>
+          <section className="mt-20">
+            <Separator className="mb-10" />
+            <h2 className="text-xl font-serif mb-2">Similar Listings</h2>
+            <p className="text-sm text-muted-foreground mb-8">You might also like these</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {related.map((item, i) => (
                 <Link key={item.id} to={`/listing/${item.id}`}>

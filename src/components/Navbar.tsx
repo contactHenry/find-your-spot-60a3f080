@@ -1,8 +1,9 @@
-import { Search, Heart, Menu, X, LogOut, User } from "lucide-react";
+import { Search, Heart, Menu, X, LogOut } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/useAuth";
 
 interface NavbarProps {
@@ -21,38 +22,48 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
   };
 
   return (
-    <nav className="sticky top-0 z-50 border-b bg-card/80 backdrop-blur-lg">
-      <div className="container mx-auto flex h-16 items-center justify-between gap-4 px-4">
-        <Link to="/" className="flex items-center gap-2 shrink-0">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
-            <span className="text-lg font-bold text-primary-foreground">D</span>
+    <nav className="sticky top-0 z-50 border-b bg-card/95 backdrop-blur-xl">
+      <div className="container mx-auto flex h-[72px] items-center justify-between gap-6 px-4">
+        {/* Logo */}
+        <Link to="/" className="flex items-center gap-2.5 shrink-0">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent">
+            <span className="text-sm font-bold text-accent-foreground">D</span>
           </div>
-          <span className="font-serif text-xl hidden sm:block">Discover</span>
+          <span className="font-serif text-xl tracking-tight hidden sm:block">Discover</span>
         </Link>
 
-        <div className="relative flex-1 max-w-md hidden md:block">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        {/* Center search */}
+        <div className="relative flex-1 max-w-xl hidden md:block">
+          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search businesses, locations..."
-            className="pl-9 bg-secondary border-0"
+            placeholder="Search services, places, or experiences..."
+            className="h-11 pl-11 rounded-full bg-secondary border-0 text-sm placeholder:text-muted-foreground/70 focus-visible:ring-1 focus-visible:ring-foreground/20"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
           />
         </div>
 
-        <div className="hidden md:flex items-center gap-2">
+        {/* Right actions */}
+        <div className="hidden md:flex items-center gap-1">
           <Link to="/favorites">
-            <Button variant="ghost" size="sm">
-              <Heart className="h-4 w-4 mr-1" /> Favorites
+            <Button variant="ghost" size="sm" className="rounded-full gap-1.5 text-sm font-normal">
+              <Heart className="h-4 w-4" /> Favorites
             </Button>
           </Link>
           {user ? (
-            <Button variant="outline" size="sm" onClick={handleSignOut}>
-              <LogOut className="h-4 w-4 mr-1" /> Sign Out
-            </Button>
+            <div className="flex items-center gap-2 ml-1">
+              <Avatar className="h-8 w-8 cursor-pointer">
+                <AvatarFallback className="bg-secondary text-foreground text-xs font-medium">
+                  {user.email?.charAt(0)?.toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <Button variant="ghost" size="sm" onClick={handleSignOut} className="rounded-full text-sm font-normal">
+                <LogOut className="h-4 w-4" />
+              </Button>
+            </div>
           ) : (
             <Link to="/auth">
-              <Button size="sm">Sign In</Button>
+              <Button size="sm" className="rounded-full px-5 text-sm font-medium">Sign In</Button>
             </Link>
           )}
         </div>
@@ -60,7 +71,7 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
         <Button
           variant="ghost"
           size="icon"
-          className="md:hidden"
+          className="md:hidden rounded-full"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         >
           {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -68,29 +79,29 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
       </div>
 
       {mobileMenuOpen && (
-        <div className="border-t bg-card p-4 md:hidden space-y-3">
+        <div className="border-t bg-card p-4 md:hidden space-y-3 animate-fade-in">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search businesses..."
-              className="pl-9 bg-secondary border-0"
+              placeholder="Search..."
+              className="h-11 pl-11 rounded-full bg-secondary border-0"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
             />
           </div>
           <div className="flex gap-2">
             <Link to="/favorites" className="flex-1">
-              <Button variant="ghost" size="sm" className="w-full">
-                <Heart className="h-4 w-4 mr-1" /> Favorites
+              <Button variant="outline" size="sm" className="w-full rounded-full">
+                <Heart className="h-4 w-4 mr-1.5" /> Favorites
               </Button>
             </Link>
             {user ? (
-              <Button variant="outline" size="sm" className="flex-1" onClick={handleSignOut}>
-                <LogOut className="h-4 w-4 mr-1" /> Sign Out
+              <Button variant="outline" size="sm" className="flex-1 rounded-full" onClick={handleSignOut}>
+                <LogOut className="h-4 w-4 mr-1.5" /> Sign Out
               </Button>
             ) : (
               <Link to="/auth" className="flex-1">
-                <Button size="sm" className="w-full">Sign In</Button>
+                <Button size="sm" className="w-full rounded-full">Sign In</Button>
               </Link>
             )}
           </div>
