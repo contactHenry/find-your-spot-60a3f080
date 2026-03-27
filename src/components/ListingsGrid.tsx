@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import ListingCard from "./ListingCard";
 import ListingCardHorizontal from "./ListingCardHorizontal";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -52,7 +53,9 @@ const ListingsGrid = ({ listings, isLoading, viewMode = "grid" }: ListingsGridPr
     return (
       <div className="flex flex-col gap-4">
         {listings.map((listing, i) => (
-          <ListingCardHorizontal key={listing.id} listing={listing} index={i} />
+          <Link key={listing.id} to={`/listing/${listing.id}`}>
+            <ListingCardHorizontal listing={listing} index={i} />
+          </Link>
         ))}
       </div>
     );
@@ -61,7 +64,9 @@ const ListingsGrid = ({ listings, isLoading, viewMode = "grid" }: ListingsGridPr
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
       {listings.map((listing, i) => (
-        <ListingCard key={listing.id} listing={listing} index={i} />
+        <Link key={listing.id} to={`/listing/${listing.id}`}>
+          <ListingCard listing={listing} index={i} />
+        </Link>
       ))}
     </div>
   );
