@@ -23,9 +23,9 @@ const ReviewForm = ({ listingId }: ReviewFormProps) => {
 
   if (!user) {
     return (
-      <div className="rounded-xl border bg-secondary/30 p-6 text-center space-y-3">
+      <div className="rounded-2xl border border-border/60 bg-secondary/40 p-6 text-center space-y-3">
         <p className="text-muted-foreground text-sm">Sign in to leave a review</p>
-        <Link to="/auth"><Button size="sm">Sign In</Button></Link>
+        <Link to="/auth"><Button size="sm" className="rounded-full px-6">Sign In</Button></Link>
       </div>
     );
   }
@@ -36,7 +36,6 @@ const ReviewForm = ({ listingId }: ReviewFormProps) => {
     if (comment.trim().length < 3) { toast({ title: "Please write a comment", variant: "destructive" }); return; }
     setSubmitting(true);
 
-    // Find the user's profile id
     const { data: profile } = await supabase
       .from("profiles")
       .select("id")
@@ -62,8 +61,8 @@ const ReviewForm = ({ listingId }: ReviewFormProps) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-xl border bg-secondary/30 p-6 space-y-4">
-      <h3 className="font-semibold">Write a Review</h3>
+    <form onSubmit={handleSubmit} className="rounded-2xl border border-border/60 bg-secondary/40 p-6 space-y-4">
+      <h3 className="font-semibold text-sm">Write a Review</h3>
       <div className="flex gap-1">
         {[1, 2, 3, 4, 5].map((s) => (
           <button
@@ -72,10 +71,10 @@ const ReviewForm = ({ listingId }: ReviewFormProps) => {
             onClick={() => setRating(s)}
             onMouseEnter={() => setHovered(s)}
             onMouseLeave={() => setHovered(0)}
-            className="transition-transform hover:scale-110"
+            className="transition-transform duration-200 hover:scale-125"
           >
             <Star
-              className={`h-6 w-6 ${
+              className={`h-6 w-6 transition-colors ${
                 s <= (hovered || rating) ? "fill-star text-star" : "text-border"
               }`}
             />
@@ -88,8 +87,9 @@ const ReviewForm = ({ listingId }: ReviewFormProps) => {
         onChange={(e) => setComment(e.target.value)}
         maxLength={500}
         rows={3}
+        className="rounded-xl resize-none"
       />
-      <Button type="submit" disabled={submitting} size="sm">
+      <Button type="submit" disabled={submitting} size="sm" className="rounded-full px-6">
         {submitting ? "Submitting…" : "Submit Review"}
       </Button>
     </form>

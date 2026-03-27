@@ -47,11 +47,14 @@ const Auth = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar searchQuery="" onSearchChange={() => {}} />
-      <div className="container mx-auto flex items-center justify-center px-4 py-20">
-        <div className="w-full max-w-sm space-y-6">
+      <div className="container mx-auto flex items-center justify-center px-4 py-24">
+        <div className="w-full max-w-sm space-y-8">
           <div className="text-center space-y-2">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent mx-auto mb-4">
+              <span className="text-lg font-bold text-accent-foreground">D</span>
+            </div>
             <h1 className="text-3xl font-serif">{isLogin ? "Welcome Back" : "Create Account"}</h1>
-            <p className="text-muted-foreground text-sm">
+            <p className="text-sm text-muted-foreground">
               {isLogin ? "Sign in to save favorites and leave reviews" : "Join to start discovering great places"}
             </p>
           </div>
@@ -59,26 +62,26 @@ const Auth = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             {!isLogin && (
               <div className="space-y-2">
-                <Label htmlFor="name">Name</Label>
-                <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required placeholder="Your name" />
+                <Label htmlFor="name" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Name</Label>
+                <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required placeholder="Your name" className="h-11 rounded-xl" />
               </div>
             )}
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="you@example.com" />
+              <Label htmlFor="email" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Email</Label>
+              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="you@example.com" className="h-11 rounded-xl" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••••" minLength={6} />
+              <Label htmlFor="password" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Password</Label>
+              <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••••" minLength={6} className="h-11 rounded-xl" />
             </div>
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button type="submit" className="w-full h-11 rounded-xl text-sm font-medium" disabled={loading}>
               {loading ? "Loading…" : isLogin ? "Sign In" : "Sign Up"}
             </Button>
           </form>
 
           <p className="text-center text-sm text-muted-foreground">
             {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
-            <button onClick={() => setIsLogin(!isLogin)} className="text-primary hover:underline font-medium">
+            <button onClick={() => setIsLogin(!isLogin)} className="text-foreground hover:underline font-medium">
               {isLogin ? "Sign Up" : "Sign In"}
             </button>
           </p>

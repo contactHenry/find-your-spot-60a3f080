@@ -24,7 +24,6 @@ const ContactDialog = ({ listingTitle }: ContactDialogProps) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSending(true);
-    // Simulate sending
     await new Promise((r) => setTimeout(r, 800));
     setSending(false);
     setOpen(false);
@@ -35,29 +34,29 @@ const ContactDialog = ({ listingTitle }: ContactDialogProps) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="w-full gap-2" size="lg">
+        <Button className="w-full gap-2 rounded-xl" size="lg">
           <Mail className="h-4 w-4" />
           Get in Touch
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md rounded-2xl">
         <DialogHeader>
-          <DialogTitle className="font-serif">Contact about {listingTitle}</DialogTitle>
+          <DialogTitle className="font-serif text-lg">Contact about {listingTitle}</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 mt-2">
           <div className="space-y-2">
-            <Label htmlFor="contact-name">Name</Label>
-            <Input id="contact-name" value={name} onChange={(e) => setName(e.target.value)} required placeholder="Your name" />
+            <Label htmlFor="contact-name" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Name</Label>
+            <Input id="contact-name" value={name} onChange={(e) => setName(e.target.value)} required placeholder="Your name" className="h-11 rounded-xl" />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="contact-email">Email</Label>
-            <Input id="contact-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="you@example.com" />
+            <Label htmlFor="contact-email" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Email</Label>
+            <Input id="contact-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="you@example.com" className="h-11 rounded-xl" />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="contact-msg">Message</Label>
-            <Textarea id="contact-msg" value={message} onChange={(e) => setMessage(e.target.value)} required placeholder="I'd like to learn more about…" rows={3} maxLength={500} />
+            <Label htmlFor="contact-msg" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Message</Label>
+            <Textarea id="contact-msg" value={message} onChange={(e) => setMessage(e.target.value)} required placeholder="I'd like to learn more about…" rows={3} maxLength={500} className="rounded-xl resize-none" />
           </div>
-          <Button type="submit" className="w-full gap-2" disabled={sending}>
+          <Button type="submit" className="w-full gap-2 rounded-xl h-11" disabled={sending}>
             <Send className="h-4 w-4" />
             {sending ? "Sending…" : "Send Inquiry"}
           </Button>
