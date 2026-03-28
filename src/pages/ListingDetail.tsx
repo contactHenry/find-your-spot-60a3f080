@@ -81,7 +81,7 @@ const ListingDetail = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col bg-background">
-        <Navbar searchQuery="" onSearchChange={() => {}} />
+        <Navbar />
         <div className="container mx-auto px-4 py-8 space-y-6">
           <Skeleton className="h-6 w-32 rounded-full" />
           <Skeleton className="h-[420px] w-full rounded-2xl" />
@@ -95,7 +95,7 @@ const ListingDetail = () => {
   if (!listing) {
     return (
       <div className="min-h-screen flex flex-col bg-background">
-        <Navbar searchQuery="" onSearchChange={() => {}} />
+        <Navbar />
         <div className="container mx-auto px-4 py-24 text-center">
           <h1 className="text-2xl font-serif mb-4">Listing not found</h1>
           <Link to="/"><Button variant="outline" className="rounded-full">Back to Home</Button></Link>
@@ -106,7 +106,7 @@ const ListingDetail = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <Navbar searchQuery="" onSearchChange={() => {}} />
+      <Navbar />
 
       <div className="container mx-auto px-4 pt-6">
         <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
