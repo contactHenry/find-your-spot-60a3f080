@@ -26,7 +26,7 @@ const Favorites = () => {
   if (!loading && !user) {
     return (
       <div className="min-h-screen flex flex-col bg-background">
-        <Navbar searchQuery="" onSearchChange={() => {}} />
+         <Navbar />
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center space-y-5">
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary mx-auto">
@@ -44,7 +44,7 @@ const Favorites = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <Navbar searchQuery="" onSearchChange={() => {}} />
+      <Navbar />
       <div className="container mx-auto px-4 py-10">
         <h1 className="text-3xl font-serif mb-2">Your Favorites</h1>
         <p className="text-sm text-muted-foreground mb-8">Listings you've saved for later</p>

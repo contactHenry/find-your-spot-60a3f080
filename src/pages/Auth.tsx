@@ -46,7 +46,7 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar searchQuery="" onSearchChange={() => {}} />
+      <Navbar />
       <div className="container mx-auto flex items-center justify-center px-4 py-24">
         <div className="w-full max-w-sm space-y-8">
           <div className="text-center space-y-2">

@@ -25,16 +25,16 @@ const ListingsGrid = ({ listings, isLoading, viewMode = "grid" }: ListingsGridPr
   if (isLoading) {
     return (
       <div className={viewMode === "grid"
-        ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
-        : "flex flex-col gap-5"
+        ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"
+        : "flex flex-col gap-4"
       }>
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className={viewMode === "grid" ? "space-y-3" : "flex gap-5"}>
-            <Skeleton className={viewMode === "grid" ? "aspect-[4/3] rounded-2xl" : "h-36 w-48 rounded-2xl shrink-0"} />
+          <div key={i} className={viewMode === "grid" ? "space-y-3" : "flex gap-4"}>
+            <Skeleton className={viewMode === "grid" ? "aspect-[4/3] rounded-lg" : "h-36 w-48 rounded-lg shrink-0"} />
             <div className="space-y-2 flex-1 pt-1">
-              <Skeleton className="h-4 w-3/4 rounded-full" />
-              <Skeleton className="h-3 w-1/2 rounded-full" />
-              <Skeleton className="h-3 w-1/3 rounded-full" />
+              <Skeleton className="h-4 w-3/4 rounded" />
+              <Skeleton className="h-3 w-1/2 rounded" />
+              <Skeleton className="h-3 w-1/3 rounded" />
             </div>
           </div>
         ))}
@@ -44,9 +44,9 @@ const ListingsGrid = ({ listings, isLoading, viewMode = "grid" }: ListingsGridPr
 
   if (listings.length === 0) {
     return (
-      <div className="py-20 text-center">
+      <div className="py-16 text-center">
         <SearchX className="h-10 w-10 mx-auto text-muted-foreground/40 mb-4" />
-        <h2 className="text-lg font-serif mb-1">No listings found</h2>
+        <h2 className="text-base font-bold mb-1">No listings found</h2>
         <p className="text-sm text-muted-foreground">Try adjusting your filters or search terms.</p>
       </div>
     );
@@ -54,7 +54,7 @@ const ListingsGrid = ({ listings, isLoading, viewMode = "grid" }: ListingsGridPr
 
   if (viewMode === "list") {
     return (
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4">
         {listings.map((listing, i) => (
           <Link key={listing.id} to={`/listing/${listing.id}`}>
             <ListingCardHorizontal listing={listing} index={i} />
@@ -65,7 +65,7 @@ const ListingsGrid = ({ listings, isLoading, viewMode = "grid" }: ListingsGridPr
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
       {listings.map((listing, i) => (
         <Link key={listing.id} to={`/listing/${listing.id}`}>
           <ListingCard listing={listing} index={i} />
