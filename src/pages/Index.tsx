@@ -2,8 +2,9 @@ import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
-import CategoryGrid from "@/components/CategoryGrid";
 import TrustStrip from "@/components/TrustStrip";
+import OffersStrip from "@/components/OffersStrip";
+import CategoryGrid from "@/components/CategoryGrid";
 import ListingsGrid from "@/components/ListingsGrid";
 import SortBar from "@/components/SortBar";
 import { DesktopFilterSidebar, MobileFilterSheet } from "@/components/FilterSidebar";
@@ -62,7 +63,7 @@ const Index = () => {
       const cat = categories.find((c) => c.id === selectedCategory);
       return cat ? cat.name : "Listings";
     }
-    return "Featured";
+    return "Guests love these";
   }, [debouncedSearch, selectedCategory, categories]);
 
   const hasActiveSearch = debouncedSearch || activeFilterCount > 0;
@@ -83,8 +84,16 @@ const Index = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <Navbar searchQuery={searchInput} onSearchChange={setSearchInput} />
-      <HeroSection searchQuery={searchInput} onSearchChange={setSearchInput} />
+      <Navbar />
+      <HeroSection
+        searchQuery={searchInput}
+        onSearchChange={setSearchInput}
+        locationFilter={locationFilter}
+        onLocationChange={setLocationFilter}
+      />
+
+      {!hasActiveSearch && <TrustStrip />}
+      {!hasActiveSearch && <OffersStrip />}
 
       {!hasActiveSearch && (
         <CategoryGrid
@@ -94,41 +103,40 @@ const Index = () => {
         />
       )}
 
-      {!hasActiveSearch && <TrustStrip />}
-
-      {/* Results section */}
-      <section className="container mx-auto px-4 py-12">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h2 className="text-2xl md:text-3xl font-serif">{title}</h2>
-            {!hasActiveSearch && (
-              <p className="text-sm text-muted-foreground mt-1">Hand-picked places you'll love</p>
-            )}
+      {/* Listings section */}
+      <section id="listings" className="bg-background">
+        <div className="container mx-auto px-4 py-8">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h3 className="text-lg font-bold">{title}</h3>
+              {!hasActiveSearch && (
+                <p className="text-sm text-muted-foreground mt-0.5">Hand-picked places you'll love</p>
+              )}
+            </div>
+            <MobileFilterSheet {...filterProps} />
           </div>
-          <MobileFilterSheet {...filterProps} />
-        </div>
 
-        <div className="flex gap-10">
-          <DesktopFilterSidebar {...filterProps} />
+          <div className="flex gap-8">
+            <DesktopFilterSidebar {...filterProps} />
 
-          <div className="flex-1 min-w-0">
-            <SortBar
-              resultCount={(listings as any[]).length}
-              sort={sort}
-              onSortChange={setSort}
-              viewMode={viewMode}
-              onViewModeChange={setViewMode}
-            />
-            <ListingsGrid
-              listings={listings as any}
-              isLoading={isLoading}
-              viewMode={viewMode}
-            />
+            <div className="flex-1 min-w-0">
+              <SortBar
+                resultCount={(listings as any[]).length}
+                sort={sort}
+                onSortChange={setSort}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+              />
+              <ListingsGrid
+                listings={listings as any}
+                isLoading={isLoading}
+                viewMode={viewMode}
+              />
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="flex-1" />
       <Footer />
     </div>
   );

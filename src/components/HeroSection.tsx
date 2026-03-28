@@ -1,37 +1,49 @@
-import { Search } from "lucide-react";
+import { Search, MapPin, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 interface HeroSectionProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
+  locationFilter: string;
+  onLocationChange: (location: string) => void;
 }
 
-const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) => {
+const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationChange }: HeroSectionProps) => {
   return (
-    <section className="relative overflow-hidden bg-secondary/40 py-24 md:py-32">
-      {/* Subtle decorative circles */}
-      <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-accent/5 blur-3xl" />
-      <div className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-secondary blur-3xl" />
-
-      <div className="container relative mx-auto px-4 text-center">
-        <p className="text-sm font-medium tracking-widest uppercase text-muted-foreground mb-4 opacity-0 animate-fade-in">
-          Find what you're looking for
-        </p>
-        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif tracking-tight mb-5 opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
-          Discover the Best
-          <span className="block mt-1 italic text-accent">Local Experiences</span>
+    <section className="bg-primary text-primary-foreground pb-10 pt-6">
+      <div className="container mx-auto px-4">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 opacity-0 animate-fade-in">
+          Find your next experience
         </h1>
-        <p className="text-base md:text-lg text-muted-foreground max-w-md mx-auto mb-10 opacity-0 animate-fade-in" style={{ animationDelay: "0.2s" }}>
-          Trusted reviews from real people. Find top-rated services near you.
+        <p className="text-primary-foreground/70 text-sm md:text-base mb-6 opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
+          Search top-rated services, places, and local businesses
         </p>
-        <div className="relative max-w-xl mx-auto opacity-0 animate-fade-in" style={{ animationDelay: "0.35s" }}>
-          <Search className="absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Search services, places, or experiences..."
-            className="h-14 pl-13 text-base rounded-full bg-card shadow-elevated border-0 ring-1 ring-border/60 focus-visible:ring-2 focus-visible:ring-foreground/20 pl-14"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-          />
+
+        {/* Multi-field search bar */}
+        <div className="flex flex-col sm:flex-row gap-2 opacity-0 animate-fade-in" style={{ animationDelay: "0.2s" }}>
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="What are you looking for?"
+              className="h-12 pl-10 bg-card text-foreground border-2 border-accent rounded-lg text-sm placeholder:text-muted-foreground focus-visible:ring-accent"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+            />
+          </div>
+          <div className="relative flex-1 sm:max-w-[240px]">
+            <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Location"
+              className="h-12 pl-10 bg-card text-foreground border-0 rounded-lg text-sm placeholder:text-muted-foreground"
+              value={locationFilter}
+              onChange={(e) => onLocationChange(e.target.value)}
+            />
+          </div>
+          <Button className="h-12 px-8 bg-accent text-accent-foreground hover:bg-accent/90 rounded-lg font-semibold text-sm">
+            <Search className="h-4 w-4 mr-2" />
+            Search
+          </Button>
         </div>
       </div>
     </section>
