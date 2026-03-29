@@ -26,9 +26,9 @@ interface CategoryGridProps {
 const CategoryGrid = ({ categories, selectedCategory, onSelectCategory }: CategoryGridProps) => {
   return (
     <section id="categories" className="bg-background">
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-10">
         <h3 className="text-lg font-bold mb-1">Browse by category</h3>
-        <p className="text-sm text-muted-foreground mb-5">Explore our curated collections</p>
+        <p className="text-sm text-muted-foreground mb-6">Explore our curated collections</p>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
           {categories.map((cat, i) => (
             <button

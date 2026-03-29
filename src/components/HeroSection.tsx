@@ -11,12 +11,12 @@ interface HeroSectionProps {
 
 const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationChange }: HeroSectionProps) => {
   return (
-    <section className="bg-primary text-primary-foreground pb-10 pt-6">
+    <section className="bg-primary text-primary-foreground py-12 md:py-16">
       <div className="container mx-auto px-4">
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 opacity-0 animate-fade-in">
           Find your next experience
         </h1>
-        <p className="text-primary-foreground/70 text-sm md:text-base mb-6 opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
+        <p className="text-primary-foreground/70 text-sm md:text-base mb-8 opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
           Search top-rated services, places, and local businesses
         </p>
 

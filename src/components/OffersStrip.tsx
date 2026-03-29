@@ -21,9 +21,9 @@ const offers = [
 
 const OffersStrip = () => (
   <section className="bg-background">
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 py-10">
       <h3 className="text-lg font-bold mb-1">Offers</h3>
-      <p className="text-sm text-muted-foreground mb-4">Promotions, deals and special offers for you</p>
+      <p className="text-sm text-muted-foreground mb-6">Promotions, deals and special offers for you</p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {offers.map((offer, i) => (
           <Card
