@@ -1,5 +1,5 @@
 const Footer = () => (
-  <footer className="border-t bg-primary text-primary-foreground py-10 mt-auto">
+  <footer className="border-t bg-primary text-primary-foreground py-12 mt-auto">
     <div className="container mx-auto px-4">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
         <div>

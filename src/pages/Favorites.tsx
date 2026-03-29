@@ -45,9 +45,9 @@ const Favorites = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
-      <div className="container mx-auto px-4 py-10">
+      <div className="container mx-auto px-4 py-12">
         <h1 className="text-3xl font-serif mb-2">Your Favorites</h1>
-        <p className="text-sm text-muted-foreground mb-8">Listings you've saved for later</p>
+        <p className="text-sm text-muted-foreground mb-10">Listings you've saved for later</p>
         {isLoading ? (
           <p className="text-muted-foreground">Loading…</p>
         ) : listings.length === 0 ? (

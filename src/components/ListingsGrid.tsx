@@ -44,7 +44,7 @@ const ListingsGrid = ({ listings, isLoading, viewMode = "grid" }: ListingsGridPr
 
   if (listings.length === 0) {
     return (
-      <div className="py-16 text-center">
+      <div className="py-20 text-center">
         <SearchX className="h-10 w-10 mx-auto text-muted-foreground/40 mb-4" />
         <h2 className="text-base font-bold mb-1">No listings found</h2>
         <p className="text-sm text-muted-foreground">Try adjusting your filters or search terms.</p>

@@ -13,7 +13,7 @@ interface SortBarProps {
 
 const SortBar = ({ resultCount, sort, onSortChange, viewMode, onViewModeChange }: SortBarProps) => {
   return (
-    <div className="flex items-center justify-between gap-4 mb-5 pb-4 border-b">
+    <div className="flex items-center justify-between gap-4 mb-6 pb-4 border-b">
       <p className="text-sm text-muted-foreground">
         <span className="font-bold text-foreground">{resultCount}</span>{" "}
         result{resultCount !== 1 ? "s" : ""} found

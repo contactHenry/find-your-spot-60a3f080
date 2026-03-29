@@ -136,10 +136,10 @@ const ListingDetail = () => {
       </div>
 
       {/* Content */}
-      <div className="container mx-auto px-4 py-10">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+      <div className="container mx-auto px-4 py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
           {/* Main */}
-          <div className="lg:col-span-2 space-y-10">
+          <div className="lg:col-span-2 space-y-12">
             {/* Quick info */}
             <div className="flex flex-wrap items-center gap-4 text-sm">
               <StarRating rating={listing.rating} />
@@ -248,8 +248,8 @@ const ListingDetail = () => {
 
         {/* Related */}
         {related.length > 0 && (
-          <section className="mt-20">
-            <Separator className="mb-10" />
+          <section className="mt-16">
+            <Separator className="mb-12" />
             <h2 className="text-xl font-serif mb-2">Similar Listings</h2>
             <p className="text-sm text-muted-foreground mb-8">You might also like these</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

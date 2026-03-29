@@ -105,8 +105,8 @@ const Index = () => {
 
       {/* Listings section */}
       <section id="listings" className="bg-background">
-        <div className="container mx-auto px-4 py-8">
-          <div className="flex items-center justify-between mb-6">
+        <div className="container mx-auto px-4 py-10">
+          <div className="flex items-center justify-between mb-8">
             <div>
               <h3 className="text-lg font-bold">{title}</h3>
               {!hasActiveSearch && (
