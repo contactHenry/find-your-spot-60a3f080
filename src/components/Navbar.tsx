@@ -23,7 +23,7 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="sticky top-0 z-50 text-white" style={{ background: "linear-gradient(135deg, #e8b955 0%, #e8a84e 20%, #d4956a 40%, #c0917a 55%, #7ebfb5 75%, #5cc0c7 90%, #4abfcf 100%)" }}>
+    <nav className="sticky top-0 z-50 text-white bg-transparent">
       <div className="container mx-auto flex h-16 items-center justify-between gap-4 px-4">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2 shrink-0">
