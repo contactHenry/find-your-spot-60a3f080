@@ -8,21 +8,20 @@ const items = [
 ];
 
 const TrustStrip = () => (
-  <section className="bg-card border-b">
-    <div className="container mx-auto px-4 py-10">
-      <h3 className="text-base font-bold mb-6">Why Discover?</h3>
+  <section className="bg-card border-y border-border">
+    <div className="container mx-auto px-4 py-8">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {items.map((item, i) => (
           <div
             key={i}
-            className="flex items-start gap-3 p-3 rounded-lg opacity-0 animate-fade-in"
+            className="flex items-start gap-3 opacity-0 animate-fade-in"
             style={{ animationDelay: `${i * 0.08}s` }}
           >
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
               <item.icon className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className="font-semibold text-sm">{item.title}</p>
+              <p className="font-bold text-sm">{item.title}</p>
               <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{item.desc}</p>
             </div>
           </div>
