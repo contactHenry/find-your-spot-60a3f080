@@ -11,18 +11,20 @@ interface HeroSectionProps {
 
 const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationChange }: HeroSectionProps) => {
   return (
-    <section className="bg-primary text-primary-foreground pb-20 pt-16">
+    <section className="relative bg-primary text-primary-foreground pb-10 pt-16">
       <div className="container mx-auto px-4">
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold mb-1 opacity-0 animate-fade-in">
           Find your next experience
         </h1>
-        <p className="text-primary-foreground/70 text-sm md:text-base mb-8 opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
+        <p className="text-primary-foreground/70 text-sm md:text-base mb-0 opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
           Search top-rated services, places, and local businesses
         </p>
+      </div>
 
-        {/* Booking.com style inline search bar */}
+      {/* Search bar positioned to straddle the hero/body edge */}
+      <div className="container mx-auto px-4 relative" style={{ marginBottom: "-28px" }}>
         <div
-          className="flex flex-col sm:flex-row items-stretch bg-accent rounded-lg p-1 gap-1 opacity-0 animate-fade-in"
+          className="flex flex-col sm:flex-row items-stretch bg-accent rounded-lg p-1 gap-1 shadow-lg opacity-0 animate-fade-in mt-8"
           style={{ animationDelay: "0.2s" }}
         >
           <div className="relative flex-1">
