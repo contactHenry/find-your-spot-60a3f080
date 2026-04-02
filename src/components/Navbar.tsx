@@ -12,8 +12,6 @@ const navTabs = [
   { label: "Locations", icon: MapPin, to: "/#listings" },
 ];
 
-const HERO_GRADIENT = "linear-gradient(135deg, #e8b955 0%, #e8a84e 20%, #d4956a 40%, #c0917a 55%, #7ebfb5 75%, #5cc0c7 90%, #4abfcf 100%)";
-
 const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, signOut } = useAuth();
@@ -25,11 +23,11 @@ const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
   };
 
   return (
-    <nav className="sticky top-0 z-50 text-white" style={{ background: transparent ? "transparent" : HERO_GRADIENT }}>
-      <div className="container mx-auto flex h-16 items-center justify-between gap-4 px-4">
+    <nav className="sticky top-0 z-50 bg-primary text-primary-foreground">
+      <div className="container mx-auto flex h-14 items-center justify-between gap-4 px-4">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2 shrink-0">
-          <span className="text-xl font-bold tracking-tight">Discover</span>
+          <span className="text-xl font-bold tracking-tight text-primary-foreground">Discover</span>
         </Link>
 
         {/* Nav tabs - desktop */}
@@ -38,7 +36,7 @@ const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
             <Link
               key={tab.label}
               to={tab.to}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10 transition-colors"
             >
               <tab.icon className="h-4 w-4" />
               {tab.label}
@@ -49,7 +47,7 @@ const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
         {/* Right actions */}
         <div className="hidden md:flex items-center gap-2">
           <Link to="/favorites">
-            <Button variant="ghost" size="sm" className="rounded-full gap-1.5 text-sm text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10">
+            <Button variant="ghost" size="sm" className="rounded-full gap-1.5 text-sm text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10">
               <Heart className="h-4 w-4" /> Favorites
             </Button>
           </Link>
@@ -60,7 +58,7 @@ const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
                   {user.email?.charAt(0)?.toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <Button variant="ghost" size="sm" onClick={handleSignOut} className="rounded-full text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10">
+              <Button variant="ghost" size="sm" onClick={handleSignOut} className="rounded-full text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10">
                 <LogOut className="h-4 w-4" />
               </Button>
             </div>

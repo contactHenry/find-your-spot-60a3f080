@@ -18,7 +18,7 @@ interface ListingCardProps {
 
 const ListingCard = ({ listing, index = 0 }: ListingCardProps) => {
   return (
-    <Card className="group overflow-hidden border border-border shadow-card hover:shadow-elevated transition-all duration-300 bg-card rounded-lg opacity-0 animate-fade-in" style={{ animationDelay: `${index * 0.05}s` }}>
+    <Card className="group overflow-hidden border border-border hover:shadow-elevated transition-all duration-300 bg-card rounded-xl opacity-0 animate-fade-in" style={{ animationDelay: `${index * 0.05}s` }}>
       <div className="relative aspect-[4/3] overflow-hidden">
         <img
           src={listing.image_url}
@@ -34,25 +34,16 @@ const ListingCard = ({ listing, index = 0 }: ListingCardProps) => {
         <h3 className="font-bold text-sm leading-snug group-hover:text-primary transition-colors line-clamp-1">
           {listing.title}
         </h3>
-        <div className="flex items-center gap-1.5">
-          <div className="flex items-center gap-0.5 bg-primary/10 text-primary rounded px-1.5 py-0.5">
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <MapPin className="h-3 w-3 shrink-0" />
+          <span className="truncate">{listing.location}</span>
+        </div>
+        <div className="flex items-center justify-between pt-1">
+          <div className="flex items-center gap-1 bg-primary/10 text-primary rounded px-1.5 py-0.5">
             <Star className="h-3 w-3 fill-primary" />
             <span className="text-xs font-bold">{listing.rating.toFixed(1)}</span>
           </div>
-          {listing.categories && (
-            <span className="text-xs text-muted-foreground">
-              · {listing.categories.name}
-            </span>
-          )}
-        </div>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <MapPin className="h-3 w-3 shrink-0" />
-            <span className="truncate">{listing.location}</span>
-          </div>
-          <Badge variant="secondary" className="text-xs font-semibold px-2 py-0.5 rounded">
-            {listing.price_range}
-          </Badge>
+          <span className="text-sm font-bold text-foreground">{listing.price_range}</span>
         </div>
       </div>
     </Card>

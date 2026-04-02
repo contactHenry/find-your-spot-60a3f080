@@ -63,7 +63,7 @@ const Index = () => {
       const cat = categories.find((c) => c.id === selectedCategory);
       return cat ? cat.name : "Listings";
     }
-    return "Guests love these";
+    return "Stay at our top unique listings";
   }, [debouncedSearch, selectedCategory, categories]);
 
   const hasActiveSearch = debouncedSearch || activeFilterCount > 0;
@@ -84,17 +84,14 @@ const Index = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <div style={{ background: "linear-gradient(135deg, #e8b955 0%, #e8a84e 20%, #d4956a 40%, #c0917a 55%, #7ebfb5 75%, #5cc0c7 90%, #4abfcf 100%)" }}>
-        <Navbar transparent />
-        <HeroSection
-          searchQuery={searchInput}
-          onSearchChange={setSearchInput}
-          locationFilter={locationFilter}
-          onLocationChange={setLocationFilter}
-        />
-      </div>
+      <Navbar />
+      <HeroSection
+        searchQuery={searchInput}
+        onSearchChange={setSearchInput}
+        locationFilter={locationFilter}
+        onLocationChange={setLocationFilter}
+      />
 
-      {!hasActiveSearch && <TrustStrip />}
       {!hasActiveSearch && <OffersStrip />}
 
       {!hasActiveSearch && (
@@ -107,12 +104,12 @@ const Index = () => {
 
       {/* Listings section */}
       <section id="listings" className="bg-background">
-        <div className="container mx-auto px-4 py-10">
-          <div className="flex items-center justify-between mb-8">
+        <div className="container mx-auto px-4 py-8">
+          <div className="flex items-center justify-between mb-6">
             <div>
-              <h3 className="text-lg font-bold">{title}</h3>
+              <h2 className="text-xl font-extrabold">{title}</h2>
               {!hasActiveSearch && (
-                <p className="text-sm text-muted-foreground mt-0.5">Hand-picked places you'll love</p>
+                <p className="text-sm text-muted-foreground mt-0.5">Places curated and rated by the community</p>
               )}
             </div>
             <MobileFilterSheet {...filterProps} />
@@ -138,6 +135,8 @@ const Index = () => {
           </div>
         </div>
       </section>
+
+      {!hasActiveSearch && <TrustStrip />}
 
       <Footer />
     </div>
