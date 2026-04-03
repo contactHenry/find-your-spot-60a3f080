@@ -1,6 +1,6 @@
 import { Heart, Menu, X, LogOut, Home, Grid3X3, MapPin, Star } from "lucide-react";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/useAuth";
@@ -9,48 +9,35 @@ const navTabs = [
   { label: "Home", icon: Home, to: "/" },
   { label: "Categories", icon: Grid3X3, to: "/#categories" },
   { label: "Top Rated", icon: Star, to: "/#listings" },
-  { label: "Locations", icon: MapPin, to: "/#listings" },
+  { label: "Location", icon: MapPin, to: "/#listings" },
 ];
 
 const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleSignOut = async () => {
     await signOut();
     navigate("/");
   };
 
+  const isActive = (to: string) => {
+    if (to === "/") return location.pathname === "/";
+    return location.pathname + location.hash === to;
+  };
+
   return (
     <nav className="sticky top-0 z-50 bg-primary text-primary-foreground">
+      {/* Top row: Logo + Right actions */}
       <div className="container mx-auto flex h-14 items-center justify-between gap-4 px-4">
-        {/* Logo */}
         <Link to="/" className="flex items-center gap-2 shrink-0">
-          <span className="text-xl font-bold tracking-tight text-primary-foreground">Discover</span>
+          <span className="text-2xl font-bold tracking-tight text-primary-foreground">Discover</span>
         </Link>
 
-        {/* Nav tabs - desktop */}
-        <div className="hidden md:flex items-center gap-1">
-          {navTabs.map((tab) => (
-            <Link
-              key={tab.label}
-              to={tab.to}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10 transition-colors"
-            >
-              <tab.icon className="h-4 w-4" />
-              {tab.label}
-            </Link>
-          ))}
-        </div>
-
-        {/* Right actions */}
-        <div className="hidden md:flex items-center gap-2">
-          <Link to="/favorites">
-            <Button variant="ghost" size="sm" className="rounded-full gap-1.5 text-sm text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10">
-              <Heart className="h-4 w-4" /> Favorites
-            </Button>
-          </Link>
+        <div className="hidden md:flex items-center gap-3">
+          <span className="text-sm text-primary-foreground/80 cursor-pointer hover:text-primary-foreground">List your property</span>
           {user ? (
             <div className="flex items-center gap-2">
               <Avatar className="h-8 w-8 cursor-pointer border-2 border-primary-foreground/30">
@@ -63,11 +50,18 @@ const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
               </Button>
             </div>
           ) : (
-            <Link to="/auth">
-              <Button size="sm" className="rounded-full px-5 text-sm font-semibold bg-primary-foreground text-primary hover:bg-primary-foreground/90">
-                Sign In
-              </Button>
-            </Link>
+            <>
+              <Link to="/auth">
+                <Button size="sm" className="rounded-full px-6 text-sm font-semibold border border-primary-foreground/50 bg-primary text-primary-foreground hover:bg-primary-foreground/10">
+                  Register
+                </Button>
+              </Link>
+              <Link to="/auth">
+                <Button size="sm" className="rounded-full px-6 text-sm font-semibold bg-primary-foreground text-primary hover:bg-primary-foreground/90">
+                  Sign In
+                </Button>
+              </Link>
+            </>
           )}
         </div>
 
@@ -79,6 +73,29 @@ const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
         >
           {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </Button>
+      </div>
+
+      {/* Second row: Nav tabs aligned left */}
+      <div className="hidden md:block container mx-auto px-4 pb-3">
+        <div className="flex items-center gap-1">
+          {navTabs.map((tab) => {
+            const active = isActive(tab.to);
+            return (
+              <Link
+                key={tab.label}
+                to={tab.to}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                  active
+                    ? "border border-primary-foreground/50 text-primary-foreground bg-primary-foreground/10"
+                    : "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/5"
+                }`}
+              >
+                <tab.icon className="h-4 w-4" />
+                {tab.label}
+              </Link>
+            );
+          })}
+        </div>
       </div>
 
       {mobileMenuOpen && (
