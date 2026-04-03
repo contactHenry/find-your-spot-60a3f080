@@ -22,7 +22,7 @@ const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationCh
       </div>
 
       {/* Search bar positioned to straddle the hero/body edge */}
-      <div className="container mx-auto px-4 relative" style={{ marginBottom: "-28px" }}>
+      <div className="container mx-auto px-4 relative" style={{ transform: "translateY(50%)", marginTop: "-1px" }}>
         <div
           className="flex flex-col sm:flex-row items-stretch bg-accent rounded-lg p-1 gap-1 shadow-lg opacity-0 animate-fade-in mt-8"
           style={{ animationDelay: "0.2s" }}
