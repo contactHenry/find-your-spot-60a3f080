@@ -27,7 +27,7 @@ const CategoryGrid = ({ categories, selectedCategory, onSelectCategory }: Catego
       }`}
       style={{ animationDelay: `${i * 0.06}s` }}
     >
-      <div className="aspect-[4/3]">
+      <div className="h-[280px]">
         <img
           src={categoryImages[cat.icon] || categoryImages.sparkles}
           alt={cat.name}
