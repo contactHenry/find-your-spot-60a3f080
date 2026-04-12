@@ -115,23 +115,19 @@ const Index = () => {
             <MobileFilterSheet {...filterProps} />
           </div>
 
-          <div className="flex gap-8">
-            <DesktopFilterSidebar {...filterProps} />
-
-            <div className="flex-1 min-w-0">
-              <SortBar
-                resultCount={(listings as any[]).length}
-                sort={sort}
-                onSortChange={setSort}
-                viewMode={viewMode}
-                onViewModeChange={setViewMode}
-              />
-              <ListingsGrid
-                listings={listings as any}
-                isLoading={isLoading}
-                viewMode={viewMode}
-              />
-            </div>
+          <div>
+            <SortBar
+              resultCount={(listings as any[]).length}
+              sort={sort}
+              onSortChange={setSort}
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
+            />
+            <ListingsGrid
+              listings={listings as any}
+              isLoading={isLoading}
+              viewMode={viewMode}
+            />
           </div>
         </div>
       </section>
