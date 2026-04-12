@@ -25,7 +25,7 @@ const ListingsGrid = ({ listings, isLoading, viewMode = "grid" }: ListingsGridPr
   if (isLoading) {
     return (
       <div className={viewMode === "grid"
-        ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"
+        ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
         : "flex flex-col gap-4"
       }>
         {Array.from({ length: 6 }).map((_, i) => (
@@ -65,7 +65,7 @@ const ListingsGrid = ({ listings, isLoading, viewMode = "grid" }: ListingsGridPr
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
       {listings.map((listing, i) => (
         <Link key={listing.id} to={`/listing/${listing.id}`}>
           <ListingCard listing={listing} index={i} />
