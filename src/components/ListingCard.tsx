@@ -46,19 +46,19 @@ const ListingCard = ({ listing, index = 0 }: ListingCardProps) => {
         </h3>
         <p className="text-sm text-muted-foreground line-clamp-1">{listing.location}</p>
 
-        <div className="flex items-center gap-2 pt-1">
-          <span className="flex items-center justify-center h-7 min-w-[28px] px-1.5 rounded-md bg-primary text-primary-foreground text-xs font-bold">
-            {listing.rating.toFixed(1)}
-          </span>
-          <div className="flex flex-col">
-            <span className="text-sm font-medium text-foreground leading-tight">{getRatingLabel(listing.rating)}</span>
-            <span className="text-xs text-muted-foreground leading-tight">924 reviews</span>
+        <div className="flex items-center justify-between pt-3 mt-1 border-t border-border">
+          <div className="flex items-center gap-2">
+            <span className="flex items-center justify-center h-7 min-w-[28px] px-1.5 rounded-md bg-primary text-primary-foreground text-xs font-bold">
+              {listing.rating.toFixed(1)}
+            </span>
+            <div className="flex flex-col">
+              <span className="text-sm font-medium text-foreground leading-tight">{getRatingLabel(listing.rating)}</span>
+              <span className="text-xs text-muted-foreground leading-tight">924 reviews</span>
+            </div>
           </div>
-        </div>
-
-        <div className="pt-3 mt-1 border-t border-border">
           <p className="text-sm text-muted-foreground text-right">
-            Starting from <span className="text-base font-bold text-foreground">{listing.price_range}</span>
+            Starting from<br />
+            <span className="text-base font-bold text-foreground">{listing.price_range}</span>
           </p>
         </div>
       </div>
