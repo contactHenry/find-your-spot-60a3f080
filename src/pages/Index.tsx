@@ -106,29 +106,15 @@ const Index = () => {
       <section id="listings" className="bg-background">
         <div className="container mx-auto px-4 py-8">
           <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-xl font-extrabold">{title}</h2>
-              {!hasActiveSearch && (
-                <p className="text-sm text-muted-foreground mt-0.5">Places curated and rated by the community</p>
-              )}
-            </div>
-            <MobileFilterSheet {...filterProps} />
+            <h2 className="text-xl font-extrabold">Restaurants guests love</h2>
+            <a href="#" className="text-sm font-medium text-primary hover:underline">Discover more</a>
           </div>
 
-          <div>
-            <SortBar
-              resultCount={(listings as any[]).length}
-              sort={sort}
-              onSortChange={setSort}
-              viewMode={viewMode}
-              onViewModeChange={setViewMode}
-            />
-            <ListingsGrid
-              listings={listings as any}
-              isLoading={isLoading}
-              viewMode={viewMode}
-            />
-          </div>
+          <ListingsGrid
+            listings={(listings as any[]).slice(0, 8)}
+            isLoading={isLoading}
+            viewMode={viewMode}
+          />
         </div>
       </section>
 
