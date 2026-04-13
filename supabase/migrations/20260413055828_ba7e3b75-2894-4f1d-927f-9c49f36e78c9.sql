@@ -1,0 +1,2 @@
+UPDATE listings SET image_url = 'https://images.unsplash.com/photo-1560750588-73207b1ef5b8?w=600&h=400&fit=crop' WHERE id = 'c0000014-0000-0000-0000-000000000014';
+UPDATE listings SET image_url = 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&h=400&fit=crop' WHERE id = 'c0000004-0000-0000-0000-000000000004';
