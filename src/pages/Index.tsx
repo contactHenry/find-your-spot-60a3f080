@@ -94,6 +94,21 @@ const Index = () => {
 
       {!hasActiveSearch && <OffersStrip />}
 
+      {/* Top listings - 1 row */}
+      <section className="bg-background">
+        <div className="container mx-auto px-4 py-8">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-xl font-extrabold">Restaurants guests love</h2>
+            <a href="#" className="text-sm font-medium text-primary hover:underline">Discover more</a>
+          </div>
+          <ListingsGrid
+            listings={(listings as any[]).slice(0, 4)}
+            isLoading={isLoading}
+            viewMode={viewMode}
+          />
+        </div>
+      </section>
+
       {!hasActiveSearch && (
         <CategoryGrid
           categories={categories}
