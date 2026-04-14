@@ -127,7 +127,7 @@ const Index = () => {
           </div>
 
           <ListingsGrid
-            listings={(listings as any[]).slice(0, 8)}
+            listings={(listings as any[]).slice(4, 12)}
             isLoading={isLoading}
             viewMode={viewMode}
           />
