@@ -6,6 +6,7 @@ import TrustStrip from "@/components/TrustStrip";
 import OffersStrip from "@/components/OffersStrip";
 import CategoryGrid from "@/components/CategoryGrid";
 import ListingsGrid from "@/components/ListingsGrid";
+import FindYourMeal from "@/components/FindYourMeal";
 import SortBar from "@/components/SortBar";
 import { DesktopFilterSidebar, MobileFilterSheet } from "@/components/FilterSidebar";
 import Footer from "@/components/Footer";

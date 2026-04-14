@@ -1,0 +1,99 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+
+const TABS = [
+  "Meals & Dining",
+  "Specialty Cuisines",
+  "Chef Experiences",
+  "Events & Tastings",
+  "Local Markets & Bites",
+];
+
+interface Listing {
+  id: string;
+  title: string;
+  location: string;
+  image_url: string;
+}
+
+interface FindYourMealProps {
+  listings: Listing[];
+  isLoading: boolean;
+}
+
+const FindYourMeal = ({ listings, isLoading }: FindYourMealProps) => {
+  const [activeTab, setActiveTab] = useState(0);
+
+  return (
+    <section className="bg-background">
+      <div className="container mx-auto px-4 py-8">
+        <div className="mb-2">
+          <h2 className="text-2xl font-bold text-foreground">Find Your Next Meal</h2>
+          <p className="text-muted-foreground mt-1">
+            Pick a vibe and explore top restaurants around you
+          </p>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex items-center gap-2 mt-5 mb-6 flex-wrap">
+          {TABS.map((tab, i) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(i)}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                activeTab === i
+                  ? "border-2 border-foreground text-foreground"
+                  : "border border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
+        {/* Cards grid */}
+        {isLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="space-y-3">
+                <Skeleton className="aspect-[4/3] rounded-lg" />
+                <Skeleton className="h-4 w-3/4 rounded" />
+                <Skeleton className="h-3 w-1/2 rounded" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {listings.slice(0, 4).map((listing, i) => (
+              <Link key={listing.id} to={`/listing/${listing.id}`}>
+                <Card
+                  className="group overflow-hidden border border-border hover:shadow-elevated transition-all duration-300 bg-card rounded-xl opacity-0 animate-fade-in"
+                  style={{ animationDelay: `${i * 0.05}s` }}
+                >
+                  <div className="aspect-[4/3] overflow-hidden">
+                    <img
+                      src={listing.image_url}
+                      alt={listing.title}
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="p-4">
+                    <h3 className="font-bold text-base text-foreground leading-snug line-clamp-1">
+                      {listing.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground mt-1">{listing.location}</p>
+                  </div>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
+
+export default FindYourMeal;
