@@ -1,9 +1,9 @@
 const categoryImages: Record<string, string> = {
-  sparkles: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&h=500&fit=crop",
-  coffee: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800&h=500&fit=crop",
-  dumbbell: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=500&fit=crop",
-  wrench: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=800&h=500&fit=crop",
-  utensils: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&h=500&fit=crop",
+  sparkles: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=800&h=500&fit=crop",
+  coffee: "https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=800&h=500&fit=crop",
+  dumbbell: "https://images.unsplash.com/photo-1549060279-7e168fcee0c2?w=800&h=500&fit=crop",
+  wrench: "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=800&h=500&fit=crop",
+  utensils: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&h=500&fit=crop",
 };
 
 interface CategoryGridProps {

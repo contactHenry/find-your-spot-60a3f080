@@ -66,7 +66,7 @@ const FindYourMeal = ({ listings, isLoading }: FindYourMealProps) => {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {listings.slice(0, 4).map((listing, i) => (
+            {listings.slice(12, 16).map((listing, i) => (
               <Link key={listing.id} to={`/listing/${listing.id}`}>
                 <Card
                   className="group overflow-hidden border border-border hover:shadow-elevated transition-all duration-300 bg-card rounded-xl opacity-0 animate-fade-in"
