@@ -134,6 +134,9 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Find Your Next Meal */}
+      <FindYourMeal listings={listings as any[]} isLoading={isLoading} />
+
       {!hasActiveSearch && <TrustStrip />}
 
       <Footer />
