@@ -117,12 +117,12 @@ const Index = () => {
         />
       )}
 
-      {/* Listings section */}
+      {/* Discover Top Local Spots */}
       <section id="listings" className="bg-background">
         <div className="container mx-auto px-4 py-8">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-extrabold">Restaurants guests love</h2>
-            <a href="#" className="text-sm font-medium text-primary hover:underline">Discover more</a>
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-foreground">Discover Top Local Spots</h2>
+            <p className="text-muted-foreground mt-1">From beauty to cafés, fitness, dining, and home services, all in one place</p>
           </div>
 
           <ListingsGrid
