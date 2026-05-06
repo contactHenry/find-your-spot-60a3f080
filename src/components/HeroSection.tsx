@@ -1,6 +1,7 @@
 import { Search, MapPin } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import heroBg from "@/assets/hero-bg.jpg";
 
 interface HeroSectionProps {
   searchQuery: string;
@@ -11,8 +12,11 @@ interface HeroSectionProps {
 
 const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationChange }: HeroSectionProps) => {
   return (
-    <section className="relative bg-primary text-primary-foreground pt-40 pb-20">
-      <div className="container mx-auto px-4">
+    <section
+      className="relative bg-primary text-primary-foreground pt-40 pb-20 bg-cover bg-center"
+      style={{ backgroundImage: `linear-gradient(hsl(var(--primary) / 0.75), hsl(var(--primary) / 0.85)), url(${heroBg})` }}
+    >
+      <div className="container mx-auto px-4 relative z-10">
         <h1 className="text-4xl sm:text-5xl md:text-[3.25rem] font-extrabold mb-4 leading-tight opacity-0 animate-fade-in">
           Find your next experience
         </h1>
