@@ -13,8 +13,8 @@ interface HeroSectionProps {
 const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationChange }: HeroSectionProps) => {
   return (
     <section
-      className="relative bg-primary text-primary-foreground pt-40 pb-20 bg-cover bg-center"
-      style={{ backgroundImage: `linear-gradient(hsl(var(--primary) / 0.75), hsl(var(--primary) / 0.85)), url(${heroBg})` }}
+      className="relative text-primary-foreground pt-40 pb-20 bg-cover bg-center"
+      style={{ backgroundImage: `linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.55)), url(${heroBg})` }}
     >
       <div className="container mx-auto px-4 relative z-10">
         <h1 className="text-4xl sm:text-5xl md:text-[3.25rem] font-extrabold mb-4 leading-tight opacity-0 animate-fade-in">
