@@ -75,50 +75,6 @@ const TrustStrip = () => {
           </div>
         </div>
 
-        {/* Popular with diners */}
-        <div>
-          <h2 className="text-xl font-extrabold mb-4">Popular with diners near you</h2>
-
-          {/* Tabs */}
-          <div className="flex flex-wrap items-center gap-2 mb-5">
-            {tabs.map((t, i) => (
-              <button
-                key={t.label}
-                onClick={() => setActive(i)}
-                className={`px-4 py-1.5 text-sm font-semibold rounded-full border transition-colors ${
-                  active === i
-                    ? "border-primary text-primary bg-primary/5"
-                    : "border-border text-foreground hover:bg-muted"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Items grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-2">
-            {tabs[active].items.map((item) => (
-              <a
-                key={item}
-                href="#"
-                className="text-sm text-primary hover:underline truncate"
-              >
-                {item}
-              </a>
-            ))}
-          </div>
-
-          {/* Footer link strip */}
-          <div className="mt-5 pt-4 border-t border-border flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-primary">
-            {footerLinks.map((l, i) => (
-              <span key={l} className="flex items-center gap-2">
-                <a href="#" className="hover:underline">{l}</a>
-                {i < footerLinks.length - 1 && <span className="text-muted-foreground">·</span>}
-              </span>
-            ))}
-          </div>
-        </div>
       </div>
     </section>
   );
