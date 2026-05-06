@@ -1,49 +1,8 @@
-import { useState } from "react";
 import { Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 
-const tabs = [
-  {
-    label: "Popular cities",
-    items: [
-      "Lagos restaurants", "Abuja restaurants", "Port Harcourt restaurants",
-      "Ibadan restaurants", "Kano restaurants", "Enugu restaurants",
-      "Benin City restaurants", "Calabar restaurants", "Jos restaurants",
-    ],
-  },
-  {
-    label: "Cuisines",
-    items: [
-      "Nigerian", "Italian", "Chinese", "Mexican", "Indian",
-      "Mediterranean", "Japanese", "Lebanese", "American",
-    ],
-  },
-  {
-    label: "Dining styles",
-    items: [
-      "Fine dining", "Casual dining", "Cafés & coffee", "Fast casual",
-      "Buffet", "Family style", "Rooftop bars", "Brunch spots", "Late-night eats",
-    ],
-  },
-  {
-    label: "Experiences",
-    items: [
-      "Wine tasting", "Cooking classes", "Food tours", "Chef's table",
-      "Live music dining", "Sunday brunch", "Romantic dinners",
-      "Group bookings", "Private events",
-    ],
-  },
-];
-
-const footerLinks = [
-  "Cuisines", "Cities", "Neighborhoods", "Restaurants", "Cafés", "Bars",
-  "Experiences", "Private dining", "Catering", "Reservations", "Gift cards",
-  "All destinations",
-];
-
 const TrustStrip = () => {
-  const [active, setActive] = useState(0);
 
   return (
     <section className="bg-background border-y border-border">
