@@ -40,7 +40,7 @@ const ListingCard = ({ listing, index = 0 }: ListingCardProps) => {
       </div>
 
       {/* Content */}
-      <div className="p-4 space-y-2">
+      <div className="p-4 pt-3 space-y-2">
         <h3 className="font-bold text-base leading-snug group-hover:text-primary transition-colors line-clamp-1">
           {listing.title}
         </h3>
