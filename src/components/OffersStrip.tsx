@@ -32,7 +32,7 @@ const OffersStrip = () => (
         {offers.map((offer, i) => (
           <Card
             key={i}
-            className="border border-border bg-card hover:shadow-soft transition-shadow rounded-xl overflow-hidden flex flex-row opacity-0 animate-fade-in p-0"
+            className="group border-0 shadow-none bg-transparent rounded-none overflow-hidden flex flex-row opacity-0 animate-fade-in p-0 transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-elevated"
             style={{ animationDelay: `${i * 0.1}s` }}
           >
             <div className="flex flex-col gap-2 p-5 flex-1 justify-center">
@@ -45,11 +45,11 @@ const OffersStrip = () => (
                 {offer.cta}
               </Button>
             </div>
-            <div className="w-[180px] min-h-[180px] flex-shrink-0">
+            <div className="w-[180px] min-h-[180px] flex-shrink-0 overflow-hidden">
               <img
                 src={offer.image}
                 alt={offer.title}
-                className="w-full h-full object-cover rounded-r-xl"
+                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 loading="lazy"
                 width={180}
                 height={180}
