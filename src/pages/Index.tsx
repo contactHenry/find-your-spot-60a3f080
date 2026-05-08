@@ -93,51 +93,58 @@ const Index = () => {
         onLocationChange={setLocationFilter}
       />
 
-      {!hasActiveSearch && <OffersStrip />}
+      {/* Section 1 */}
+      <div className="bg-background">
+        {!hasActiveSearch && <OffersStrip />}
 
-      {/* Top listings - 1 row */}
-      <section className="bg-background">
-        <div className="container mx-auto px-4 py-8">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-extrabold">Restaurants guests love</h2>
-            <a href="#" className="text-sm font-medium text-primary hover:underline">Discover more</a>
+        {/* Top listings - 1 row */}
+        <section>
+          <div className="container mx-auto px-4 py-8">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-extrabold">Restaurants guests love</h2>
+              <a href="#" className="text-sm font-medium text-primary hover:underline">Discover more</a>
+            </div>
+            <ListingsGrid
+              listings={(listings as any[]).slice(0, 4)}
+              isLoading={isLoading}
+              viewMode={viewMode}
+            />
           </div>
-          <ListingsGrid
-            listings={(listings as any[]).slice(0, 4)}
-            isLoading={isLoading}
-            viewMode={viewMode}
+        </section>
+
+        {!hasActiveSearch && (
+          <CategoryGrid
+            categories={categories}
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
           />
-        </div>
-      </section>
+        )}
+      </div>
 
-      {!hasActiveSearch && (
-        <CategoryGrid
-          categories={categories}
-          selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
-        />
-      )}
+      {/* Section 2 — white */}
+      <div className="bg-white">
+        <section id="listings">
+          <div className="container mx-auto px-4 py-12">
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-foreground">Discover Top Local Spots</h2>
+              <p className="text-muted-foreground mt-1">From beauty to cafés, fitness, dining, and home services, all in one place</p>
+            </div>
 
-      {/* Discover Top Local Spots */}
-      <section id="listings" className="bg-background">
-        <div className="container mx-auto px-4 py-8">
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold text-foreground">Discover Top Local Spots</h2>
-            <p className="text-muted-foreground mt-1">From beauty to cafés, fitness, dining, and home services, all in one place</p>
+            <ListingsGrid
+              listings={(listings as any[]).slice(4, 12)}
+              isLoading={isLoading}
+              viewMode={viewMode}
+            />
           </div>
+        </section>
 
-          <ListingsGrid
-            listings={(listings as any[]).slice(4, 12)}
-            isLoading={isLoading}
-            viewMode={viewMode}
-          />
-        </div>
-      </section>
+        <FindYourMeal listings={listings as any[]} isLoading={isLoading} />
+      </div>
 
-      {/* Find Your Next Meal */}
-      <FindYourMeal listings={listings as any[]} isLoading={isLoading} />
-
-      {!hasActiveSearch && <TrustStrip />}
+      {/* Section 3 */}
+      <div className="bg-background">
+        {!hasActiveSearch && <TrustStrip />}
+      </div>
 
       <Footer />
     </div>
