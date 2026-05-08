@@ -69,7 +69,7 @@ const FindYourMeal = ({ listings, isLoading }: FindYourMealProps) => {
             {listings.slice(12, 16).map((listing, i) => (
               <Link key={listing.id} to={`/listing/${listing.id}`}>
                 <Card
-                  className="group overflow-hidden border border-border hover:shadow-elevated transition-all duration-300 bg-card rounded-xl opacity-0 animate-fade-in"
+                  className="group overflow-hidden border-0 shadow-none bg-transparent rounded-none opacity-0 animate-fade-in transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-elevated"
                   style={{ animationDelay: `${i * 0.05}s` }}
                 >
                   <div className="aspect-[4/3] overflow-hidden">
@@ -80,7 +80,7 @@ const FindYourMeal = ({ listings, isLoading }: FindYourMealProps) => {
                       loading="lazy"
                     />
                   </div>
-                  <div className="p-4">
+                  <div className="p-4 pt-3">
                     <h3 className="font-bold text-base text-foreground leading-snug line-clamp-1">
                       {listing.title}
                     </h3>

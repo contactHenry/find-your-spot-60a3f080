@@ -18,7 +18,7 @@ const columns = [
 ];
 
 const Footer = () => (
-  <footer className="bg-primary text-primary-foreground mt-auto">
+  <footer className="bg-black text-primary-foreground mt-auto">
     <div className="container mx-auto px-6 pt-20 pb-10">
       {/* Cinematic top: brand statement + newsletter */}
       <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 pb-16 border-b border-primary-foreground/10">

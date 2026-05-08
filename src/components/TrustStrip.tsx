@@ -10,7 +10,7 @@ const TrustStrip = () => {
         {/* Promo card */}
         <div>
           <h2 className="text-xl font-extrabold mb-3">Dine more, spend less</h2>
-          <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-card p-5">
+          <div className="group flex items-center justify-between gap-4 p-5 transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-elevated">
             <div className="flex-1">
               <h3 className="font-bold text-base mb-1">Sign in, save more</h3>
               <p className="text-sm text-muted-foreground">
