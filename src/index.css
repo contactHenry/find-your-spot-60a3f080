@@ -101,6 +101,11 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }
+
+  h1, h2, h3 {
+    @apply font-serif tracking-tight;
+    font-feature-settings: "ss01", "ss02";
+  }
 }
 
 @layer utilities {
