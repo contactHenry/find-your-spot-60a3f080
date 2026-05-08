@@ -14,7 +14,7 @@ const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationCh
   return (
     <section
       className="relative text-primary-foreground pt-40 pb-20 bg-cover bg-center"
-      style={{ backgroundImage: `linear-gradient(rgba(0,0,0,0.25), rgba(0,0,0,0.35)), url(${heroBg})` }}
+      style={{ backgroundImage: `linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.2)), url(${heroBg})` }}
     >
       <div className="container mx-auto px-4 relative z-10">
         <h1 className="text-4xl sm:text-5xl md:text-[3.25rem] font-extrabold mb-4 leading-tight opacity-0 animate-fade-in">

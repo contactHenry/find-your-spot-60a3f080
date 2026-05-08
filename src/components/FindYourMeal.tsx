@@ -27,7 +27,7 @@ const FindYourMeal = ({ listings, isLoading }: FindYourMealProps) => {
   const [activeTab, setActiveTab] = useState(0);
 
   return (
-    <section className="bg-background">
+    <section>
       <div className="container mx-auto px-4 py-8">
         <div className="mb-2">
           <h2 className="text-2xl font-bold text-foreground">Find Your Next Meal</h2>
