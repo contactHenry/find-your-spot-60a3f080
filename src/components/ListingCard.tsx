@@ -25,7 +25,7 @@ const getRatingLabel = (rating: number) => {
 
 const ListingCard = ({ listing, index = 0 }: ListingCardProps) => {
   return (
-    <Card className="group overflow-hidden border border-border hover:shadow-elevated transition-all duration-300 bg-card rounded-xl opacity-0 animate-fade-in" style={{ animationDelay: `${index * 0.05}s` }}>
+    <Card className="group overflow-hidden border-0 shadow-none bg-transparent rounded-none opacity-0 animate-fade-in transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-elevated" style={{ animationDelay: `${index * 0.05}s` }}>
       {/* Image */}
       <div className="relative aspect-[4/3] overflow-hidden">
         <img
