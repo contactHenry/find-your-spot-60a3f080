@@ -27,7 +27,7 @@ const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationCh
   }, []);
 
   return (
-    <section className="relative text-primary-foreground pt-40 pb-20 overflow-hidden">
+    <section className="relative text-primary-foreground pt-40 pb-20 isolate">
       {/* Rotating background images */}
       {HERO_IMAGES.map((img, i) => (
         <div
@@ -53,7 +53,7 @@ const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationCh
       </div>
 
       {/* Search bar straddling the hero/body edge */}
-      <div className="container mx-auto px-4 absolute left-0 right-0 bottom-0 z-10" style={{ transform: "translateY(50%)" }}>
+      <div className="container mx-auto px-4 absolute left-0 right-0 bottom-0 z-30" style={{ transform: "translateY(50%)" }}>
         <div
           className="flex items-stretch bg-card rounded-lg overflow-hidden shadow-xl opacity-0 animate-fade-in border-[3px] border-accent"
           style={{ animationDelay: "0.2s" }}
