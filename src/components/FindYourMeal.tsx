@@ -3,12 +3,12 @@ import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const TABS = [
-  "Meals & Dining",
-  "Specialty Cuisines",
-  "Chef Experiences",
-  "Events & Tastings",
-  "Local Markets & Bites",
+const TABS: { label: string; keywords: string[] }[] = [
+  { label: "Meals & Dining", keywords: ["kitchen", "fork", "steak", "restaurant", "dining", "bistro"] },
+  { label: "Specialty Cuisines", keywords: ["ramen", "taco", "sakura", "verde", "coastal", "asian", "mexican", "italian"] },
+  { label: "Chef Experiences", keywords: ["chef", "ember", "oak", "tasting menu", "omakase"] },
+  { label: "Events & Tastings", keywords: ["event", "tasting", "wine", "cafe", "café", "coffee"] },
+  { label: "Local Markets & Bites", keywords: ["market", "bite", "spa", "wellness", "fitness", "home"] },
 ];
 
 interface Listing {
