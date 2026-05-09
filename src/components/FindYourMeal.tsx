@@ -65,31 +65,42 @@ const FindYourMeal = ({ listings, isLoading }: FindYourMealProps) => {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {listings.slice(12, 16).map((listing, i) => (
-              <Link key={listing.id} to={`/listing/${listing.id}`}>
-                <Card
-                  className="group overflow-hidden border-0 shadow-none bg-transparent rounded-none opacity-0 animate-fade-in transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-elevated"
-                  style={{ animationDelay: `${i * 0.05}s` }}
-                >
-                  <div className="aspect-[4/3] overflow-hidden">
-                    <img
-                      src={listing.image_url}
-                      alt={listing.title}
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="p-4 pt-3">
-                    <h3 className="font-bold text-base text-foreground leading-snug line-clamp-1">
-                      {listing.title}
-                    </h3>
-                    <p className="text-sm text-muted-foreground mt-1">{listing.location}</p>
-                  </div>
-                </Card>
-              </Link>
-            ))}
-          </div>
+          (() => {
+            // Rotate listings per tab so each tab shows different cards
+            const total = listings.length;
+            const start = total > 0 ? (activeTab * 4) % Math.max(total, 1) : 0;
+            const tabListings: Listing[] = [];
+            for (let i = 0; i < 4 && total > 0; i++) {
+              tabListings.push(listings[(start + i) % total]);
+            }
+            return (
+              <div key={activeTab} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {tabListings.map((listing, i) => (
+                  <Link key={`${activeTab}-${listing.id}-${i}`} to={`/listing/${listing.id}`}>
+                    <Card
+                      className="group overflow-hidden border-0 shadow-none bg-transparent rounded-none opacity-0 animate-fade-in transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-elevated"
+                      style={{ animationDelay: `${i * 0.05}s` }}
+                    >
+                      <div className="aspect-[4/3] overflow-hidden">
+                        <img
+                          src={listing.image_url}
+                          alt={listing.title}
+                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          loading="lazy"
+                        />
+                      </div>
+                      <div className="p-4 pt-3">
+                        <h3 className="font-bold text-base text-foreground leading-snug line-clamp-1">
+                          {listing.title}
+                        </h3>
+                        <p className="text-sm text-muted-foreground mt-1">{listing.location}</p>
+                      </div>
+                    </Card>
+                  </Link>
+                ))}
+              </div>
+            );
+          })()
         )}
       </div>
     </section>
