@@ -25,7 +25,7 @@ const offers = [
 
 const OffersStrip = () => (
   <section>
-    <div className="container mx-auto px-4 pt-14 pb-8">
+    <div className="container mx-auto px-4 pt-28 pb-8">
       <h2 className="text-2xl font-extrabold mb-1">Offers</h2>
       <p className="text-sm text-primary mb-5">Promotions, deals, and special offers for you</p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
