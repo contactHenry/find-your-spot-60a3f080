@@ -1,7 +1,11 @@
+import { useEffect, useState } from "react";
 import { Search, MapPin } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import heroBg from "@/assets/hero-bg.jpg";
+import heroBg1 from "@/assets/hero-bg.jpg";
+import heroBg2 from "@/assets/hero-bg-2.jpg";
+import heroBg3 from "@/assets/hero-bg-3.jpg";
+import heroBg4 from "@/assets/hero-bg-4.jpg";
 
 interface HeroSectionProps {
   searchQuery: string;
@@ -10,23 +14,46 @@ interface HeroSectionProps {
   onLocationChange: (location: string) => void;
 }
 
+const HERO_IMAGES = [heroBg1, heroBg2, heroBg3, heroBg4];
+
 const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationChange }: HeroSectionProps) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setActiveIndex((i) => (i + 1) % HERO_IMAGES.length);
+    }, 6000);
+    return () => clearInterval(id);
+  }, []);
+
   return (
-    <section
-      className="relative text-primary-foreground pt-40 pb-20 bg-cover bg-center"
-      style={{ backgroundImage: `linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.2)), url(${heroBg})` }}
-    >
+    <section className="relative text-primary-foreground pt-40 pb-20 overflow-hidden">
+      {/* Rotating background images */}
+      {HERO_IMAGES.map((img, i) => (
+        <div
+          key={i}
+          className="absolute inset-0 bg-cover bg-center transition-opacity duration-[1500ms] ease-in-out"
+          style={{
+            backgroundImage: `url(${img})`,
+            opacity: i === activeIndex ? 1 : 0,
+          }}
+          aria-hidden="true"
+        />
+      ))}
+      {/* Dark overlay #000000 @ 40% */}
+      <div className="absolute inset-0 bg-black/40" aria-hidden="true" />
+
       <div className="container mx-auto px-4 relative z-10">
         <h1 className="text-4xl sm:text-5xl md:text-[3.25rem] font-extrabold mb-4 leading-tight opacity-0 animate-fade-in">
           Find your next experience
         </h1>
-        <p className="text-primary-foreground/70 text-base md:text-lg opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
+        <p className="text-primary-foreground/80 text-base md:text-lg opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
           Search top-rated services, places, and local businesses
         </p>
       </div>
 
       {/* Search bar straddling the hero/body edge */}
-      <div className="container mx-auto px-4 absolute left-0 right-0 bottom-0" style={{ transform: "translateY(50%)" }}>
+      <div className="container mx-auto px-4 absolute left-0 right-0 bottom-0 z-10" style={{ transform: "translateY(50%)" }}>
         <div
           className="flex items-stretch bg-card rounded-lg overflow-hidden shadow-xl opacity-0 animate-fade-in border-[3px] border-accent"
           style={{ animationDelay: "0.2s" }}
