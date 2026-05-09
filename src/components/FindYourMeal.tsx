@@ -3,12 +3,12 @@ import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const TABS = [
-  "Meals & Dining",
-  "Specialty Cuisines",
-  "Chef Experiences",
-  "Events & Tastings",
-  "Local Markets & Bites",
+const TABS: { label: string; keywords: string[] }[] = [
+  { label: "Meals & Dining", keywords: ["kitchen", "fork", "steak", "restaurant", "dining", "bistro"] },
+  { label: "Specialty Cuisines", keywords: ["ramen", "taco", "sakura", "verde", "coastal", "asian", "mexican", "italian"] },
+  { label: "Chef Experiences", keywords: ["chef", "ember", "oak", "tasting menu", "omakase"] },
+  { label: "Events & Tastings", keywords: ["event", "tasting", "wine", "cafe", "café", "coffee"] },
+  { label: "Local Markets & Bites", keywords: ["market", "bite", "spa", "wellness", "fitness", "home"] },
 ];
 
 interface Listing {
@@ -40,7 +40,7 @@ const FindYourMeal = ({ listings, isLoading }: FindYourMealProps) => {
         <div className="flex items-center gap-2 mt-5 mb-6 flex-wrap">
           {TABS.map((tab, i) => (
             <button
-              key={tab}
+              key={tab.label}
               onClick={() => setActiveTab(i)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                 activeTab === i
@@ -48,7 +48,7 @@ const FindYourMeal = ({ listings, isLoading }: FindYourMealProps) => {
                   : "border border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
-              {tab}
+              {tab.label}
             </button>
           ))}
         </div>
@@ -66,13 +66,18 @@ const FindYourMeal = ({ listings, isLoading }: FindYourMealProps) => {
           </div>
         ) : (
           (() => {
-            // Rotate listings per tab so each tab shows different cards
-            const total = listings.length;
-            const start = total > 0 ? (activeTab * 4) % Math.max(total, 1) : 0;
-            const tabListings: Listing[] = [];
-            for (let i = 0; i < 4 && total > 0; i++) {
-              tabListings.push(listings[(start + i) % total]);
-            }
+            // Match listings to the active tab via keyword hints; pad with rotated rest.
+            const { keywords } = TABS[activeTab];
+            const matches = listings.filter((l) => {
+              const hay = `${l.title} ${l.location}`.toLowerCase();
+              return keywords.some((k) => hay.includes(k.toLowerCase()));
+            });
+            const rest = listings.filter((l) => !matches.includes(l));
+            // Rotate the fallback pool so different tabs land on different cards.
+            const rotated = rest.length
+              ? [...rest.slice(activeTab % rest.length), ...rest.slice(0, activeTab % rest.length)]
+              : [];
+            const tabListings = [...matches, ...rotated].slice(0, 4);
             return (
               <div key={activeTab} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 {tabListings.map((listing, i) => (
