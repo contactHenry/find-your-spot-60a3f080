@@ -27,7 +27,7 @@ const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationCh
   }, []);
 
   return (
-    <section className="relative text-primary-foreground pt-40 pb-20 overflow-hidden">
+    <section className="relative text-primary-foreground pt-40 pb-20 isolate">
       {/* Rotating background images */}
       {HERO_IMAGES.map((img, i) => (
         <div
