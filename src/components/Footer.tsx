@@ -1,6 +1,7 @@
 import { Instagram, Twitter, Youtube } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import listoriaLogo from "@/assets/listoria-logo-full.png";
 
 const columns = [
   {
@@ -23,10 +24,11 @@ const Footer = () => (
       {/* Cinematic top: brand statement + newsletter */}
       <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 pb-16 border-b border-primary-foreground/10">
         <div>
-          <div className="flex items-center gap-3 mb-6">
-            <span className="font-serif text-3xl font-semibold tracking-[0.2em] uppercase">Listoria</span>
-          </div>
-          <p className="text-xs uppercase tracking-[0.25em] text-accent mb-4">Discover. Connect. List.</p>
+          <img
+            src={listoriaLogo}
+            alt="Listoria — Discover. Connect. List."
+            className="w-full max-w-md h-auto mb-8 -ml-4"
+          />
           <h3 className="font-serif text-3xl md:text-4xl font-medium leading-tight tracking-tight max-w-md italic">
             List better. <span className="text-accent not-italic">Live better.</span>
           </h3>
