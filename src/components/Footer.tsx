@@ -1,6 +1,7 @@
 import { Instagram, Twitter, Youtube } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import listoriaLogo from "@/assets/listoria-logo-full.png";
 
 const columns = [
   {
