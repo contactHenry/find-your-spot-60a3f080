@@ -34,7 +34,7 @@ const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
       {/* Top row: Logo + Right actions */}
       <div className="container mx-auto flex h-14 items-center justify-between gap-4 px-4">
         <Link to="/" className="flex items-center shrink-0">
-          <img src={listoriaLogo} alt="Listoria" className="h-12 w-auto" />
+          <img src={listoriaLogo} alt="Listoria" className="h-[68px] w-auto" />
         </Link>
 
         <div className="hidden md:flex items-center gap-3">
