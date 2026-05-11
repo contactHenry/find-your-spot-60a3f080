@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700;9..144,800;9..144,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,55 +6,64 @@
 
 @layer base {
   :root {
-    /* Cinematic warm editorial palette — cream, espresso, terracotta */
-    --background: 36 38% 93%;
-    --foreground: 18 40% 12%;
+    /* Listoria editorial palette — warm white, midnight, terracotta, sage, navy */
+    --background: 40 20% 97%;
+    --foreground: 0 0% 10%;
 
     --card: 0 0% 100%;
-    --card-foreground: 18 40% 12%;
+    --card-foreground: 0 0% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 18 40% 12%;
+    --popover-foreground: 0 0% 10%;
 
-    /* Deep espresso brown — primary surfaces, navbar, headings */
-    --primary: 18 45% 12%;
-    --primary-foreground: 36 38% 93%;
+    /* Midnight black — primary surfaces, navbar, headings */
+    --primary: 0 0% 10%;
+    --primary-foreground: 40 20% 97%;
 
-    --secondary: 32 28% 88%;
-    --secondary-foreground: 18 40% 12%;
+    /* Sage — soft secondary surfaces */
+    --secondary: 105 8% 90%;
+    --secondary-foreground: 0 0% 10%;
 
-    --muted: 32 25% 90%;
-    --muted-foreground: 22 15% 38%;
+    --muted: 40 12% 92%;
+    --muted-foreground: 0 0% 35%;
 
-    /* Burnt orange / terracotta — CTAs, highlights */
-    --accent: 14 68% 47%;
-    --accent-foreground: 36 38% 96%;
+    /* Terracotta — CTAs, highlights */
+    --accent: 16 44% 56%;
+    --accent-foreground: 40 20% 97%;
 
     --destructive: 0 70% 45%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 22% 80%;
-    --input: 30 22% 82%;
-    --ring: 14 68% 47%;
+    --border: 30 12% 85%;
+    --input: 30 12% 88%;
+    --ring: 16 44% 56%;
 
-    --radius: 0.5rem;
+    --radius: 0.25rem;
 
-    --star: 35 85% 50%;
+    --star: 16 44% 56%;
 
-    --hero-bg: 18 45% 12%;
-    --hero-foreground: 36 38% 93%;
+    --hero-bg: 0 0% 10%;
+    --hero-foreground: 40 20% 97%;
 
-    --offer-green: 142 50% 32%;
-    --offer-green-foreground: 36 38% 96%;
+    /* Sage green for offers */
+    --offer-green: 105 12% 42%;
+    --offer-green-foreground: 40 20% 97%;
 
-    --sidebar-background: 36 38% 95%;
-    --sidebar-foreground: 18 40% 18%;
-    --sidebar-primary: 18 45% 12%;
-    --sidebar-primary-foreground: 36 38% 95%;
-    --sidebar-accent: 32 28% 88%;
-    --sidebar-accent-foreground: 18 40% 12%;
-    --sidebar-border: 30 22% 80%;
-    --sidebar-ring: 14 68% 47%;
+    /* Listoria editorial extras */
+    --sage: 105 7% 57%;
+    --sage-foreground: 0 0% 10%;
+    --navy: 210 29% 24%;
+    --navy-foreground: 40 20% 97%;
+    --charcoal: 0 0% 20%;
+
+    --sidebar-background: 40 20% 97%;
+    --sidebar-foreground: 0 0% 15%;
+    --sidebar-primary: 0 0% 10%;
+    --sidebar-primary-foreground: 40 20% 97%;
+    --sidebar-accent: 105 8% 90%;
+    --sidebar-accent-foreground: 0 0% 10%;
+    --sidebar-border: 30 12% 85%;
+    --sidebar-ring: 16 44% 56%;
   }
 
   .dark {
