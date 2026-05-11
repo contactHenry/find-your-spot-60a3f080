@@ -1,4 +1,4 @@
-import { Utensils, Instagram, Twitter, Youtube } from "lucide-react";
+import { Instagram, Twitter, Youtube } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -23,14 +23,12 @@ const Footer = () => (
       {/* Cinematic top: brand statement + newsletter */}
       <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 pb-16 border-b border-primary-foreground/10">
         <div>
-          <div className="flex items-center gap-2 mb-6">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent">
-              <Utensils className="h-5 w-5 text-accent-foreground" />
-            </div>
-            <span className="text-xl font-extrabold tracking-tight">Discover</span>
+          <div className="flex items-center gap-3 mb-6">
+            <span className="font-serif text-3xl font-semibold tracking-[0.2em] uppercase">Listoria</span>
           </div>
-          <h3 className="text-3xl md:text-4xl font-extrabold leading-tight tracking-tight max-w-md">
-            Unforgettable tables, <span className="text-accent">effortlessly booked.</span>
+          <p className="text-xs uppercase tracking-[0.25em] text-accent mb-4">Discover. Connect. List.</p>
+          <h3 className="font-serif text-3xl md:text-4xl font-medium leading-tight tracking-tight max-w-md italic">
+            List better. <span className="text-accent not-italic">Live better.</span>
           </h3>
         </div>
 
@@ -85,7 +83,7 @@ const Footer = () => (
 
       {/* Bottom bar */}
       <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-8 border-t border-primary-foreground/10 text-xs text-primary-foreground/50">
-        <p>© 2026 Discover Dining. All rights reserved.</p>
+        <p>© 2026 Listoria. List Better. Live Better.</p>
         <div className="flex items-center gap-6">
           <a href="#" className="hover:text-accent">English (US)</a>
           <a href="#" className="hover:text-accent">NGN ₦</a>
