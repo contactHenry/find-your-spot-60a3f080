@@ -44,12 +44,11 @@ const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationCh
       <div className="absolute inset-0 bg-black/40" aria-hidden="true" />
 
       <div className="container mx-auto px-4 relative z-10">
-        <p className="text-xs md:text-sm uppercase tracking-[0.35em] text-accent mb-5 opacity-0 animate-fade-in">Discover. Connect. List.</p>
-        <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl font-medium mb-5 leading-[1.05] tracking-tight max-w-4xl opacity-0 animate-fade-in">
-          List better. <em className="text-accent not-italic font-normal italic">Live better.</em>
+        <h1 className="text-4xl sm:text-5xl md:text-[3.25rem] font-extrabold mb-4 leading-tight opacity-0 animate-fade-in">
+          Find your next experience
         </h1>
-        <p className="text-primary-foreground/80 text-base md:text-lg max-w-xl font-light opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
-          A curated guide to the places, tables and experiences worth knowing — handpicked by editors, loved by locals.
+        <p className="text-primary-foreground/80 text-base md:text-lg opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
+          Search top-rated services, places, and local businesses
         </p>
       </div>
 
