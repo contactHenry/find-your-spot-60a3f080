@@ -4,6 +4,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/useAuth";
+import logo from "@/assets/listoria-logo.png";
 
 const navTabs = [
   { label: "Home", icon: Home, to: "/" },
