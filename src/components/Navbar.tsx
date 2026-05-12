@@ -4,6 +4,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/useAuth";
+import logo from "@/assets/listoria-logo.png";
 
 const navTabs = [
   { label: "Home", icon: Home, to: "/" },
@@ -33,7 +34,7 @@ const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
       {/* Top row: Logo + Right actions */}
       <div className="container mx-auto flex h-14 items-center justify-between gap-4 px-4">
         <Link to="/" className="flex items-center gap-2 shrink-0">
-          <span className="text-2xl font-bold tracking-tight text-primary-foreground">Discover</span>
+          <img src={logo} alt="Listoria" className="h-9 w-auto" />
         </Link>
 
         <div className="hidden md:flex items-center gap-3">
