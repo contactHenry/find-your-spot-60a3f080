@@ -99,10 +99,13 @@ const Index = () => {
 
         {/* Top listings - 1 row */}
         <section>
-          <div className="container mx-auto px-4 py-8">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-extrabold">Restaurants guests love</h2>
-              <a href="#" className="text-sm font-medium text-primary hover:underline">Discover more</a>
+          <div className="container mx-auto px-4 py-12">
+            <div className="flex items-end justify-between mb-8 pb-5 border-b border-border/60">
+              <div>
+                <p className="text-[11px] font-sans font-medium uppercase tracking-[0.22em] text-accent mb-2">The Edit · No. 01</p>
+                <h2 className="font-serif text-3xl md:text-4xl font-light text-foreground tracking-tight">Restaurants guests love</h2>
+              </div>
+              <a href="#" className="hidden sm:inline-block text-sm font-medium text-foreground border-b border-foreground/40 hover:border-foreground pb-0.5">Discover more</a>
             </div>
             <ListingsGrid
               listings={(listings as any[]).slice(0, 4)}
@@ -124,10 +127,15 @@ const Index = () => {
       {/* Section 2 — white */}
       <div className="bg-white">
         <section id="listings">
-          <div className="container mx-auto px-4 py-12">
-            <div className="mb-6">
-              <h2 className="text-2xl font-bold text-foreground">Discover Top Local Spots</h2>
-              <p className="text-muted-foreground mt-1">From beauty to cafés, fitness, dining, and home services, all in one place</p>
+          <div className="container mx-auto px-4 py-16">
+            <div className="max-w-2xl mb-10 pb-6 border-b border-border/60">
+              <p className="text-[11px] font-sans font-medium uppercase tracking-[0.22em] text-accent mb-3">The Edit · No. 02</p>
+              <h2 className="font-serif text-3xl md:text-5xl font-light text-foreground tracking-tight leading-[1.05]">
+                Discover top <em className="italic font-normal">local</em> spots
+              </h2>
+              <p className="text-base text-muted-foreground mt-4 leading-relaxed">
+                From beauty rooms and quiet cafés to fitness studios, dining and home services — a hand-picked directory, all in one place.
+              </p>
             </div>
 
             <ListingsGrid
