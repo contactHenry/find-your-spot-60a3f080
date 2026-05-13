@@ -10,7 +10,11 @@
       ]
     },
     "skipLibCheck": true,
-    "strictNullChecks": false
+    "strictNullChecks": false,
+    "strict": false,
+    "noImplicitThis": false,
+    "alwaysStrict": false,
+    "noPropertyAccessFromIndexSignature": false
   },
   "files": [],
   "references": [
