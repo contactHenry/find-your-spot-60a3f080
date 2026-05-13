@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
-        serif: ["Fraunces", "Georgia", "serif"],
-        display: ["Fraunces", "Georgia", "serif"],
+        sans: ["'Bodoni Moda'", "Didot", "Georgia", "serif"],
+        serif: ["'Bodoni Moda'", "Didot", "Georgia", "serif"],
+        display: ["'Bodoni Moda'", "Didot", "Georgia", "serif"],
       },
       colors: {
         border: "hsl(var(--border))",
