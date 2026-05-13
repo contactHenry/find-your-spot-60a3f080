@@ -29,9 +29,9 @@ const FindYourMeal = ({ listings, isLoading }: FindYourMealProps) => {
   return (
     <section>
       <div className="container mx-auto px-4 py-8">
-        <div className="mb-2">
-          <h2 className="text-2xl font-bold text-foreground">Find Your Next Meal</h2>
-          <p className="text-muted-foreground mt-1">
+        <div className="mb-6">
+          <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Find Your Next Meal</h2>
+          <p className="text-sm text-primary">
             Pick a vibe and explore top restaurants around you
           </p>
         </div>
