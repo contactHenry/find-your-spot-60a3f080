@@ -128,12 +128,9 @@ const Index = () => {
       <div className="bg-white">
         <section id="listings">
           <div className="container mx-auto px-4 py-16">
-            <div className="max-w-2xl mb-10 pb-6 border-b border-border/60">
-              <p className="text-[11px] font-sans font-medium uppercase tracking-[0.22em] text-accent mb-3">The Edit · No. 02</p>
-              <h2 className="font-serif text-3xl md:text-5xl font-light text-foreground tracking-tight leading-[1.05]">
-                Discover top <em className="italic font-normal">local</em> spots
-              </h2>
-              <p className="text-base text-muted-foreground mt-4 leading-relaxed">
+            <div className="mb-6">
+              <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Discover top local spots</h2>
+              <p className="text-sm text-primary">
                 From beauty rooms and quiet cafés to fitness studios, dining and home services — a hand-picked directory, all in one place.
               </p>
             </div>
