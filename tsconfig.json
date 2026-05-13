@@ -14,9 +14,7 @@
     "strict": false,
     "noImplicitThis": false,
     "alwaysStrict": false,
-    "noPropertyAccessFromIndexSignature": false,
-    "suppressImplicitAnyIndexErrors": true,
-    "suppressExcessPropertyErrors": true
+    "noPropertyAccessFromIndexSignature": false
   },
   "files": [],
   "references": [
