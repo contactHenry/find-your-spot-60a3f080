@@ -95,11 +95,12 @@ const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
       <div className="hidden md:block container mx-auto px-4 pb-3">
         <div className="flex items-center gap-1">
           {navTabs.map((tab) => {
-            const active = isActive(tab.to);
+            const active = isActive(tab.hash);
             return (
               <Link
                 key={tab.label}
-                to={tab.to}
+                to={`${tab.to}${tab.hash}`}
+                onClick={(e) => handleTabClick(e, tab.hash)}
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                   active
                     ? "border border-primary-foreground/50 text-primary-foreground bg-primary-foreground/10"
