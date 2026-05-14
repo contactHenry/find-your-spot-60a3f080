@@ -187,34 +187,6 @@ const Index = () => {
           </div>
         </section>
 
-        {!hasActiveSearch && (
-          <CategoryGrid
-            categories={categories}
-            selectedCategory={selectedCategory}
-            onSelectCategory={setSelectedCategory}
-          />
-        )}
-      </div>
-
-      {/* Section 2 — white */}
-      <div className="bg-white">
-        <section id="listings">
-          <div className="container mx-auto px-4 py-16">
-            <div className="mb-6">
-              <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Discover top local spots</h2>
-              <p className="text-sm text-primary">
-                From beauty rooms and quiet cafés to fitness studios, dining and home services — a hand-picked directory, all in one place.
-              </p>
-            </div>
-
-            <ListingsGrid
-              listings={(listings as any[]).slice(4, 12)}
-              isLoading={isLoading}
-              viewMode={viewMode}
-            />
-          </div>
-        </section>
-
         <FindYourMeal listings={listings as any[]} isLoading={isLoading} />
       </div>
 
