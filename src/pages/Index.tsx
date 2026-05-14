@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
+import NavTabs from "@/components/NavTabs";
 import HeroSection from "@/components/HeroSection";
 import TrustStrip from "@/components/TrustStrip";
 import OffersStrip from "@/components/OffersStrip";
@@ -100,12 +101,12 @@ const Index = () => {
         {/* Top listings - 1 row */}
         <section id="top-rated" className="scroll-mt-32">
           <div className="container mx-auto px-4 py-12">
-            <div className="flex items-end justify-between mb-6">
+            <div className="flex items-end justify-between gap-6 mb-6">
               <div>
                 <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Top Rated · Guest Favorites</h2>
                 <p className="text-sm text-primary">The highest-rated places our community keeps coming back to</p>
               </div>
-              <a href="#" className="hidden sm:inline-block text-sm font-medium text-foreground border-b border-foreground/40 hover:border-foreground pb-0.5">Discover more</a>
+              <NavTabs variant="light" className="hidden md:flex ml-auto" />
             </div>
             <ListingsGrid
               listings={[...(listings as any[])]

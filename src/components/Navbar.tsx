@@ -91,29 +91,6 @@ const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
         </Button>
       </div>
 
-      {/* Second row: Nav tabs aligned left */}
-      <div className="hidden md:block container mx-auto px-4 pb-3">
-        <div className="flex items-center gap-1">
-          {navTabs.map((tab) => {
-            const active = isActive(tab.hash);
-            return (
-              <Link
-                key={tab.label}
-                to={`${tab.to}${tab.hash}`}
-                onClick={(e) => handleTabClick(e, tab.hash)}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                  active
-                    ? "border border-primary-foreground/50 text-primary-foreground bg-primary-foreground/10"
-                    : "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/5"
-                }`}
-              >
-                <tab.icon className="h-4 w-4" />
-                {tab.label}
-              </Link>
-            );
-          })}
-        </div>
-      </div>
 
       {mobileMenuOpen && (
         <div className="bg-primary border-t border-primary-foreground/10 p-4 md:hidden space-y-3 animate-fade-in">
