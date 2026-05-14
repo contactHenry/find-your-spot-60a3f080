@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
-import NavTabs from "@/components/NavTabs";
+import { Home, Grid3X3, MapPin, Star } from "lucide-react";
 import HeroSection from "@/components/HeroSection";
 import TrustStrip from "@/components/TrustStrip";
 import OffersStrip from "@/components/OffersStrip";
