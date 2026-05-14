@@ -121,8 +121,8 @@ const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
             {navTabs.map((tab) => (
               <Link
                 key={tab.label}
-                to={tab.to}
-                onClick={() => setMobileMenuOpen(false)}
+                to={`${tab.to}${tab.hash}`}
+                onClick={(e) => { handleTabClick(e, tab.hash); setMobileMenuOpen(false); }}
                 className="flex items-center gap-1.5 px-3 py-2 rounded-full text-sm text-primary-foreground/80 hover:bg-primary-foreground/10"
               >
                 <tab.icon className="h-4 w-4" />
