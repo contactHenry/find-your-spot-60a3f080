@@ -24,9 +24,24 @@ const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
     navigate("/");
   };
 
-  const isActive = (to: string) => {
-    if (to === "/") return location.pathname === "/";
-    return location.pathname + location.hash === to;
+  const isActive = (hash: string) => {
+    if (!hash) return location.pathname === "/" && !location.hash;
+    return location.hash === hash;
+  };
+
+  const handleTabClick = (e: React.MouseEvent, hash: string) => {
+    if (location.pathname !== "/") return; // let router handle
+    e.preventDefault();
+    if (!hash) {
+      window.history.replaceState(null, "", "/");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const el = document.querySelector(hash);
+    if (el) {
+      window.history.replaceState(null, "", hash);
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
   return (
