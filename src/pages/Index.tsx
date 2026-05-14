@@ -98,17 +98,89 @@ const Index = () => {
         {!hasActiveSearch && <OffersStrip />}
 
         {/* Top listings - 1 row */}
-        <section>
+        <section id="top-rated" className="scroll-mt-32">
           <div className="container mx-auto px-4 py-12">
             <div className="flex items-end justify-between mb-6">
               <div>
-                <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Restaurants guests love</h2>
-                <p className="text-sm text-primary">Top-rated places our community keeps coming back to</p>
+                <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Top Rated · Guest Favorites</h2>
+                <p className="text-sm text-primary">The highest-rated places our community keeps coming back to</p>
               </div>
               <a href="#" className="hidden sm:inline-block text-sm font-medium text-foreground border-b border-foreground/40 hover:border-foreground pb-0.5">Discover more</a>
             </div>
             <ListingsGrid
-              listings={(listings as any[]).slice(0, 4)}
+              listings={[...(listings as any[])]
+                .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
+                .slice(0, 8)}
+              isLoading={isLoading}
+              viewMode={viewMode}
+            />
+          </div>
+        </section>
+
+        {!hasActiveSearch && (
+          <CategoryGrid
+            categories={categories}
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+          />
+        )}
+      </div>
+
+      {/* Section 2 — white */}
+      <div className="bg-white">
+        <section id="location" className="scroll-mt-32">
+          <div className="container mx-auto px-4 py-16">
+            <div className="mb-6">
+              <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Browse by Location</h2>
+              <p className="text-sm text-primary">
+                Pick a neighborhood and discover the best spots nearby.
+              </p>
+            </div>
+
+            {/* Location chips */}
+            <div className="flex flex-wrap gap-2 mb-6">
+              {Array.from(new Set((listings as any[]).map((l) => l.location).filter(Boolean))).slice(0, 10).map((loc) => (
+                <button
+                  key={loc as string}
+                  onClick={() => setLocationFilter(loc as string)}
+                  className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                    locationFilter === loc
+                      ? "border-2 border-foreground text-foreground"
+                      : "border border-transparent bg-muted text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {loc as string}
+                </button>
+              ))}
+              {locationFilter && (
+                <button
+                  onClick={() => setLocationFilter("")}
+                  className="px-4 py-2 rounded-full text-sm font-medium text-primary underline"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+
+            <ListingsGrid
+              listings={(listings as any[]).slice(0, 12)}
+              isLoading={isLoading}
+              viewMode={viewMode}
+            />
+          </div>
+        </section>
+
+        <section id="listings">
+          <div className="container mx-auto px-4 py-16">
+            <div className="mb-6">
+              <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Discover top local spots</h2>
+              <p className="text-sm text-primary">
+                From beauty rooms and quiet cafés to fitness studios, dining and home services — a hand-picked directory, all in one place.
+              </p>
+            </div>
+
+            <ListingsGrid
+              listings={(listings as any[]).slice(4, 12)}
               isLoading={isLoading}
               viewMode={viewMode}
             />
