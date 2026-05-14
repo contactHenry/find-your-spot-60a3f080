@@ -7,10 +7,10 @@ import { useAuth } from "@/hooks/useAuth";
 import logo from "@/assets/listoria-logo.png";
 
 const navTabs = [
-  { label: "Home", icon: Home, to: "/" },
-  { label: "Categories", icon: Grid3X3, to: "/#categories" },
-  { label: "Top Rated", icon: Star, to: "/#listings" },
-  { label: "Location", icon: MapPin, to: "/#listings" },
+  { label: "Home", icon: Home, to: "/", hash: "" },
+  { label: "Categories", icon: Grid3X3, to: "/", hash: "#categories" },
+  { label: "Top Rated", icon: Star, to: "/", hash: "#top-rated" },
+  { label: "Location", icon: MapPin, to: "/", hash: "#location" },
 ];
 
 const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
