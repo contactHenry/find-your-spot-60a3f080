@@ -14,7 +14,15 @@ import Footer from "@/components/Footer";
 import { fetchListings, fetchCategories, type SortOption } from "@/lib/supabase-queries";
 import { useDebounce } from "@/hooks/use-debounce";
 
+const TOP_RATED_TABS = [
+  { label: "Home", icon: Home },
+  { label: "Categories", icon: Grid3X3 },
+  { label: "Top Rated", icon: Star },
+  { label: "Location", icon: MapPin },
+];
+
 const Index = () => {
+  const [topRatedTab, setTopRatedTab] = useState(0);
   const [searchInput, setSearchInput] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [minRating, setMinRating] = useState(0);
