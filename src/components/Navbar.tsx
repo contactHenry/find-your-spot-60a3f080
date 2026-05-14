@@ -7,10 +7,10 @@ import { useAuth } from "@/hooks/useAuth";
 import logo from "@/assets/listoria-logo.png";
 
 const navTabs = [
-  { label: "Home", icon: Home, to: "/" },
-  { label: "Categories", icon: Grid3X3, to: "/#categories" },
-  { label: "Top Rated", icon: Star, to: "/#listings" },
-  { label: "Location", icon: MapPin, to: "/#listings" },
+  { label: "Home", icon: Home, to: "/", hash: "" },
+  { label: "Categories", icon: Grid3X3, to: "/", hash: "#categories" },
+  { label: "Top Rated", icon: Star, to: "/", hash: "#top-rated" },
+  { label: "Location", icon: MapPin, to: "/", hash: "#location" },
 ];
 
 const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
@@ -24,9 +24,24 @@ const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
     navigate("/");
   };
 
-  const isActive = (to: string) => {
-    if (to === "/") return location.pathname === "/";
-    return location.pathname + location.hash === to;
+  const isActive = (hash: string) => {
+    if (!hash) return location.pathname === "/" && !location.hash;
+    return location.hash === hash;
+  };
+
+  const handleTabClick = (e: React.MouseEvent, hash: string) => {
+    if (location.pathname !== "/") return; // let router handle
+    e.preventDefault();
+    if (!hash) {
+      window.history.replaceState(null, "", "/");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const el = document.querySelector(hash);
+    if (el) {
+      window.history.replaceState(null, "", hash);
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
   return (
@@ -80,11 +95,12 @@ const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
       <div className="hidden md:block container mx-auto px-4 pb-3">
         <div className="flex items-center gap-1">
           {navTabs.map((tab) => {
-            const active = isActive(tab.to);
+            const active = isActive(tab.hash);
             return (
               <Link
                 key={tab.label}
-                to={tab.to}
+                to={`${tab.to}${tab.hash}`}
+                onClick={(e) => handleTabClick(e, tab.hash)}
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                   active
                     ? "border border-primary-foreground/50 text-primary-foreground bg-primary-foreground/10"
@@ -105,8 +121,8 @@ const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
             {navTabs.map((tab) => (
               <Link
                 key={tab.label}
-                to={tab.to}
-                onClick={() => setMobileMenuOpen(false)}
+                to={`${tab.to}${tab.hash}`}
+                onClick={(e) => { handleTabClick(e, tab.hash); setMobileMenuOpen(false); }}
                 className="flex items-center gap-1.5 px-3 py-2 rounded-full text-sm text-primary-foreground/80 hover:bg-primary-foreground/10"
               >
                 <tab.icon className="h-4 w-4" />
