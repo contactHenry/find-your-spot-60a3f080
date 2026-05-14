@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
-import NavTabs from "@/components/NavTabs";
+import { Home, Grid3X3, MapPin, Star } from "lucide-react";
 import HeroSection from "@/components/HeroSection";
 import TrustStrip from "@/components/TrustStrip";
 import OffersStrip from "@/components/OffersStrip";
@@ -14,7 +14,15 @@ import Footer from "@/components/Footer";
 import { fetchListings, fetchCategories, type SortOption } from "@/lib/supabase-queries";
 import { useDebounce } from "@/hooks/use-debounce";
 
+const TOP_RATED_TABS = [
+  { label: "Home", icon: Home },
+  { label: "Categories", icon: Grid3X3 },
+  { label: "Top Rated", icon: Star },
+  { label: "Location", icon: MapPin },
+];
+
 const Index = () => {
+  const [topRatedTab, setTopRatedTab] = useState(0);
   const [searchInput, setSearchInput] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [minRating, setMinRating] = useState(0);
@@ -106,12 +114,50 @@ const Index = () => {
                 <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Top Rated · Guest Favorites</h2>
                 <p className="text-sm text-primary">The highest-rated places our community keeps coming back to</p>
               </div>
-              <NavTabs variant="light" className="hidden md:flex ml-auto" />
+              <div className="hidden md:flex items-center gap-1 ml-auto">
+                {TOP_RATED_TABS.map((tab, i) => {
+                  const active = topRatedTab === i;
+                  return (
+                    <button
+                      key={tab.label}
+                      onClick={() => setTopRatedTab(i)}
+                      className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                        active
+                          ? "border border-foreground/40 text-foreground bg-foreground/5"
+                          : "text-muted-foreground hover:text-foreground hover:bg-foreground/5"
+                      }`}
+                    >
+                      <tab.icon className="h-4 w-4" />
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
             <ListingsGrid
-              listings={[...(listings as any[])]
-                .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
-                .slice(0, 8)}
+              listings={(() => {
+                const all = listings as any[];
+                if (topRatedTab === 0) {
+                  // Home: newest highly-rated picks
+                  return [...all].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 8);
+                }
+                if (topRatedTab === 1) {
+                  // Categories: one per category, then fill
+                  const seen = new Set<string>();
+                  const unique: any[] = [];
+                  for (const l of [...all].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))) {
+                    const key = l.category_id || l.categories?.name || "_";
+                    if (!seen.has(key)) { seen.add(key); unique.push(l); }
+                  }
+                  return unique.slice(0, 8);
+                }
+                if (topRatedTab === 2) {
+                  // Top Rated
+                  return [...all].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 8);
+                }
+                // Location: group alphabetically by location
+                return [...all].sort((a, b) => (a.location || "").localeCompare(b.location || "")).slice(0, 8);
+              })()}
               isLoading={isLoading}
               viewMode={viewMode}
             />
