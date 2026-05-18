@@ -61,19 +61,19 @@ const Navbar = ({ transparent = false }: { transparent?: boolean }) => {
                   {user.email?.charAt(0)?.toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <Button variant="ghost" size="sm" onClick={handleSignOut} className="rounded-full text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10">
+              <Button variant="ghost" size="sm" onClick={handleSignOut} className="rounded-[4px] text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10">
                 <LogOut className="h-4 w-4" />
               </Button>
             </div>
           ) : (
             <>
               <Link to="/auth">
-                <Button size="sm" className="rounded-full px-6 text-sm font-semibold border border-primary-foreground/50 bg-primary text-primary-foreground hover:bg-primary-foreground/10">
+                <Button size="sm" className="rounded-[4px] px-6 text-sm font-semibold border border-primary-foreground/50 bg-primary text-primary-foreground hover:bg-primary-foreground/10">
                   Register
                 </Button>
               </Link>
               <Link to="/auth">
-                <Button size="sm" className="rounded-full px-6 text-sm font-semibold bg-primary-foreground text-primary hover:bg-primary-foreground/90">
+                <Button size="sm" className="rounded-[4px] px-6 text-sm font-semibold bg-primary-foreground text-primary hover:bg-primary-foreground/90">
                   Sign In
                 </Button>
               </Link>
