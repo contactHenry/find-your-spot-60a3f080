@@ -51,7 +51,8 @@ const ReviewForm = ({ listingId }: ReviewFormProps) => {
 
     setSubmitting(false);
     if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      console.error("Review insert error:", error);
+      toast({ title: "Couldn't submit review", description: "Please try again later.", variant: "destructive" });
     } else {
       toast({ title: "Review submitted!", description: "Thanks for your feedback." });
       setRating(0);
