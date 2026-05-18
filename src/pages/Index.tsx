@@ -134,29 +134,7 @@ const Index = () => {
               </div>
             </div>
             <ListingsGrid
-              listings={(() => {
-                const all = listings as any[];
-                if (topRatedTab === 0) {
-                  // Home: newest highly-rated picks
-                  return [...all].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 8);
-                }
-                if (topRatedTab === 1) {
-                  // Categories: one per category, then fill
-                  const seen = new Set<string>();
-                  const unique: any[] = [];
-                  for (const l of [...all].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))) {
-                    const key = l.category_id || l.categories?.name || "_";
-                    if (!seen.has(key)) { seen.add(key); unique.push(l); }
-                  }
-                  return unique.slice(0, 8);
-                }
-                if (topRatedTab === 2) {
-                  // Top Rated
-                  return [...all].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 8);
-                }
-                // Location: group alphabetically by location
-                return [...all].sort((a, b) => (a.location || "").localeCompare(b.location || "")).slice(0, 8);
-              })()}
+              listings={topRatedListings}
               isLoading={isLoading}
               viewMode={viewMode}
             />
@@ -209,7 +187,7 @@ const Index = () => {
             </div>
 
             <ListingsGrid
-              listings={(listings as any[]).slice(0, 12)}
+              listings={locationListings}
               isLoading={isLoading}
               viewMode={viewMode}
             />
@@ -226,14 +204,14 @@ const Index = () => {
             </div>
 
             <ListingsGrid
-              listings={(listings as any[]).slice(4, 12)}
+              listings={discoverListings}
               isLoading={isLoading}
               viewMode={viewMode}
             />
           </div>
         </section>
 
-        <FindYourMeal listings={listings as any[]} isLoading={isLoading} />
+        <FindYourMeal listings={mealListings} isLoading={isLoading} />
       </div>
 
       {/* Section 3 */}
