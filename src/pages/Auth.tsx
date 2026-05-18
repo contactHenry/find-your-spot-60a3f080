@@ -38,7 +38,17 @@ const Auth = () => {
         toast({ title: "Check your email", description: "We sent you a confirmation link." });
       }
     } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      console.error("Auth error:", err);
+      const msg = err?.message?.toLowerCase?.() ?? "";
+      let description = isLogin
+        ? "Invalid email or password."
+        : "Could not create your account. Please try again.";
+      if (msg.includes("already registered") || msg.includes("already exists")) {
+        description = "An account with this email already exists.";
+      } else if (msg.includes("email") && msg.includes("confirm")) {
+        description = "Please confirm your email before signing in.";
+      }
+      toast({ title: "Something went wrong", description, variant: "destructive" });
     } finally {
       setLoading(false);
     }
