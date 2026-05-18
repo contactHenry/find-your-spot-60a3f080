@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
-import { Home, Grid3X3, MapPin, Star } from "lucide-react";
+
 import HeroSection from "@/components/HeroSection";
 import TrustStrip from "@/components/TrustStrip";
 import OffersStrip from "@/components/OffersStrip";
@@ -15,10 +15,10 @@ import { fetchListings, fetchCategories, type SortOption } from "@/lib/supabase-
 import { useDebounce } from "@/hooks/use-debounce";
 
 const TOP_RATED_TABS = [
-  { label: "Home", icon: Home },
-  { label: "Categories", icon: Grid3X3 },
-  { label: "Top Rated", icon: Star },
-  { label: "Location", icon: MapPin },
+  { label: "Home" },
+  { label: "Categories" },
+  { label: "Top Rated" },
+  { label: "Location" },
 ];
 
 const Index = () => {
@@ -114,20 +114,19 @@ const Index = () => {
                 <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Top Rated · Guest Favorites</h2>
                 <p className="text-sm text-primary">The highest-rated places our community keeps coming back to</p>
               </div>
-              <div className="hidden md:flex items-center gap-1 ml-auto">
+              <div className="hidden md:flex items-center gap-0 ml-auto border-b border-border">
                 {TOP_RATED_TABS.map((tab, i) => {
                   const active = topRatedTab === i;
                   return (
                     <button
                       key={tab.label}
                       onClick={() => setTopRatedTab(i)}
-                      className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                      className={`px-4 py-2.5 text-sm font-medium transition-colors border-b-2 ${
                         active
-                          ? "border border-foreground/40 text-foreground bg-foreground/5"
-                          : "text-muted-foreground hover:text-foreground hover:bg-foreground/5"
+                          ? "text-foreground border-foreground"
+                          : "text-muted-foreground border-transparent hover:text-foreground"
                       }`}
                     >
-                      <tab.icon className="h-4 w-4" />
                       {tab.label}
                     </button>
                   );
