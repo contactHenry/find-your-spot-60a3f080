@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
-import { Home, Grid3X3, MapPin, Star } from "lucide-react";
+
 import HeroSection from "@/components/HeroSection";
 import TrustStrip from "@/components/TrustStrip";
 import OffersStrip from "@/components/OffersStrip";
@@ -15,10 +15,10 @@ import { fetchListings, fetchCategories, type SortOption } from "@/lib/supabase-
 import { useDebounce } from "@/hooks/use-debounce";
 
 const TOP_RATED_TABS = [
-  { label: "Home", icon: Home },
-  { label: "Categories", icon: Grid3X3 },
-  { label: "Top Rated", icon: Star },
-  { label: "Location", icon: MapPin },
+  { label: "Home" },
+  { label: "Categories" },
+  { label: "Top Rated" },
+  { label: "Location" },
 ];
 
 const Index = () => {
