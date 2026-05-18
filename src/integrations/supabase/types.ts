@@ -179,7 +179,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_read_profile_email: {
+        Args: { _profile_user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
