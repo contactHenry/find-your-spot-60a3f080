@@ -2,6 +2,7 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, MapPin, Heart, Share2, Clock } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import SEO from "@/components/SEO";
 import Footer from "@/components/Footer";
 import StarRating from "@/components/StarRating";
 import ListingCard from "@/components/ListingCard";
@@ -104,8 +105,33 @@ const ListingDetail = () => {
     );
   }
 
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: listing.title,
+    description: listing.description,
+    image: listing.image_url,
+    category: listing.categories?.name,
+    ...(reviews.length > 0 && {
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: listing.rating,
+        reviewCount: reviews.length,
+      },
+    }),
+  };
+
+  const shortDesc = (listing.description || "").slice(0, 155);
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SEO
+        title={`${listing.title} — ${listing.location} | Listoria`.slice(0, 60)}
+        description={shortDesc || `${listing.title} in ${listing.location} — rated ${listing.rating}/5 on Listoria.`}
+        canonical={`/listing/${listing.id}`}
+        type="product"
+        jsonLd={productJsonLd}
+      />
       <Navbar />
 
       <div className="container mx-auto px-4 pt-6">

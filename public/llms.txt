@@ -1,0 +1,15 @@
+# Listoria
+
+> Editorial directory for unforgettable restaurants, stays and experiences. Discover. Connect. List.
+
+Listoria curates top-rated places — dining, getaways, beauty rooms, fitness studios, and home services — with verified reviews and a hand-picked feel.
+
+## Pages
+
+- [Home](/): Browse top-rated listings, categories, and locations.
+- [Favorites](/favorites): Your saved listings.
+- [Sign in](/auth): Sign in or create an account.
+
+## Optional
+
+- [Sample listing](/listing/1): Example of a listing detail page with reviews and ratings.
