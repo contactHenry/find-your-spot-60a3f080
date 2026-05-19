@@ -45,6 +45,11 @@ const Favorites = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SEO
+        title="Your favorites — Listoria"
+        description="Your saved Listoria listings — revisit the restaurants, stays and experiences you've bookmarked and compare them side by side."
+        canonical="/favorites"
+      />
       <Navbar />
       <div className="container mx-auto px-4 py-12">
         <h1 className="text-3xl font-serif mb-2">Your Favorites</h1>

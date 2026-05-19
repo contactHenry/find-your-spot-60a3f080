@@ -57,6 +57,15 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO
+        title={isLogin ? "Sign in — Listoria" : "Create account — Listoria"}
+        description={
+          isLogin
+            ? "Sign in to Listoria to save favorites, leave reviews, and manage your bookings on the editorial directory of top-rated places."
+            : "Create a Listoria account to discover top-rated restaurants, stays and experiences, save favorites, and leave reviews."
+        }
+        canonical="/auth"
+      />
       <Navbar />
       <div className="container mx-auto flex items-center justify-center px-4 py-24">
         <div className="w-full max-w-sm space-y-8">
