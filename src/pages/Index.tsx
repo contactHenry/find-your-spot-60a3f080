@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
+import SEO from "@/components/SEO";
 
 import HeroSection from "@/components/HeroSection";
 import TrustStrip from "@/components/TrustStrip";
@@ -137,8 +138,35 @@ const Index = () => {
     onClearAll: clearAllFilters,
   };
 
+  const homeJsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "Listoria",
+      url: "/",
+      potentialAction: {
+        "@type": "SearchAction",
+        target: "/?q={search_term_string}",
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: "Listoria",
+      url: "/",
+      slogan: "List Better. Live Better.",
+    },
+  ];
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SEO
+        title="Listoria — Top-rated restaurants, stays & experiences"
+        description="Discover hand-picked restaurants, stays, beauty rooms, fitness studios and home services on Listoria — the editorial directory of guest favorites."
+        canonical="/"
+        jsonLd={homeJsonLd}
+      />
       <Navbar />
       <HeroSection
         searchQuery={searchInput}
