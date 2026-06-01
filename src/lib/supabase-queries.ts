@@ -19,8 +19,21 @@ export async function fetchListings(filters: ListingFilters = {}) {
     .select("*, categories(name, icon)");
 
   if (filters.searchQuery) {
-    const q = filters.searchQuery;
-    query = query.or(`title.ilike.%${q}%,description.ilike.%${q}%,location.ilike.%${q}%`);
+    // Sanitize: strip PostgREST filter-syntax special chars and limit length
+    const q = filters.searchQuery
+      .replace(/[,.()%*\\"']/g, " ")
+      .trim()
+      .slice(0, 100);
+    if (q.length > 0) {
+      const pattern = `%${q}%`;
+      query = query.or(
+        [
+          `title.ilike.${pattern}`,
+          `description.ilike.${pattern}`,
+          `location.ilike.${pattern}`,
+        ].join(",")
+      );
+    }
   }
   if (filters.categoryId) {
     query = query.eq("category_id", filters.categoryId);
