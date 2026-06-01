@@ -7,6 +7,7 @@ import HeroSection from "@/components/HeroSection";
 import TrustStrip from "@/components/TrustStrip";
 import OffersStrip from "@/components/OffersStrip";
 import CategoryGrid from "@/components/CategoryGrid";
+import CategoryResults from "@/components/CategoryResults";
 import ListingsGrid from "@/components/ListingsGrid";
 import FindYourMeal from "@/components/FindYourMeal";
 import SortBar from "@/components/SortBar";
