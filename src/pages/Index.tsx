@@ -219,7 +219,23 @@ const Index = () => {
           <CategoryGrid
             categories={categories}
             selectedCategory={selectedCategory}
-            onSelectCategory={setSelectedCategory}
+            onSelectCategory={(id) => {
+              setSelectedCategory(id);
+              if (id) {
+                requestAnimationFrame(() => {
+                  document.getElementById("category-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                });
+              }
+            }}
+          />
+        )}
+
+        {selectedCategory && (
+          <CategoryResults
+            categoryName={categories.find((c) => c.id === selectedCategory)?.name || "Category"}
+            listings={listings as any[]}
+            isLoading={isLoading}
+            onClear={() => setSelectedCategory(null)}
           />
         )}
       </div>
