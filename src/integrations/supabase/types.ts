@@ -183,6 +183,7 @@ export type Database = {
         Args: { _profile_user_id: string }
         Returns: boolean
       }
+      get_my_email: { Args: never; Returns: string }
     }
     Enums: {
       [_ in never]: never
