@@ -22,14 +22,17 @@ interface CategoryResultsProps {
 }
 
 const CategoryResults = ({ categoryName, listings, isLoading, onClear }: CategoryResultsProps) => {
-  const groups = useMemo(() => {
-    const map = new Map<string, Listing[]>();
+  // 4 columns × 2 rows = 8 items, deduped by image_url so nothing repeats visually
+  const items = useMemo(() => {
+    const seen = new Set<string>();
+    const out: Listing[] = [];
     for (const l of listings) {
-      const key = l.location || "Other";
-      if (!map.has(key)) map.set(key, []);
-      map.get(key)!.push(l);
+      if (out.length >= 8) break;
+      if (seen.has(l.image_url)) continue;
+      seen.add(l.image_url);
+      out.push(l);
     }
-    return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+    return out;
   }, [listings]);
 
   return (
@@ -39,7 +42,10 @@ const CategoryResults = ({ categoryName, listings, isLoading, onClear }: Categor
           <div>
             <p className="text-sm text-primary mb-1">Category</p>
             <h2 className="text-2xl md:text-3xl font-extrabold">
-              {categoryName} <span className="text-muted-foreground font-normal">· {listings.length} {listings.length === 1 ? "listing" : "listings"}</span>
+              {categoryName}{" "}
+              <span className="text-muted-foreground font-normal">
+                · {items.length} {items.length === 1 ? "listing" : "listings"}
+              </span>
             </h2>
           </div>
           <button
@@ -53,7 +59,7 @@ const CategoryResults = ({ categoryName, listings, isLoading, onClear }: Categor
 
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {Array.from({ length: 4 }).map((_, i) => (
+            {Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="space-y-3">
                 <Skeleton className="aspect-[4/3] rounded-lg" />
                 <Skeleton className="h-4 w-3/4 rounded" />
@@ -61,24 +67,14 @@ const CategoryResults = ({ categoryName, listings, isLoading, onClear }: Categor
               </div>
             ))}
           </div>
-        ) : listings.length === 0 ? (
+        ) : items.length === 0 ? (
           <p className="text-sm text-muted-foreground py-8">No listings yet in this category.</p>
         ) : (
-          <div className="space-y-10">
-            {groups.map(([location, items]) => (
-              <div key={location}>
-                <div className="flex items-baseline justify-between mb-4 pb-2 border-b border-border">
-                  <h3 className="text-lg md:text-xl font-bold">{location}</h3>
-                  <span className="text-xs text-muted-foreground">{items.length} {items.length === 1 ? "place" : "places"}</span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-                  {items.map((listing, i) => (
-                    <Link key={listing.id} to={`/listing/${listing.id}`}>
-                      <ListingCard listing={listing} index={i} />
-                    </Link>
-                  ))}
-                </div>
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            {items.map((listing, i) => (
+              <Link key={listing.id} to={`/listing/${listing.id}`}>
+                <ListingCard listing={listing} index={i} />
+              </Link>
             ))}
           </div>
         )}
