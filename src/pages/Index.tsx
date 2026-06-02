@@ -13,6 +13,7 @@ import FindYourMeal from "@/components/FindYourMeal";
 import SortBar from "@/components/SortBar";
 import { DesktopFilterSidebar, MobileFilterSheet } from "@/components/FilterSidebar";
 import Footer from "@/components/Footer";
+import StackedSections from "@/components/StackedSections";
 import { fetchListings, fetchCategories, type SortOption } from "@/lib/supabase-queries";
 import { useDebounce } from "@/hooks/use-debounce";
 
