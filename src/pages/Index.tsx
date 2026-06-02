@@ -177,7 +177,7 @@ const Index = () => {
       />
 
       {/* Section 1 */}
-      <div className="bg-background">
+      <div className="bg-background pt-20">
         {!hasActiveSearch && <OffersStrip />}
 
         {/* Top listings - 1 row */}
