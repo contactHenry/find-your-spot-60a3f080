@@ -13,6 +13,7 @@ import FindYourMeal from "@/components/FindYourMeal";
 import SortBar from "@/components/SortBar";
 import { DesktopFilterSidebar, MobileFilterSheet } from "@/components/FilterSidebar";
 import Footer from "@/components/Footer";
+import StackedSections from "@/components/StackedSections";
 import { fetchListings, fetchCategories, type SortOption } from "@/lib/supabase-queries";
 import { useDebounce } from "@/hooks/use-debounce";
 
@@ -176,140 +177,151 @@ const Index = () => {
         onLocationChange={setLocationFilter}
       />
 
-      {/* Section 1 */}
-      <div className="bg-background pt-20">
-        {!hasActiveSearch && <OffersStrip />}
+      {/* Stacked / overlapping scroll sections (GSAP) */}
+      <StackedSections>
+        {/* Panel 1 — Offers + Top Rated + Categories */}
+        <div className="bg-background pt-20">
+          {!hasActiveSearch && <OffersStrip />}
 
-        {/* Top listings - 1 row */}
-        <section id="top-rated" className="scroll-mt-32">
-          <div className="container mx-auto px-4 py-12">
-            <div className="flex items-end justify-between gap-6 mb-6">
-              <div>
-                <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Top Rated · Guest Favorites</h2>
-                <p className="text-sm text-primary">The highest-rated places our community keeps coming back to</p>
+          <section id="top-rated" className="scroll-mt-32">
+            <div className="container mx-auto px-4 py-12">
+              <div className="flex items-end justify-between gap-6 mb-6">
+                <div>
+                  <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Top Rated · Guest Favorites</h2>
+                  <p className="text-sm text-primary">The highest-rated places our community keeps coming back to</p>
+                </div>
+                <div className="hidden md:flex items-center gap-0 ml-auto border-b border-border">
+                  {TOP_RATED_TABS.map((tab, i) => {
+                    const active = topRatedTab === i;
+                    return (
+                      <button
+                        key={tab.label}
+                        onClick={() => setTopRatedTab(i)}
+                        className={`px-4 py-2.5 text-sm font-medium transition-colors border-b-2 ${
+                          active
+                            ? "text-foreground border-foreground"
+                            : "text-muted-foreground border-transparent hover:text-foreground"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="hidden md:flex items-center gap-0 ml-auto border-b border-border">
-                {TOP_RATED_TABS.map((tab, i) => {
-                  const active = topRatedTab === i;
-                  return (
-                    <button
-                      key={tab.label}
-                      onClick={() => setTopRatedTab(i)}
-                      className={`px-4 py-2.5 text-sm font-medium transition-colors border-b-2 ${
-                        active
-                          ? "text-foreground border-foreground"
-                          : "text-muted-foreground border-transparent hover:text-foreground"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
+              <ListingsGrid
+                listings={topRatedListings}
+                isLoading={isLoading}
+                viewMode={viewMode}
+              />
+            </div>
+          </section>
+
+          {!hasActiveSearch && (
+            <CategoryGrid
+              categories={categories}
+              selectedCategory={selectedCategory}
+              onSelectCategory={(id) => {
+                setSelectedCategory(id);
+                if (id) {
+                  requestAnimationFrame(() => {
+                    document.getElementById("category-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  });
+                }
+              }}
+            />
+          )}
+
+          {selectedCategory && (
+            <CategoryResults
+              categoryName={categories.find((c) => c.id === selectedCategory)?.name || "Category"}
+              listings={listings as any[]}
+              isLoading={isLoading}
+              onClear={() => setSelectedCategory(null)}
+            />
+          )}
+        </div>
+
+        {/* Panel 2 — Browse by Location */}
+        <div className="bg-white">
+          <section id="location" className="scroll-mt-32">
+            <div className="container mx-auto px-4 py-16">
+              <div className="mb-6">
+                <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Browse by Location</h2>
+                <p className="text-sm text-primary">
+                  Pick a neighborhood and discover the best spots nearby.
+                </p>
               </div>
+
+              <div className="flex flex-wrap gap-2 mb-6">
+                {Array.from(new Set((listings as any[]).map((l) => l.location).filter(Boolean))).slice(0, 10).map((loc) => (
+                  <button
+                    key={loc as string}
+                    onClick={() => setLocationFilter(loc as string)}
+                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                      locationFilter === loc
+                        ? "border-2 border-foreground text-foreground"
+                        : "border border-transparent bg-muted text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {loc as string}
+                  </button>
+                ))}
+                {locationFilter && (
+                  <button
+                    onClick={() => setLocationFilter("")}
+                    className="px-4 py-2 rounded-full text-sm font-medium text-primary underline"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+
+              <ListingsGrid
+                listings={locationListings}
+                isLoading={isLoading}
+                viewMode={viewMode}
+              />
             </div>
-            <ListingsGrid
-              listings={topRatedListings}
-              isLoading={isLoading}
-              viewMode={viewMode}
-            />
-          </div>
-        </section>
+          </section>
+        </div>
 
-        {!hasActiveSearch && (
-          <CategoryGrid
-            categories={categories}
-            selectedCategory={selectedCategory}
-            onSelectCategory={(id) => {
-              setSelectedCategory(id);
-              if (id) {
-                requestAnimationFrame(() => {
-                  document.getElementById("category-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                });
-              }
-            }}
-          />
-        )}
+        {/* Panel 3 — Discover */}
+        <div className="bg-white">
+          <section id="listings">
+            <div className="container mx-auto px-4 py-16">
+              <div className="mb-6">
+                <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Discover top local spots</h2>
+                <p className="text-sm text-primary">
+                  From beauty rooms and quiet cafés to fitness studios, dining and home services — a hand-picked directory, all in one place.
+                </p>
+              </div>
 
-        {selectedCategory && (
-          <CategoryResults
-            categoryName={categories.find((c) => c.id === selectedCategory)?.name || "Category"}
-            listings={listings as any[]}
-            isLoading={isLoading}
-            onClear={() => setSelectedCategory(null)}
-          />
-        )}
-      </div>
-
-      {/* Section 2 — white */}
-      <div className="bg-white">
-        <section id="location" className="scroll-mt-32">
-          <div className="container mx-auto px-4 py-16">
-            <div className="mb-6">
-              <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Browse by Location</h2>
-              <p className="text-sm text-primary">
-                Pick a neighborhood and discover the best spots nearby.
-              </p>
+              <ListingsGrid
+                listings={discoverListings}
+                isLoading={isLoading}
+                viewMode={viewMode}
+              />
             </div>
+          </section>
+        </div>
 
-            {/* Location chips */}
-            <div className="flex flex-wrap gap-2 mb-6">
-              {Array.from(new Set((listings as any[]).map((l) => l.location).filter(Boolean))).slice(0, 10).map((loc) => (
-                <button
-                  key={loc as string}
-                  onClick={() => setLocationFilter(loc as string)}
-                  className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                    locationFilter === loc
-                      ? "border-2 border-foreground text-foreground"
-                      : "border border-transparent bg-muted text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {loc as string}
-                </button>
-              ))}
-              {locationFilter && (
-                <button
-                  onClick={() => setLocationFilter("")}
-                  className="px-4 py-2 rounded-full text-sm font-medium text-primary underline"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
+        {/* Panel 4 — Find Your Meal */}
+        <div className="bg-white">
+          <FindYourMeal listings={mealListings} isLoading={isLoading} />
+        </div>
 
-            <ListingsGrid
-              listings={locationListings}
-              isLoading={isLoading}
-              viewMode={viewMode}
-            />
-          </div>
-        </section>
+        {/* Panel 5 — Trust */}
+        <div className="bg-background">
+          {!hasActiveSearch && <TrustStrip />}
+        </div>
 
-        <section id="listings">
-          <div className="container mx-auto px-4 py-16">
-            <div className="mb-6">
-              <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Discover top local spots</h2>
-              <p className="text-sm text-primary">
-                From beauty rooms and quiet cafés to fitness studios, dining and home services — a hand-picked directory, all in one place.
-              </p>
-            </div>
+        {/* Panel 6 — Footer */}
+        <div className="bg-background">
+          <Footer />
+        </div>
+      </StackedSections>
 
-            <ListingsGrid
-              listings={discoverListings}
-              isLoading={isLoading}
-              viewMode={viewMode}
-            />
-          </div>
-        </section>
-
-        <FindYourMeal listings={mealListings} isLoading={isLoading} />
-      </div>
-
-      {/* Section 3 */}
-      <div className="bg-background">
-        {!hasActiveSearch && <TrustStrip />}
-      </div>
-
-      <Footer />
     </div>
   );
 };
