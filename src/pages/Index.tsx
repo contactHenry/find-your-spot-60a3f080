@@ -217,14 +217,6 @@ const Index = () => {
             </div>
           </section>
 
-          {selectedCategory && (
-            <CategoryResults
-              categoryName={categories.find((c) => c.id === selectedCategory)?.name || "Category"}
-              listings={listings as any[]}
-              isLoading={isLoading}
-              onClear={() => setSelectedCategory(null)}
-            />
-          )}
         </div>
 
         {/* Panel 2 — Trending Categories */}
@@ -244,6 +236,18 @@ const Index = () => {
             />
           )}
         </div>
+
+        {/* Panel 2b — Category Results with Map (only when a category is selected) */}
+        {selectedCategory && (
+          <div className="bg-background">
+            <CategoryResults
+              categoryName={categories.find((c) => c.id === selectedCategory)?.name || "Category"}
+              listings={listings as any[]}
+              isLoading={isLoading}
+              onClear={() => setSelectedCategory(null)}
+            />
+          </div>
+        )}
 
         {/* Panel 3 — Browse by Location */}
         <div className="bg-white">
