@@ -9,9 +9,10 @@ interface StackedSectionsProps {
 }
 
 /**
- * Wraps children so each becomes a sticky "panel" that the next one slides over.
- * Creates a scroll-stack / overlap effect — drastically reduces total scroll length.
- * Each child MUST render with a solid background to occlude the panel beneath it.
+ * Sections render in normal flow (no sticky covering), so nothing is ever
+ * hidden behind another panel. GSAP adds a seamless scroll-tied reveal on
+ * each panel (subtle slide + scale-in) to preserve the "overlap feel"
+ * without occluding the previous section's content.
  */
 const StackedSections = ({ children }: StackedSectionsProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -21,18 +22,18 @@ const StackedSections = ({ children }: StackedSectionsProps) => {
     const ctx = gsap.context(() => {
       const panels = gsap.utils.toArray<HTMLElement>(".stack-panel");
       panels.forEach((panel, i) => {
-        if (i === panels.length - 1) return;
-        const next = panels[i + 1];
+        if (i === 0) return;
         gsap.fromTo(
           panel,
-          { scale: 1 },
+          { y: 60, scale: 0.985 },
           {
-            scale: 0.96,
+            y: 0,
+            scale: 1,
             ease: "none",
             scrollTrigger: {
-              trigger: next,
+              trigger: panel,
               start: "top bottom",
-              end: "top top",
+              end: "top center",
               scrub: true,
             },
           }
@@ -48,8 +49,8 @@ const StackedSections = ({ children }: StackedSectionsProps) => {
       {items.map((child, i) => (
         <div
           key={i}
-          className="stack-panel sticky top-0"
-          style={{ zIndex: i + 1, willChange: "transform, opacity" }}
+          className="stack-panel relative"
+          style={{ willChange: "transform" }}
         >
           {child}
         </div>
