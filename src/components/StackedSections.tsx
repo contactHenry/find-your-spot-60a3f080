@@ -9,13 +9,9 @@ interface StackedSectionsProps {
 }
 
 /**
- * Tier-1 stacked-scroll: every panel is sticky and guaranteed at least one
- * full viewport of scroll time, so each section is fully visible before the
- * next one slides up over it. Nothing is ever clipped or skipped — the
- * overlap happens only AFTER the current panel has had its full moment.
- *
- * GSAP scrubs a refined micro-scale on the outgoing panel for cinematic
- * depth (no opacity — content stays solid).
+ * Wraps children so each becomes a sticky "panel" that the next one slides over.
+ * Creates a scroll-stack / overlap effect — drastically reduces total scroll length.
+ * Each child MUST render with a solid background to occlude the panel beneath it.
  */
 const StackedSections = ({ children }: StackedSectionsProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -31,7 +27,7 @@ const StackedSections = ({ children }: StackedSectionsProps) => {
           panel,
           { scale: 1 },
           {
-            scale: 0.97,
+            scale: 0.96,
             ease: "none",
             scrollTrigger: {
               trigger: next,
@@ -52,12 +48,10 @@ const StackedSections = ({ children }: StackedSectionsProps) => {
       {items.map((child, i) => (
         <div
           key={i}
-          className="stack-panel sticky top-0 min-h-screen flex flex-col"
-          style={{ zIndex: i + 1, willChange: "transform" }}
+          className="stack-panel sticky top-0"
+          style={{ zIndex: i + 1, willChange: "transform, opacity" }}
         >
-          <div className="flex-1 flex flex-col justify-center">
-            {child}
-          </div>
+          {child}
         </div>
       ))}
     </div>
