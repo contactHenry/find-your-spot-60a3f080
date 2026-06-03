@@ -217,6 +217,18 @@ const Index = () => {
             </div>
           </section>
 
+          {selectedCategory && (
+            <CategoryResults
+              categoryName={categories.find((c) => c.id === selectedCategory)?.name || "Category"}
+              listings={listings as any[]}
+              isLoading={isLoading}
+              onClear={() => setSelectedCategory(null)}
+            />
+          )}
+        </div>
+
+        {/* Panel 2 — Trending Categories */}
+        <div className="bg-background">
           {!hasActiveSearch && (
             <CategoryGrid
               categories={categories}
@@ -231,19 +243,11 @@ const Index = () => {
               }}
             />
           )}
-
-          {selectedCategory && (
-            <CategoryResults
-              categoryName={categories.find((c) => c.id === selectedCategory)?.name || "Category"}
-              listings={listings as any[]}
-              isLoading={isLoading}
-              onClear={() => setSelectedCategory(null)}
-            />
-          )}
         </div>
 
-        {/* Panel 2 — Browse by Location */}
+        {/* Panel 3 — Browse by Location */}
         <div className="bg-white">
+
           <section id="location" className="scroll-mt-32">
             <div className="container mx-auto px-4 py-16">
               <div className="mb-6">
