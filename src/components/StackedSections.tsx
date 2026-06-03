@@ -25,10 +25,9 @@ const StackedSections = ({ children }: StackedSectionsProps) => {
         const next = panels[i + 1];
         gsap.fromTo(
           panel,
-          { scale: 1, opacity: 1 },
+          { scale: 1 },
           {
-            scale: 0.94,
-            opacity: 0.45,
+            scale: 0.96,
             ease: "none",
             scrollTrigger: {
               trigger: next,
