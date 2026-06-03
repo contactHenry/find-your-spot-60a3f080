@@ -9,10 +9,13 @@ interface StackedSectionsProps {
 }
 
 /**
- * Sections render in normal flow (no sticky covering), so nothing is ever
- * hidden behind another panel. GSAP adds a seamless scroll-tied reveal on
- * each panel (subtle slide + scale-in) to preserve the "overlap feel"
- * without occluding the previous section's content.
+ * Tier-1 stacked-scroll: every panel is sticky and guaranteed at least one
+ * full viewport of scroll time, so each section is fully visible before the
+ * next one slides up over it. Nothing is ever clipped or skipped — the
+ * overlap happens only AFTER the current panel has had its full moment.
+ *
+ * GSAP scrubs a refined micro-scale on the outgoing panel for cinematic
+ * depth (no opacity — content stays solid).
  */
 const StackedSections = ({ children }: StackedSectionsProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -22,18 +25,18 @@ const StackedSections = ({ children }: StackedSectionsProps) => {
     const ctx = gsap.context(() => {
       const panels = gsap.utils.toArray<HTMLElement>(".stack-panel");
       panels.forEach((panel, i) => {
-        if (i === 0) return;
+        if (i === panels.length - 1) return;
+        const next = panels[i + 1];
         gsap.fromTo(
           panel,
-          { y: 60, scale: 0.985 },
+          { scale: 1 },
           {
-            y: 0,
-            scale: 1,
+            scale: 0.97,
             ease: "none",
             scrollTrigger: {
-              trigger: panel,
+              trigger: next,
               start: "top bottom",
-              end: "top center",
+              end: "top top",
               scrub: true,
             },
           }
@@ -49,10 +52,12 @@ const StackedSections = ({ children }: StackedSectionsProps) => {
       {items.map((child, i) => (
         <div
           key={i}
-          className="stack-panel relative"
-          style={{ willChange: "transform" }}
+          className="stack-panel sticky top-0 min-h-screen flex flex-col"
+          style={{ zIndex: i + 1, willChange: "transform" }}
         >
-          {child}
+          <div className="flex-1 flex flex-col justify-center">
+            {child}
+          </div>
         </div>
       ))}
     </div>
