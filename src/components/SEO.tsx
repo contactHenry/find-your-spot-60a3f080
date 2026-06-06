@@ -3,12 +3,13 @@ import { Helmet } from "react-helmet-async";
 interface SEOProps {
   title: string;
   description: string;
-  canonical: string;
+  canonical?: string;
   type?: "website" | "article" | "product";
   jsonLd?: Record<string, any> | Record<string, any>[];
 }
 
 const SEO = ({ title, description, canonical, type = "website", jsonLd }: SEOProps) => {
+  const url = canonical ?? (typeof window !== "undefined" ? window.location.href : "");
   const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
   return (
     <Helmet>
