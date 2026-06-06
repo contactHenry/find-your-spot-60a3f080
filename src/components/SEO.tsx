@@ -15,10 +15,10 @@ const SEO = ({ title, description, canonical, type = "website", jsonLd }: SEOPro
     <Helmet>
       <title>{title}</title>
       <meta name="description" content={description} />
-      <link rel="canonical" href={canonical} />
+      {url && <link rel="canonical" href={url} />}
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
-      <meta property="og:url" content={canonical} />
+      {url && <meta property="og:url" content={url} />}
       <meta property="og:type" content={type} />
       {schemas.map((s, i) => (
         <script key={i} type="application/ld+json">{JSON.stringify(s)}</script>
