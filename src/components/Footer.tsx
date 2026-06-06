@@ -19,7 +19,7 @@ const columns = [
 ];
 
 const Footer = () => (
-  <footer className="bg-black text-primary-foreground mt-auto">
+  <footer className="bg-black text-white mt-auto">
     <div className="container mx-auto px-6 pt-20 pb-10">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-12">
         {/* Brand column */}
@@ -32,7 +32,7 @@ const Footer = () => (
             height={1024}
             className="w-64 h-auto -ml-2"
           />
-          <p className="text-sm text-primary-foreground/80 mt-12">
+          <p className="text-sm text-white/80 mt-12">
             Unforgettable tables, effortlessly booked.
           </p>
         </div>
@@ -41,7 +41,7 @@ const Footer = () => (
         <div className="lg:col-span-5 grid grid-cols-3 gap-8">
           {columns.map((col) => (
             <div key={col.title}>
-              <h4 className="text-base font-medium text-primary-foreground/60 mb-6">
+              <h4 className="text-base font-medium text-white/60 mb-6">
                 {col.title}
               </h4>
               <ul className="space-y-6">
@@ -49,7 +49,7 @@ const Footer = () => (
                   <li key={l}>
                     <a
                       href="#"
-                      className="text-sm text-primary-foreground hover:text-accent transition-colors"
+                      className="text-sm text-white hover:text-accent transition-colors"
                     >
                       {l}
                     </a>
@@ -63,18 +63,18 @@ const Footer = () => (
         {/* Newsletter + social */}
         <div className="lg:col-span-3 flex flex-col gap-8">
           <div>
-            <p className="text-sm text-primary-foreground/80 mb-3">
+            <p className="text-sm text-white/80 mb-3">
               Get curated dining picks and member-only offers.
             </p>
             <form className="flex gap-0">
               <Input
                 type="email"
                 placeholder="your@email.com"
-                className="h-11 rounded-none bg-transparent border border-primary-foreground/30 text-primary-foreground placeholder:text-primary-foreground/50 focus-visible:ring-0 focus-visible:border-primary-foreground"
+                className="h-11 rounded-none bg-transparent border border-white/30 text-white placeholder:text-white/50 focus-visible:ring-0 focus-visible:border-white"
               />
               <Button
                 type="submit"
-                className="h-11 rounded-none bg-primary-foreground text-black hover:bg-primary-foreground/90 font-medium px-5"
+                className="h-11 rounded-none bg-white text-black hover:bg-white/90 font-medium px-5"
               >
                 Subscribe
               </Button>
@@ -82,7 +82,7 @@ const Footer = () => (
           </div>
 
           <div>
-            <h4 className="text-base font-medium text-primary-foreground/60 mb-4">
+            <h4 className="text-base font-medium text-white/60 mb-4">
               Support
             </h4>
             <div className="flex items-center gap-4">
@@ -90,7 +90,7 @@ const Footer = () => (
                 <a
                   key={i}
                   href="#"
-                  className="text-primary-foreground/80 hover:text-accent transition-colors"
+                  className="text-white/80 hover:text-accent transition-colors"
                   aria-label="Social link"
                 >
                   <Icon className="h-5 w-5" />
@@ -102,7 +102,7 @@ const Footer = () => (
       </div>
 
       {/* Bottom bar */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-8 border-t border-primary-foreground/15 text-xs text-primary-foreground/60">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-8 border-t border-white/15 text-xs text-white/60">
         <p>© 2026 Listoria. All rights reserved.</p>
         <div className="flex items-center gap-2">
           <span className="inline-block h-5 w-5 rounded-full bg-gradient-to-b from-red-500 via-white to-blue-600" aria-hidden />
