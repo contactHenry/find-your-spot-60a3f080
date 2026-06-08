@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      bookings: {
+        Row: {
+          created_at: string
+          currency: string
+          details: Json
+          guest_info: Json
+          id: string
+          reference: string
+          status: string
+          total_price: number
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          details?: Json
+          guest_info?: Json
+          id?: string
+          reference: string
+          status?: string
+          total_price?: number
+          type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          details?: Json
+          guest_info?: Json
+          id?: string
+          reference?: string
+          status?: string
+          total_price?: number
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           icon: string
@@ -60,6 +99,158 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      flights: {
+        Row: {
+          airline: string
+          arrive_at: string
+          cabin: string
+          created_at: string
+          depart_at: string
+          destination: string
+          destination_city: string
+          duration_min: number
+          flight_number: string
+          id: string
+          origin: string
+          origin_city: string
+          price: number
+          seats_available: number
+          stops: number
+        }
+        Insert: {
+          airline: string
+          arrive_at: string
+          cabin?: string
+          created_at?: string
+          depart_at: string
+          destination: string
+          destination_city: string
+          duration_min: number
+          flight_number: string
+          id?: string
+          origin: string
+          origin_city: string
+          price: number
+          seats_available?: number
+          stops?: number
+        }
+        Update: {
+          airline?: string
+          arrive_at?: string
+          cabin?: string
+          created_at?: string
+          depart_at?: string
+          destination?: string
+          destination_city?: string
+          duration_min?: number
+          flight_number?: string
+          id?: string
+          origin?: string
+          origin_city?: string
+          price?: number
+          seats_available?: number
+          stops?: number
+        }
+        Relationships: []
+      }
+      hotel_rooms: {
+        Row: {
+          bed_type: string
+          breakfast_included: boolean
+          created_at: string
+          hotel_id: string
+          id: string
+          max_guests: number
+          name: string
+          price_per_night: number
+          refundable: boolean
+        }
+        Insert: {
+          bed_type: string
+          breakfast_included?: boolean
+          created_at?: string
+          hotel_id: string
+          id?: string
+          max_guests?: number
+          name: string
+          price_per_night: number
+          refundable?: boolean
+        }
+        Update: {
+          bed_type?: string
+          breakfast_included?: boolean
+          created_at?: string
+          hotel_id?: string
+          id?: string
+          max_guests?: number
+          name?: string
+          price_per_night?: number
+          refundable?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hotel_rooms_hotel_id_fkey"
+            columns: ["hotel_id"]
+            isOneToOne: false
+            referencedRelation: "hotels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hotels: {
+        Row: {
+          address: string
+          amenities: string[]
+          city: string
+          country: string
+          created_at: string
+          description: string
+          gallery: Json
+          id: string
+          image_url: string
+          lat: number
+          lng: number
+          name: string
+          review_count: number
+          review_score: number
+          star_rating: number
+        }
+        Insert: {
+          address: string
+          amenities?: string[]
+          city: string
+          country: string
+          created_at?: string
+          description: string
+          gallery?: Json
+          id?: string
+          image_url: string
+          lat?: number
+          lng?: number
+          name: string
+          review_count?: number
+          review_score?: number
+          star_rating?: number
+        }
+        Update: {
+          address?: string
+          amenities?: string[]
+          city?: string
+          country?: string
+          created_at?: string
+          description?: string
+          gallery?: Json
+          id?: string
+          image_url?: string
+          lat?: number
+          lng?: number
+          name?: string
+          review_count?: number
+          review_score?: number
+          star_rating?: number
+        }
+        Relationships: []
       }
       listings: {
         Row: {
@@ -129,6 +320,89 @@ export type Database = {
           id?: string
           name?: string
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      restaurant_slots: {
+        Row: {
+          available: boolean
+          created_at: string
+          id: string
+          party_size_max: number
+          restaurant_id: string
+          slot_at: string
+        }
+        Insert: {
+          available?: boolean
+          created_at?: string
+          id?: string
+          party_size_max?: number
+          restaurant_id: string
+          slot_at: string
+        }
+        Update: {
+          available?: boolean
+          created_at?: string
+          id?: string
+          party_size_max?: number
+          restaurant_id?: string
+          slot_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "restaurant_slots_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      restaurants: {
+        Row: {
+          address: string
+          city: string
+          created_at: string
+          cuisine: string
+          description: string
+          id: string
+          image_url: string
+          lat: number
+          lng: number
+          name: string
+          price_range: string
+          review_count: number
+          review_score: number
+        }
+        Insert: {
+          address?: string
+          city: string
+          created_at?: string
+          cuisine: string
+          description: string
+          id?: string
+          image_url: string
+          lat?: number
+          lng?: number
+          name: string
+          price_range?: string
+          review_count?: number
+          review_score?: number
+        }
+        Update: {
+          address?: string
+          city?: string
+          created_at?: string
+          cuisine?: string
+          description?: string
+          id?: string
+          image_url?: string
+          lat?: number
+          lng?: number
+          name?: string
+          price_range?: string
+          review_count?: number
+          review_score?: number
         }
         Relationships: []
       }
