@@ -1,11 +1,7 @@
-import { useEffect, useState } from "react";
-import { Search, MapPin } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Search, MapPin, Volume2, VolumeX, Pause, Play } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import heroBg1 from "@/assets/hero-bg.jpg";
-import heroBg2 from "@/assets/hero-bg-2.jpg";
-import heroBg3 from "@/assets/hero-bg-3.jpg";
-import heroBg4 from "@/assets/hero-bg-4.jpg";
 
 interface HeroSectionProps {
   searchQuery: string;
@@ -14,41 +10,76 @@ interface HeroSectionProps {
   onLocationChange: (location: string) => void;
 }
 
-const HERO_IMAGES = [heroBg1, heroBg2, heroBg3, heroBg4];
-
 const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationChange }: HeroSectionProps) => {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [muted, setMuted] = useState(true);
+  const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
-    const id = setInterval(() => {
-      setActiveIndex((i) => (i + 1) % HERO_IMAGES.length);
-    }, 6000);
-    return () => clearInterval(id);
-  }, []);
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = muted;
+    if (!muted) v.play().catch(() => setPlaying(false));
+  }, [muted]);
+
+  const togglePlay = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      v.play().then(() => setPlaying(true)).catch(() => {});
+    } else {
+      v.pause();
+      setPlaying(false);
+    }
+  };
 
   return (
-    <section className="relative text-primary-foreground pt-40 pb-20 z-50">
-      {/* Rotating background images */}
-      {HERO_IMAGES.map((img, i) => (
-        <div
-          key={i}
-          className="absolute inset-0 bg-cover bg-center transition-opacity duration-[1500ms] ease-in-out"
-          style={{
-            backgroundImage: `url(${img})`,
-            opacity: i === activeIndex ? 1 : 0,
-          }}
-          aria-hidden="true"
-        />
-      ))}
-      {/* Dark overlay #000000 @ 40% */}
-      <div className="absolute inset-0 bg-black/40" aria-hidden="true" />
+    <section className="relative text-primary-foreground pt-40 pb-20 z-50 overflow-hidden">
+      {/* HeyGen demo video background */}
+      <video
+        ref={videoRef}
+        className="absolute inset-0 w-full h-full object-cover"
+        src="/video/listoria-demo.mp4"
+        poster="/video/listoria-demo.jpg"
+        autoPlay
+        muted
+        loop
+        playsInline
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        aria-label="Listoria platform demo"
+      />
+      {/* Dark overlay for legibility */}
+      <div className="absolute inset-0 bg-black/55" aria-hidden="true" />
+
+      {/* Video controls */}
+      <div className="absolute top-32 right-6 z-30 flex items-center gap-2">
+        <button
+          onClick={togglePlay}
+          className="h-10 w-10 flex items-center justify-center rounded-full bg-black/50 hover:bg-black/70 text-white backdrop-blur-sm border border-white/20 transition"
+          aria-label={playing ? "Pause demo video" : "Play demo video"}
+        >
+          {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+        </button>
+        <button
+          onClick={() => setMuted((m) => !m)}
+          className="h-10 px-4 flex items-center gap-2 rounded-full bg-black/50 hover:bg-black/70 text-white text-xs font-medium backdrop-blur-sm border border-white/20 transition"
+          aria-label={muted ? "Unmute demo video" : "Mute demo video"}
+        >
+          {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+          <span>{muted ? "Tap to hear" : "Mute"}</span>
+        </button>
+      </div>
 
       <div className="container mx-auto px-4 relative z-10">
+        <span className="inline-block mb-4 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-xs uppercase tracking-widest text-white/90 opacity-0 animate-fade-in">
+          Meet Listoria
+        </span>
         <h1 className="text-4xl sm:text-5xl md:text-[3.25rem] font-extrabold mb-4 leading-tight opacity-0 animate-fade-in">
           Find your next experience
         </h1>
-        <p className="text-primary-foreground/80 text-base md:text-lg opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
-          Search top-rated services, places, and local businesses
+        <p className="text-primary-foreground/80 text-base md:text-lg max-w-xl opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
+          Watch a quick tour, then search top-rated places, services and local businesses.
         </p>
       </div>
 
