@@ -78,21 +78,10 @@ const Index = () => {
 
   const hasActiveSearch = debouncedSearch || activeFilterCount > 0;
 
-  // Partition listings into disjoint pools so no image repeats across sections
-  const { topRatedListings, locationListings, discoverListings, mealListings } = useMemo(() => {
+  // Top Rated listings pool
+  const topRatedListings = useMemo(() => {
     const all = [...(listings as any[])];
-    const used = new Set<string>();
 
-    const take = (sorted: any[], n: number) => {
-      const out: any[] = [];
-      for (const l of sorted) {
-        if (out.length >= n) break;
-        if (!used.has(l.id)) { out.push(l); used.add(l.id); }
-      }
-      return out;
-    };
-
-    // 1) Top Rated tab content (varies by tab, but always disjoint from later sections)
     let topRatedSorted: any[];
     if (topRatedTab === 0) {
       topRatedSorted = [...all].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
@@ -109,17 +98,7 @@ const Index = () => {
     } else {
       topRatedSorted = [...all].sort((a, b) => (a.location || "").localeCompare(b.location || ""));
     }
-    const topRated = take(topRatedSorted, 8);
-    const location = take([...all].sort((a, b) => (a.location || "").localeCompare(b.location || "")), 5);
-    const discover = take([...all].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)), 5);
-    const meal = take(all, 4);
-
-    return {
-      topRatedListings: topRated,
-      locationListings: location,
-      discoverListings: discover,
-      mealListings: meal,
-    };
+    return topRatedSorted.slice(0, 8);
   }, [listings, topRatedTab]);
 
 
