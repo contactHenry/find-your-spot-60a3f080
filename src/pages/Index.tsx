@@ -9,6 +9,9 @@ import OffersStrip from "@/components/OffersStrip";
 import CategoryGrid from "@/components/CategoryGrid";
 import CategoryResults from "@/components/CategoryResults";
 import ListingsGrid from "@/components/ListingsGrid";
+import FindYourMeal from "@/components/FindYourMeal";
+import SortBar from "@/components/SortBar";
+import { DesktopFilterSidebar, MobileFilterSheet } from "@/components/FilterSidebar";
 import Footer from "@/components/Footer";
 import StackedSections from "@/components/StackedSections";
 import { fetchListings, fetchCategories, type SortOption } from "@/lib/supabase-queries";
@@ -78,10 +81,21 @@ const Index = () => {
 
   const hasActiveSearch = debouncedSearch || activeFilterCount > 0;
 
-  // Top Rated listings pool
-  const topRatedListings = useMemo(() => {
+  // Partition listings into disjoint pools so no image repeats across sections
+  const { topRatedListings, locationListings, discoverListings, mealListings } = useMemo(() => {
     const all = [...(listings as any[])];
+    const used = new Set<string>();
 
+    const take = (sorted: any[], n: number) => {
+      const out: any[] = [];
+      for (const l of sorted) {
+        if (out.length >= n) break;
+        if (!used.has(l.id)) { out.push(l); used.add(l.id); }
+      }
+      return out;
+    };
+
+    // 1) Top Rated tab content (varies by tab, but always disjoint from later sections)
     let topRatedSorted: any[];
     if (topRatedTab === 0) {
       topRatedSorted = [...all].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
@@ -98,7 +112,17 @@ const Index = () => {
     } else {
       topRatedSorted = [...all].sort((a, b) => (a.location || "").localeCompare(b.location || ""));
     }
-    return topRatedSorted.slice(0, 8);
+    const topRated = take(topRatedSorted, 8);
+    const location = take([...all].sort((a, b) => (a.location || "").localeCompare(b.location || "")), 5);
+    const discover = take([...all].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)), 5);
+    const meal = take(all, 4);
+
+    return {
+      topRatedListings: topRated,
+      locationListings: location,
+      discoverListings: discover,
+      mealListings: meal,
+    };
   }, [listings, topRatedTab]);
 
 
@@ -225,7 +249,77 @@ const Index = () => {
           </div>
         )}
 
-        {/* Panel 3 — Trust */}
+        {/* Panel 3 — Browse by Location */}
+        <div className="bg-white">
+
+          <section id="location" className="scroll-mt-32">
+            <div className="container mx-auto px-4 py-16">
+              <div className="mb-6">
+                <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Browse by Location</h2>
+                <p className="text-sm text-primary">
+                  Pick a neighborhood and discover the best spots nearby.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-2 mb-6">
+                {Array.from(new Set((listings as any[]).map((l) => l.location).filter(Boolean))).slice(0, 10).map((loc) => (
+                  <button
+                    key={loc as string}
+                    onClick={() => setLocationFilter(loc as string)}
+                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                      locationFilter === loc
+                        ? "border-2 border-foreground text-foreground"
+                        : "border border-transparent bg-muted text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {loc as string}
+                  </button>
+                ))}
+                {locationFilter && (
+                  <button
+                    onClick={() => setLocationFilter("")}
+                    className="px-4 py-2 rounded-full text-sm font-medium text-primary underline"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+
+              <ListingsGrid
+                listings={locationListings}
+                isLoading={isLoading}
+                viewMode={viewMode}
+              />
+            </div>
+          </section>
+        </div>
+
+        {/* Panel 3 — Discover */}
+        <div className="bg-white">
+          <section id="listings">
+            <div className="container mx-auto px-4 py-16">
+              <div className="mb-6">
+                <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Discover top local spots</h2>
+                <p className="text-sm text-primary">
+                  From beauty rooms and quiet cafés to fitness studios, dining and home services — a hand-picked directory, all in one place.
+                </p>
+              </div>
+
+              <ListingsGrid
+                listings={discoverListings}
+                isLoading={isLoading}
+                viewMode={viewMode}
+              />
+            </div>
+          </section>
+        </div>
+
+        {/* Panel 4 — Find Your Meal */}
+        <div className="bg-white">
+          <FindYourMeal listings={mealListings} isLoading={isLoading} />
+        </div>
+
+        {/* Panel 5 — Trust */}
         <div className="bg-background">
           {!hasActiveSearch && <TrustStrip />}
         </div>
