@@ -112,7 +112,7 @@ const Index = () => {
     } else {
       topRatedSorted = [...all].sort((a, b) => (a.location || "").localeCompare(b.location || ""));
     }
-    const topRated = take(topRatedSorted, 6);
+    const topRated = take(topRatedSorted, 8);
     const location = take([...all].sort((a, b) => (a.location || "").localeCompare(b.location || "")), 5);
     const discover = take([...all].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)), 5);
     const meal = take(all, 4);
