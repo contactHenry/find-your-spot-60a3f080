@@ -29,7 +29,7 @@ interface FilterSidebarProps {
 
 const chip = (active: boolean) =>
   cn(
-    "inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-all",
+    "inline-flex h-9 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium transition-all",
     active
       ? "border-primary bg-primary text-primary-foreground shadow-soft"
       : "border-border bg-card text-foreground hover:border-foreground/30",
@@ -114,7 +114,7 @@ function FilterContent({
 export function DesktopFilterSidebar(props: FilterSidebarProps) {
   return (
     <aside className="hidden w-72 shrink-0 lg:block" aria-label="Filters">
-      <div className="sticky top-28 rounded-3xl border border-border/70 bg-card p-7">
+      <div className="sticky top-28 rounded-2xl border border-border/70 bg-card p-7">
         <div className="mb-8 flex items-center justify-between">
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
             <SlidersHorizontal className="h-4 w-4" /> Filters
@@ -135,7 +135,7 @@ export function MobileFilterSheet(props: FilterSidebarProps) {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <button type="button" className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold lg:hidden">
+        <button type="button" className="inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold lg:hidden">
           <SlidersHorizontal className="h-4 w-4" />
           Filters
           {props.activeFilterCount > 0 && (
@@ -145,7 +145,7 @@ export function MobileFilterSheet(props: FilterSidebarProps) {
           )}
         </button>
       </SheetTrigger>
-      <SheetContent side="bottom" className="max-h-[88vh] overflow-y-auto rounded-t-[2rem] px-6 pb-10 pt-8">
+      <SheetContent side="bottom" className="max-h-[88vh] overflow-y-auto rounded-t-2xl px-6 pb-10 pt-8">
         <SheetHeader className="mb-8 flex-row items-center justify-between space-y-0">
           <SheetTitle className="font-display text-2xl">Filters</SheetTitle>
           {props.activeFilterCount > 0 && (

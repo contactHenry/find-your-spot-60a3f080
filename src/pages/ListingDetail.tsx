@@ -91,10 +91,10 @@ const ListingDetail = () => {
         <div className="page-container space-y-8 py-12">
           <Skeleton className="h-4 w-48 rounded-full" />
           <Skeleton className="h-12 w-2/3 rounded-2xl" />
-          <Skeleton className="aspect-[21/9] w-full rounded-[2rem]" />
+          <Skeleton className="aspect-[21/9] w-full rounded-2xl" />
           <div className="grid gap-12 lg:grid-cols-[1fr_380px]">
-            <Skeleton className="h-48 rounded-3xl" />
-            <Skeleton className="h-72 rounded-3xl" />
+            <Skeleton className="h-48 rounded-2xl" />
+            <Skeleton className="h-72 rounded-2xl" />
           </div>
         </div>
       </div>
@@ -186,9 +186,9 @@ const ListingDetail = () => {
         </div>
 
         {/* Hero image */}
-        <div className="relative mt-10 aspect-[4/3] overflow-hidden rounded-[2rem] bg-muted sm:aspect-[16/9] lg:aspect-[21/9]">
+        <div className="relative mt-10 aspect-[4/3] overflow-hidden rounded-2xl bg-muted sm:aspect-[16/9] lg:aspect-[21/9]">
           <img src={listing.image_url} alt={listing.title} className="h-full w-full object-cover" />
-          <div className="pointer-events-none absolute inset-0 rounded-[2rem] ring-1 ring-inset ring-black/5" />
+          <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-black/5" />
         </div>
 
         <div className="mt-14 grid gap-14 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16">
@@ -203,7 +203,7 @@ const ListingDetail = () => {
               {[
                 { icon: Tag, label: "Starting from", value: listing.price_range },
                 { icon: LayoutGrid, label: "Category", value: listing.categories?.name ?? "—" },
-                { icon: Star, label: "Guest rating", value: `${rating.toFixed(1)} / 5` },
+                { icon: Star, label: "Guest rating", value: rating > 0 ? `${rating.toFixed(1)} / 5` : "Not yet rated" },
               ].map((h) => (
                 <div key={h.label} className="surface p-6">
                   <h.icon className="h-5 w-5 text-link" aria-hidden="true" />
@@ -271,7 +271,7 @@ const ListingDetail = () => {
 
           {/* Sticky action card */}
           <aside className="lg:order-none">
-            <div className="sticky top-28 rounded-3xl border border-border/70 bg-card p-7 shadow-soft">
+            <div className="sticky top-28 rounded-2xl border border-border/70 bg-card p-7 shadow-soft">
               <p className="text-sm text-muted-foreground">Starting from</p>
               <p className="mt-1 font-display text-4xl font-semibold">{listing.price_range}</p>
               <div className="mt-5 flex items-center gap-2 text-sm">

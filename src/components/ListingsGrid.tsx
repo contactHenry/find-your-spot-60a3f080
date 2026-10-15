@@ -32,8 +32,8 @@ const ListingsGrid = ({
     return (
       <div className={viewMode === "grid" ? grid : "flex flex-col gap-6"}>
         {Array.from({ length: skeletonCount }).map((_, i) => (
-          <div key={i} className={viewMode === "grid" ? "space-y-4" : "flex gap-5 rounded-3xl border border-border/70 p-3"}>
-            <Skeleton className={viewMode === "grid" ? "aspect-[4/3] rounded-3xl" : "h-40 w-56 rounded-2xl shrink-0"} />
+          <div key={i} className={viewMode === "grid" ? "space-y-4" : "flex gap-5 rounded-2xl border border-border/70 p-3"}>
+            <Skeleton className={viewMode === "grid" ? "aspect-[4/3] rounded-2xl" : "h-40 w-56 rounded-2xl shrink-0"} />
             <div className="flex-1 space-y-3 px-1 pt-1">
               <Skeleton className="h-5 w-3/4 rounded-full" />
               <Skeleton className="h-4 w-1/2 rounded-full" />

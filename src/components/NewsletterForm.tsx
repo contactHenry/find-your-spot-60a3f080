@@ -38,7 +38,7 @@ const NewsletterForm = ({ source, tone = "dark", className }: NewsletterFormProp
 
   if (state === "done") {
     return (
-      <p role="status" className={cn("flex items-center gap-3 rounded-2xl px-4 py-3.5 text-sm font-medium", dark ? "bg-white/10 text-white" : "bg-secondary text-foreground", className)}>
+      <p role="status" className={cn("flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-medium", dark ? "bg-white/10 text-white" : "bg-secondary text-foreground", className)}>
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-offer text-offer-foreground">
           <Check className="h-4 w-4" strokeWidth={3} />
         </span>
@@ -51,7 +51,7 @@ const NewsletterForm = ({ source, tone = "dark", className }: NewsletterFormProp
   return (
     <form onSubmit={subscribe} noValidate className={className}>
       <label htmlFor={inputId} className="sr-only">Email address</label>
-      <div className={cn("flex gap-2 rounded-full p-1.5", dark ? "bg-white/10 ring-1 ring-white/15 focus-within:ring-white/40" : "bg-card ring-1 ring-border focus-within:ring-primary/40")}>
+      <div className={cn("flex gap-2 rounded-xl p-1.5", dark ? "bg-white/10 ring-1 ring-white/15 focus-within:ring-white/40" : "bg-card ring-1 ring-border focus-within:ring-primary/40")}>
         <input
           id={inputId}
           type="email"
@@ -66,7 +66,7 @@ const NewsletterForm = ({ source, tone = "dark", className }: NewsletterFormProp
         <button
           type="submit"
           disabled={state === "sending"}
-          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-accent-foreground transition-all hover:brightness-95 disabled:opacity-70"
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-accent-foreground transition-all hover:brightness-95 disabled:opacity-70"
         >
           {state === "sending" && <Loader2 className="h-4 w-4 animate-spin" />}
           Subscribe

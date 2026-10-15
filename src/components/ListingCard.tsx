@@ -28,18 +28,18 @@ const ListingCard = ({ listing, index = 0, variant = "full", subline, className 
     >
       <Link
         to={`/listing/${listing.id}`}
-        className="flex flex-1 flex-col rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
+        className="flex flex-1 flex-col rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
       >
-        <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-muted">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
           <img
             src={listing.image_url}
             alt={listing.title}
             className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             loading="lazy"
           />
-          <div className="pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-inset ring-black/5" />
+          <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-black/5" />
           {listing.categories?.name && (
-            <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-foreground shadow-soft backdrop-blur">
+            <span className="absolute left-3.5 top-3.5 rounded-md bg-white/95 px-2.5 py-1 text-xs font-semibold text-foreground shadow-soft backdrop-blur">
               {listing.categories.name}
             </span>
           )}
@@ -70,7 +70,7 @@ const ListingCard = ({ listing, index = 0, variant = "full", subline, className 
         </div>
       </Link>
 
-      <FavoriteButton listingId={listing.id} listingTitle={listing.title} className="absolute right-4 top-4" />
+      <FavoriteButton listingId={listing.id} listingTitle={listing.title} className="absolute right-3 top-3" />
     </article>
   );
 };

@@ -64,7 +64,7 @@ const OffersStrip = ({
           <div className="flex flex-1 flex-col items-start p-7 md:p-9">
             <span
               className={cn(
-                "rounded-full px-3 py-1 text-xs font-semibold",
+                "rounded-md px-2.5 py-1 text-xs font-semibold",
                 offer.tone === "save" ? "bg-offer/20 text-foreground" : "bg-link/10 text-link",
               )}
             >

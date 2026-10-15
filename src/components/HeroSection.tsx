@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Pause, Play, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import SearchBar from "@/components/SearchBar";
 import heroBg1 from "@/assets/hero-bg.jpg";
 import restaurant from "@/assets/videos/restaurant.mp4.asset.json";
@@ -70,10 +70,10 @@ const HeroSection = ({ listingCount, categoryCount }: HeroSectionProps) => {
   };
 
   const controlClass =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/20";
+    "flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/20";
 
   return (
-    <section className="relative isolate overflow-hidden rounded-b-[2rem] bg-primary text-primary-foreground md:rounded-b-[3rem]">
+    <section className="relative isolate overflow-hidden bg-primary text-primary-foreground">
       {/* Cinematic loops under a deep navy wash keep the brand colour dominant. */}
       <div className="absolute inset-0 -z-10" aria-hidden="true">
         <img src={heroBg1} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -99,12 +99,9 @@ const HeroSection = ({ listingCount, categoryCount }: HeroSectionProps) => {
 
       <div className="page-container relative pb-20 pt-36 md:pb-28 md:pt-48">
         <div className="mx-auto max-w-4xl text-center">
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-medium text-white/90 backdrop-blur opacity-0 animate-fade-in">
-            <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
-            Discover. Connect. List.
-          </p>
-          <h1 className="mt-7 font-display text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-6xl md:text-7xl lg:text-[5.25rem] opacity-0 animate-fade-in" style={{ animationDelay: "0.05s" }}>
-            Find your next <span className="text-accent">experience</span>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70 opacity-0 animate-fade-in">Discover. Connect. List.</p>
+          <h1 className="mt-6 font-display text-[2.75rem] font-semibold leading-[1.04] tracking-[-0.03em] sm:text-6xl md:text-7xl lg:text-[4.75rem] opacity-0 animate-fade-in" style={{ animationDelay: "0.05s" }}>
+            Find your next experience
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/75 md:text-xl opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
             Search top-rated services, places, and local businesses — hand-picked and reviewed by the community.
@@ -119,7 +116,7 @@ const HeroSection = ({ listingCount, categoryCount }: HeroSectionProps) => {
               <Link
                 key={term}
                 to={`/search?q=${encodeURIComponent(term)}`}
-                className="rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-white/85 transition-colors hover:border-white/40 hover:bg-white/10 hover:text-white"
+                className="rounded-lg border border-white/15 bg-white/5 px-3.5 py-1.5 text-white/85 transition-colors hover:border-white/40 hover:bg-white/10 hover:text-white"
               >
                 {term}
               </Link>

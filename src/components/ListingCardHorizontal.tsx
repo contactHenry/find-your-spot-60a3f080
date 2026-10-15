@@ -14,7 +14,7 @@ const ListingCardHorizontal = ({ listing, index = 0 }: ListingCardHorizontalProp
   const rating = Number(listing.rating ?? 0);
   return (
     <article
-      className="group relative flex overflow-hidden rounded-3xl border border-border/70 bg-card opacity-0 animate-fade-in transition-shadow duration-300 hover:shadow-lift"
+      className="group relative flex overflow-hidden rounded-2xl border border-border/70 bg-card opacity-0 animate-fade-in transition-shadow duration-300 hover:shadow-lift"
       style={{ animationDelay: `${Math.min(index, 8) * 0.04}s` }}
     >
       <Link to={`/listing/${listing.id}`} className="flex min-w-0 flex-1 flex-col sm:flex-row focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">

@@ -54,7 +54,7 @@ const FindYourMeal = ({ listings, isLoading }: FindYourMealProps) => {
             aria-selected={activeTab === i}
             onClick={() => setActiveTab(i)}
             className={cn(
-              "h-11 shrink-0 whitespace-nowrap rounded-full border px-5 text-sm font-semibold transition-all",
+              "h-10 shrink-0 whitespace-nowrap rounded-lg border px-4 text-sm font-semibold transition-all",
               activeTab === i
                 ? "border-primary bg-primary text-primary-foreground shadow-soft"
                 : "border-border bg-card text-foreground/75 hover:border-foreground/30 hover:text-foreground",
@@ -69,7 +69,7 @@ const FindYourMeal = ({ listings, isLoading }: FindYourMealProps) => {
         <div className={LISTING_GRID}>
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="space-y-4">
-              <Skeleton className="aspect-[4/3] rounded-3xl" />
+              <Skeleton className="aspect-[4/3] rounded-2xl" />
               <Skeleton className="h-5 w-3/4 rounded-full" />
               <Skeleton className="h-4 w-1/2 rounded-full" />
             </div>
