@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, BadgeCheck, ClipboardList, Store, UserPlus } from "lucide-react";
+import { ArrowRight, BadgeCheck, Store } from "lucide-react";
 import ListingPreview, { type PreviewListing } from "@/components/ListingPreview";
 import terraceDinner from "@/assets/hero-bg-3.jpg";
 
 const STEPS = [
-  { icon: UserPlus, title: "Create a free account", body: "Sign up with your business email in under a minute." },
-  { icon: ClipboardList, title: "Tell us about your place", body: "Add your category, location, starting price, a description and a great photo." },
-  { icon: BadgeCheck, title: "We review, you go live", body: "Our team checks every application, then your listing appears in search, on the map and in its category." },
+  { title: "Create a free account", body: "Sign up with your business email in under a minute." },
+  { title: "Tell us about your place", body: "Add your category, location, starting price, a description and a great photo." },
+  { title: "We review, you go live", body: "Our team checks every application, then your listing appears in search, on the map and in its category." },
 ];
 
 interface ListYourBusinessBandProps {
@@ -29,12 +29,11 @@ const ListYourBusinessBand = ({ example }: ListYourBusinessBandProps) => (
           {STEPS.map((step, i) => (
             <li key={step.title} className="relative flex gap-5">
               {i < STEPS.length - 1 && <span className="absolute left-5 top-12 h-[calc(100%-1rem)] w-px bg-border" aria-hidden="true" />}
-              <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-background">
-                <step.icon className="h-[18px] w-[18px] text-primary" />
+              <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-background font-display text-base font-semibold text-primary">
+                {i + 1}
               </span>
               <div className="pt-1">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Step {i + 1}</p>
-                <h3 className="mt-1 font-display text-lg font-semibold">{step.title}</h3>
+                <h3 className="font-display text-lg font-semibold">{step.title}</h3>
                 <p className="mt-1.5 leading-relaxed text-muted-foreground">{step.body}</p>
               </div>
             </li>
