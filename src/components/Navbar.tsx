@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/useAuth";
-import { useScrolled } from "@/hooks/use-scrolled";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/listoria-logo.png";
 import flagUs from "@/assets/flag-us.svg";
@@ -48,8 +47,6 @@ const Navbar = ({ variant = "solid" }: NavbarProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const activeTab = useActiveTab();
-  const scrolled = useScrolled();
-  const transparent = variant === "overlay" && !scrolled;
 
   const handleSignOut = async () => {
     await signOut();
