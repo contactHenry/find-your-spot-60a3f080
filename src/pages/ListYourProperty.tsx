@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowRight, Camera, Check, Clock, Heart, Loader2, Map, MessageSquareText,
-  Navigation, Search, Star, UserPlus, XCircle,
+  ArrowRight, Check, Clock, Loader2, MessageSquareText,
+  UserPlus, XCircle,
 } from "lucide-react";
 import { format } from "date-fns";
 import Navbar from "@/components/Navbar";
@@ -37,12 +37,12 @@ const STEPS = [
 ];
 
 const FEATURES = [
-  { icon: Camera, title: "Photo-first page", body: "A large hero photo, your description and the essentials guests look for." },
-  { icon: Star, title: "Ratings & reviews", body: "Guests leave reviews that help others choose with confidence." },
-  { icon: Search, title: "Search & categories", body: "Found by what you offer, where you are, rating and price." },
-  { icon: Map, title: "Map placement", body: "Shown on the map view so nearby guests can find you by area." },
-  { icon: Navigation, title: "Directions & sharing", body: "One-tap directions and a share button on every listing." },
-  { icon: Heart, title: "Saved to favorites", body: "Guests can save your listing and come back to it on any device." },
+  { title: "Photo-first page", body: "A large hero photo, your description and the essentials guests look for." },
+  { title: "Ratings & reviews", body: "Guests leave reviews that help others choose with confidence." },
+  { title: "Search & categories", body: "Found by what you offer, where you are, rating and price." },
+  { title: "Map placement", body: "Shown on the map view so nearby guests can find you by area." },
+  { title: "Directions & sharing", body: "One-tap directions and a share button on every listing." },
+  { title: "Saved to favorites", body: "Guests can save your listing and come back to it on any device." },
 ];
 
 const FAQ = [
@@ -268,8 +268,7 @@ const ListYourProperty = () => {
               <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
                 {FEATURES.map((f) => (
                   <div key={f.title}>
-                    <f.icon className="h-5 w-5 text-link" />
-                    <h3 className="mt-3 font-semibold">{f.title}</h3>
+                    <h3 className="font-semibold">{f.title}</h3>
                     <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">{f.body}</p>
                   </div>
                 ))}
