@@ -30,7 +30,7 @@ export default {
         },
         hero: {
           DEFAULT: "hsl(var(--hero-bg) / <alpha-value>)",
-          foreground: "hsl(var(--hero-foreground))",
+          foreground: "hsl(var(--hero-foreground) / <alpha-value>)",
         },
         primary: {
           DEFAULT: "hsl(var(--primary))",
