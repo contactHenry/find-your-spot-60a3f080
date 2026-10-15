@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;0,6..96,700;0,6..96,800;0,6..96,900;1,6..96,400;1,6..96,500;1,6..96,600;1,6..96,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500&family=Roboto:wght@400;500&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,90 +6,104 @@
 
 @layer base {
   :root {
-    /* Cinematic warm editorial palette — cream, espresso, terracotta */
-    --background: 36 38% 93%;
-    --foreground: 18 40% 12%;
+    /* Figma "Scenario 3" palette — navy, signal yellow, ink blue on near-white */
+    --background: 0 0% 99%;
+    --foreground: 0 0% 0%;
 
     --card: 0 0% 100%;
-    --card-foreground: 18 40% 12%;
+    --card-foreground: 0 0% 0%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 18 40% 12%;
+    --popover-foreground: 0 0% 0%;
 
-    /* Deep espresso brown — primary surfaces, navbar, headings */
-    --primary: 18 45% 12%;
-    --primary-foreground: 36 38% 93%;
+    /* Navy #002757 — hero, navbar, primary buttons */
+    --primary: 213 100% 17%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 32 28% 88%;
-    --secondary-foreground: 18 40% 12%;
+    --secondary: 220 14% 95%;
+    --secondary-foreground: 0 0% 0%;
 
-    --muted: 32 25% 90%;
-    --muted-foreground: 22 15% 38%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 0 0% 35%;
 
-    /* Burnt orange / terracotta — CTAs, highlights */
-    --accent: 14 68% 47%;
-    --accent-foreground: 36 38% 96%;
+    /* Signal yellow #FCBA03 — search frame, highlights */
+    --accent: 44 98% 50%;
+    --accent-foreground: 213 100% 17%;
 
-    --destructive: 0 70% 45%;
+    /* Ink blue #2B3E9B — links, section subtitles, "New" badge */
+    --link: 230 57% 39%;
+    --link-foreground: 0 0% 100%;
+
+    /* Rating chip #050426 */
+    --rating: 242 81% 8%;
+    --rating-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 22% 80%;
-    --input: 30 22% 82%;
-    --ring: 14 68% 47%;
+    /* Card outlines rgba(0,0,0,0.2) on white */
+    --border: 0 0% 80%;
+    --input: 0 0% 80%;
+    --ring: 213 100% 17%;
 
     --radius: 0.5rem;
 
-    --star: 35 85% 50%;
+    --star: 44 98% 50%;
 
-    --hero-bg: 18 45% 12%;
-    --hero-foreground: 36 38% 93%;
+    --hero-bg: 213 100% 17%;
+    --hero-foreground: 0 0% 100%;
 
-    --offer-green: 142 50% 32%;
-    --offer-green-foreground: 36 38% 96%;
+    /* Save badge #1ACD6E */
+    --offer-green: 148 77% 45%;
+    --offer-green-foreground: 0 0% 0%;
 
-    --sidebar-background: 36 38% 95%;
-    --sidebar-foreground: 18 40% 18%;
-    --sidebar-primary: 18 45% 12%;
-    --sidebar-primary-foreground: 36 38% 95%;
-    --sidebar-accent: 32 28% 88%;
-    --sidebar-accent-foreground: 18 40% 12%;
-    --sidebar-border: 30 22% 80%;
-    --sidebar-ring: 14 68% 47%;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 0 0% 10%;
+    --sidebar-primary: 213 100% 17%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 14% 95%;
+    --sidebar-accent-foreground: 0 0% 0%;
+    --sidebar-border: 0 0% 85%;
+    --sidebar-ring: 213 100% 17%;
   }
 
   .dark {
-    --background: 220 20% 6%;
-    --foreground: 0 0% 95%;
-    --card: 220 20% 9%;
-    --card-foreground: 0 0% 95%;
-    --popover: 220 20% 9%;
-    --popover-foreground: 0 0% 95%;
-    --primary: 217 89% 55%;
+    --background: 216 40% 7%;
+    --foreground: 0 0% 96%;
+    --card: 216 35% 10%;
+    --card-foreground: 0 0% 96%;
+    --popover: 216 35% 10%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 213 100% 17%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 14% 14%;
-    --secondary-foreground: 0 0% 95%;
-    --muted: 220 14% 14%;
-    --muted-foreground: 220 8% 55%;
-    --accent: 38 92% 50%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 62.8% 30.6%;
+    --secondary: 216 25% 16%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 216 25% 16%;
+    --muted-foreground: 0 0% 65%;
+    --accent: 44 98% 50%;
+    --accent-foreground: 213 100% 17%;
+    --link: 230 80% 75%;
+    --link-foreground: 213 100% 17%;
+    --rating: 44 98% 50%;
+    --rating-foreground: 213 100% 17%;
+    --destructive: 0 62.8% 45%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 14% 18%;
-    --input: 220 14% 18%;
-    --ring: 217 89% 55%;
-    --star: 45 93% 47%;
-    --hero-bg: 217 89% 30%;
+    --border: 216 20% 22%;
+    --input: 216 20% 22%;
+    --ring: 44 98% 50%;
+    --star: 44 98% 50%;
+    --hero-bg: 213 100% 17%;
     --hero-foreground: 0 0% 100%;
-    --offer-green: 142 71% 45%;
-    --offer-green-foreground: 0 0% 100%;
-    --sidebar-background: 220 20% 8%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 217 89% 55%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 14% 14%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 220 14% 18%;
-    --sidebar-ring: 217 89% 55%;
+    --offer-green: 148 77% 45%;
+    --offer-green-foreground: 0 0% 0%;
+    --sidebar-background: 216 40% 8%;
+    --sidebar-foreground: 0 0% 96%;
+    --sidebar-primary: 44 98% 50%;
+    --sidebar-primary-foreground: 213 100% 17%;
+    --sidebar-accent: 216 25% 16%;
+    --sidebar-accent-foreground: 0 0% 96%;
+    --sidebar-border: 216 20% 22%;
+    --sidebar-ring: 44 98% 50%;
   }
 }
 
@@ -103,8 +117,7 @@
   }
 
   h1, h2, h3 {
-    @apply font-serif tracking-tight;
-    font-feature-settings: "ss01", "ss02";
+    @apply font-display;
   }
 }
 

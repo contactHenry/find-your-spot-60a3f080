@@ -1,13 +1,12 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, MapPin, Heart, Share2, Clock } from "lucide-react";
+import { ArrowLeft, MapPin, Heart, Share2, Navigation } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SEO from "@/components/SEO";
 import Footer from "@/components/Footer";
 import StarRating from "@/components/StarRating";
 import ListingCard from "@/components/ListingCard";
 import ReviewForm from "@/components/ReviewForm";
-import ContactDialog from "@/components/ContactDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -66,15 +65,20 @@ const ListingDetail = () => {
   }));
 
   const handleFavorite = () => {
-    if (!user) { navigate("/auth"); return; }
+    if (!user) { navigate(`/auth?mode=signin&redirect=${encodeURIComponent(`/listing/${id}`)}`); return; }
     if (id) toggleFavorite(id);
   };
 
   const handleShare = async () => {
     try {
+      if (navigator.share) {
+        await navigator.share({ title: listing?.title, url: window.location.href });
+        return;
+      }
       await navigator.clipboard.writeText(window.location.href);
       toast({ title: "Link copied!" });
-    } catch {
+    } catch (err) {
+      if ((err as DOMException)?.name === "AbortError") return;
       toast({ title: "Couldn't copy link", variant: "destructive" });
     }
   };
@@ -135,9 +139,9 @@ const ListingDetail = () => {
       <Navbar />
 
       <div className="container mx-auto px-4 pt-6">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+        <button type="button" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/search"))} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="h-4 w-4" /> Back to listings
-        </Link>
+        </button>
       </div>
 
       {/* Hero Image */}
@@ -147,9 +151,11 @@ const ListingDetail = () => {
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
           <div className="absolute bottom-8 left-8 right-8 flex items-end justify-between">
             <div>
-              <Badge className="mb-3 bg-card/90 text-foreground backdrop-blur-md border-0 rounded-full px-3 py-1 text-xs font-medium shadow-soft">
-                {listing.categories?.name}
-              </Badge>
+              <Link to={`/search?category=${listing.category_id}`}>
+                <Badge className="mb-3 bg-card/90 text-foreground hover:bg-card backdrop-blur-md border-0 rounded-full px-3 py-1 text-xs font-medium shadow-soft">
+                  {listing.categories?.name}
+                </Badge>
+              </Link>
               <h1 className="text-3xl md:text-5xl font-serif text-white drop-shadow-lg">
                 {listing.title}
               </h1>
@@ -248,21 +254,33 @@ const ListingDetail = () => {
           <div>
             <div className="sticky top-[88px] space-y-4 rounded-2xl border border-border/60 bg-card p-6 shadow-card">
               <div className="text-center space-y-2">
-                <p className="text-xl font-serif">{listing.title}</p>
+                <p className="text-xl font-display font-bold">{listing.title}</p>
                 <div className="flex justify-center">
                   <StarRating rating={listing.rating} />
                 </div>
+                <p className="text-sm text-muted-foreground">
+                  Starting from <span className="font-bold text-foreground">{listing.price_range}</span>
+                </p>
               </div>
               <Separator />
-              <ContactDialog listingTitle={listing.title} />
+              <Button asChild className="w-full gap-2 rounded-xl" size="lg">
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${listing.title}, ${listing.location}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Navigation className="h-4 w-4" />
+                  Get directions
+                </a>
+              </Button>
               <Button
                 variant="outline"
-                className={`w-full gap-2 rounded-xl ${isFavorited ? "border-accent text-accent" : ""}`}
+                className={`w-full gap-2 rounded-xl ${isFavorited ? "border-destructive text-destructive hover:text-destructive" : ""}`}
                 size="lg"
                 onClick={handleFavorite}
                 disabled={isToggling}
               >
-                <Heart className={`h-4 w-4 transition-all ${isFavorited ? "fill-accent text-accent" : ""}`} />
+                <Heart className={`h-4 w-4 transition-all ${isFavorited ? "fill-destructive text-destructive" : ""}`} />
                 {isFavorited ? "Saved" : "Save to Favorites"}
               </Button>
               <Button variant="ghost" className="w-full gap-2 rounded-xl" onClick={handleShare}>
@@ -280,9 +298,7 @@ const ListingDetail = () => {
             <p className="text-sm text-muted-foreground mb-8">You might also like these</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {related.map((item, i) => (
-                <Link key={item.id} to={`/listing/${item.id}`}>
-                  <ListingCard listing={item as any} index={i} />
-                </Link>
+                <ListingCard key={item.id} listing={item} index={i} />
               ))}
             </div>
           </section>

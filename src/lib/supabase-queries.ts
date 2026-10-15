@@ -2,6 +2,33 @@ import { supabase } from "@/integrations/supabase/client";
 
 export type SortOption = "rating" | "newest" | "price_asc" | "price_desc";
 
+export interface Listing {
+  id: string;
+  title: string;
+  description: string;
+  price_range: string;
+  rating: number;
+  location: string;
+  image_url: string;
+  category_id: string;
+  created_at: string;
+  categories: { name: string; icon: string } | null;
+  review_count: number;
+}
+
+// Listing prices are stored as display strings ("$120"); buckets filter on the parsed amount.
+export const PRICE_BUCKETS = [
+  { id: "under-25", label: "Under $25", min: 0, max: 25 },
+  { id: "25-75", label: "$25 – $75", min: 25, max: 75 },
+  { id: "75-150", label: "$75 – $150", min: 75, max: 150 },
+  { id: "150-plus", label: "$150+", min: 150, max: Infinity },
+] as const;
+
+export const parsePrice = (price: string | null | undefined) => {
+  const n = Number(String(price ?? "").replace(/[^0-9.]/g, ""));
+  return Number.isFinite(n) ? n : 0;
+};
+
 export interface ListingFilters {
   searchQuery?: string;
   categoryId?: string;
@@ -11,12 +38,17 @@ export interface ListingFilters {
   sort?: SortOption;
 }
 
-const priceOrder: Record<string, number> = { "$": 1, "$$": 2, "$$$": 3, "$$$$": 4 };
+const LISTING_SELECT = "*, categories(name, icon), reviews(count)";
 
-export async function fetchListings(filters: ListingFilters = {}) {
-  let query = supabase
-    .from("listings")
-    .select("*, categories(name, icon)");
+type ListingRow = Omit<Listing, "review_count"> & { reviews?: { count: number }[] | null };
+
+const normalize = (row: ListingRow): Listing => {
+  const { reviews, ...rest } = row;
+  return { ...rest, review_count: reviews?.[0]?.count ?? 0 };
+};
+
+export async function fetchListings(filters: ListingFilters = {}): Promise<Listing[]> {
+  let query = supabase.from("listings").select(LISTING_SELECT);
 
   if (filters.searchQuery) {
     // Sanitize: strip PostgREST filter-syntax special chars and limit length
@@ -41,36 +73,38 @@ export async function fetchListings(filters: ListingFilters = {}) {
   if (filters.minRating && filters.minRating > 0) {
     query = query.gte("rating", filters.minRating);
   }
-  if (filters.priceRange && filters.priceRange.length > 0) {
-    query = query.in("price_range", filters.priceRange);
-  }
   if (filters.location) {
-    query = query.ilike("location", `%${filters.location}%`);
+    const loc = filters.location.replace(/[%*\\]/g, " ").trim().slice(0, 100);
+    if (loc) query = query.ilike("location", `%${loc}%`);
   }
 
-  // Sort
   const sort = filters.sort || "rating";
-  if (sort === "rating") {
-    query = query.order("rating", { ascending: false });
-  } else if (sort === "newest") {
-    query = query.order("created_at", { ascending: false });
-  } else {
-    // price sorts — we'll sort client-side since price_range is text
-    query = query.order("rating", { ascending: false });
-  }
+  query =
+    sort === "newest"
+      ? query.order("created_at", { ascending: false })
+      : query.order("rating", { ascending: false });
 
   const { data, error } = await query;
   if (error) throw error;
 
-  // Client-side price sort
+  let listings = ((data ?? []) as unknown as ListingRow[]).map(normalize);
+
+  if (filters.priceRange && filters.priceRange.length > 0) {
+    const buckets = PRICE_BUCKETS.filter((b) => filters.priceRange!.includes(b.id));
+    listings = listings.filter((l) => {
+      const p = parsePrice(l.price_range);
+      return buckets.some((b) => p >= b.min && p < b.max);
+    });
+  }
+
   if (sort === "price_asc" || sort === "price_desc") {
-    data?.sort((a, b) => {
-      const diff = (priceOrder[a.price_range] || 0) - (priceOrder[b.price_range] || 0);
+    listings.sort((a, b) => {
+      const diff = parsePrice(a.price_range) - parsePrice(b.price_range);
       return sort === "price_asc" ? diff : -diff;
     });
   }
 
-  return data;
+  return listings;
 }
 
 export async function fetchCategories() {
@@ -82,14 +116,14 @@ export async function fetchCategories() {
   return data;
 }
 
-export async function fetchListingById(id: string) {
+export async function fetchListingById(id: string): Promise<Listing> {
   const { data, error } = await supabase
     .from("listings")
-    .select("*, categories(name, icon)")
+    .select(LISTING_SELECT)
     .eq("id", id)
     .single();
   if (error) throw error;
-  return data;
+  return normalize(data as unknown as ListingRow);
 }
 
 export async function fetchReviewsByListing(listingId: string) {

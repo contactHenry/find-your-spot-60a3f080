@@ -1,63 +1,90 @@
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import SectionHeading from "@/components/SectionHeading";
+import { cn } from "@/lib/utils";
 import offerRoom from "@/assets/offer-room.jpg";
 import offerBeach from "@/assets/offer-beach.jpg";
 
-const offers = [
+export interface Offer {
+  badge: string;
+  tone: "save" | "new";
+  title: string;
+  desc: string;
+  cta: string;
+  to: string;
+  image: string;
+}
+
+const PRIMARY_OFFERS: Offer[] = [
   {
     badge: "Save 15%",
-    badgeColor: "bg-[hsl(var(--offer-green))] text-[hsl(var(--offer-green-foreground))]",
+    tone: "save",
     title: "No catch. Just getaways.",
     desc: "At least 15% off select listings, just book early. Limited availability.",
     cta: "Save with a Gateway Deal",
+    to: "/search?sort=price_asc",
     image: offerRoom,
   },
   {
     badge: "New",
-    badgeColor: "bg-primary text-primary-foreground",
+    tone: "new",
     title: "Discover new listings",
     desc: "Featured listings with free cancellation and flexible booking options.",
     cta: "Explore deals",
+    to: "/search?sort=newest",
     image: offerBeach,
   },
 ];
 
-const OffersStrip = () => (
-  <section>
-    <div className="container mx-auto px-4 py-5">
-      <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Offers</h2>
-      <p className="text-sm text-primary mb-6">Promotions, deals, and special offers for you</p>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {offers.map((offer, i) => (
-          <Card
-            key={i}
-            className="group border-0 shadow-none bg-transparent rounded-none overflow-hidden flex flex-row opacity-0 animate-fade-in p-0 transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-elevated"
-            style={{ animationDelay: `${i * 0.1}s` }}
-          >
-            <div className="flex flex-col gap-2 p-5 flex-1 justify-center">
-              <Badge className={`${offer.badgeColor} text-xs font-semibold px-2.5 py-1 rounded w-fit`}>
-                {offer.badge}
-              </Badge>
-              <h4 className="font-bold text-lg mt-1">{offer.title}</h4>
-              <p className="text-sm text-muted-foreground leading-relaxed">{offer.desc}</p>
-              <Button variant="outline" size="sm" className="w-fit rounded-sm border-foreground text-foreground hover:bg-muted font-medium text-xs mt-2">
-                {offer.cta}
-              </Button>
-            </div>
-            <div className="w-[180px] min-h-[180px] flex-shrink-0 overflow-hidden">
-              <img
-                src={offer.image}
-                alt={offer.title}
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                loading="lazy"
-                width={180}
-                height={180}
-              />
-            </div>
-          </Card>
-        ))}
-      </div>
+interface OffersStripProps {
+  offers?: Offer[];
+  title?: string;
+  subtitle?: string;
+  headingId?: string;
+}
+
+const OffersStrip = ({
+  offers = PRIMARY_OFFERS,
+  title = "Offers",
+  subtitle = "Promotions, deals, and special offers for you",
+  headingId,
+}: OffersStripProps) => (
+  <section aria-labelledby={headingId}>
+    <SectionHeading id={headingId} title={title} subtitle={subtitle} subtitleTone="link" weight="bold" />
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {offers.map((offer, i) => (
+        <article
+          key={offer.title}
+          className="flex gap-5 border border-black/20 bg-card p-5 opacity-0 animate-fade-in sm:gap-7"
+          style={{ animationDelay: `${i * 0.1}s` }}
+        >
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-4">
+            <span
+              className={cn(
+                "flex h-[33px] items-center px-2.5 text-sm",
+                offer.tone === "save" ? "bg-offer text-offer-foreground" : "bg-link text-link-foreground",
+              )}
+            >
+              {offer.badge}
+            </span>
+            <h3 className="font-sans text-xl font-medium text-black md:text-2xl">{offer.title}</h3>
+            <p className="text-base leading-6 text-black">{offer.desc}</p>
+            <Link
+              to={offer.to}
+              className="rounded-[4px] border border-black px-2.5 text-sm leading-10 text-black transition-colors hover:bg-black hover:text-white"
+            >
+              {offer.cta}
+            </Link>
+          </div>
+          <img
+            src={offer.image}
+            alt=""
+            className="hidden h-[198px] w-[180px] shrink-0 rounded-[4px] object-cover sm:block"
+            loading="lazy"
+            width={180}
+            height={198}
+          />
+        </article>
+      ))}
     </div>
   </section>
 );

@@ -9,14 +9,16 @@ export default {
       center: true,
       padding: "2rem",
       screens: {
-        "2xl": "1280px",
+        "2xl": "1268px",
       },
     },
     extend: {
       fontFamily: {
-        sans: ["'Bodoni Moda'", "Didot", "Georgia", "serif"],
-        serif: ["'Bodoni Moda'", "Didot", "Georgia", "serif"],
-        display: ["'Bodoni Moda'", "Didot", "Georgia", "serif"],
+        sans: ["Inter", "system-ui", "sans-serif"],
+        serif: ["Montserrat", "system-ui", "sans-serif"],
+        display: ["Montserrat", "system-ui", "sans-serif"],
+        nav: ["Roboto", "Inter", "system-ui", "sans-serif"],
+        footer: ["Poppins", "Inter", "system-ui", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -53,6 +55,18 @@ export default {
           foreground: "hsl(var(--card-foreground))",
         },
         star: "hsl(var(--star))",
+        link: {
+          DEFAULT: "hsl(var(--link))",
+          foreground: "hsl(var(--link-foreground))",
+        },
+        rating: {
+          DEFAULT: "hsl(var(--rating))",
+          foreground: "hsl(var(--rating-foreground))",
+        },
+        offer: {
+          DEFAULT: "hsl(var(--offer-green))",
+          foreground: "hsl(var(--offer-green-foreground))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
