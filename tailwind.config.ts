@@ -85,10 +85,14 @@ export default {
         },
       },
       borderRadius: {
-        "4xl": "2rem",
+        DEFAULT: "var(--radius)",
+        sm: "var(--radius)",
+        md: "var(--radius)",
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        xl: "var(--radius)",
+        "2xl": "var(--radius)",
+        "3xl": "var(--radius)",
+        "4xl": "var(--radius)",
       },
       boxShadow: {
         soft: "0 1px 2px hsl(222 47% 9% / 0.04), 0 8px 24px -12px hsl(222 47% 9% / 0.12)",
