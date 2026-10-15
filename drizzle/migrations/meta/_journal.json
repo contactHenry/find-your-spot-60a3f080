@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1792080684881,
+      "tag": "0000_protect_profiles_and_validate_newsletter",
+      "breakpoints": true
+    }
+  ]
+}

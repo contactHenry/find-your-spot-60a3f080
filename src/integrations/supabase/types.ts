@@ -596,6 +596,14 @@ export type Database = {
         Args: { _profile_user_id: string }
         Returns: boolean
       }
+      get_listing_reviewers: {
+        Args: { _listing_id: string }
+        Returns: {
+          avatar_url: string
+          name: string
+          review_id: string
+        }[]
+      }
       get_my_email: { Args: never; Returns: string }
       has_role: {
         Args: {

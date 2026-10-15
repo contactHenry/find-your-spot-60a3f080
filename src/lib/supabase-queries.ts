@@ -127,13 +127,17 @@ export async function fetchListingById(id: string): Promise<Listing> {
 }
 
 export async function fetchReviewsByListing(listingId: string) {
-  const { data, error } = await supabase
-    .from("reviews")
-    .select("*, profiles(name, avatar_url)")
-    .eq("listing_id", listingId)
-    .order("created_at", { ascending: false });
+  const [{ data, error }, { data: reviewers, error: reviewersError }] = await Promise.all([
+    supabase.from("reviews").select("*").eq("listing_id", listingId).order("created_at", { ascending: false }),
+    supabase.rpc("get_listing_reviewers", { _listing_id: listingId }),
+  ]);
   if (error) throw error;
-  return data;
+  if (reviewersError) throw reviewersError;
+  const byReview = new Map(reviewers?.map((reviewer) => [reviewer.review_id, reviewer]));
+  return data.map((review) => {
+    const reviewer = byReview.get(review.id);
+    return { ...review, profiles: reviewer ? { name: reviewer.name, avatar_url: reviewer.avatar_url } : null };
+  });
 }
 
 export async function fetchLocations(): Promise<string[]> {

@@ -6,5 +6,7 @@
 - Forms write to real tables (newsletter_subscribers, contact_messages, property_submissions, reviews) behind row-level security; never simulate a send or promise response times the team hasn't committed to.
 - Search, filters, sort and view (grid/list/map) live in the /search URL so results are shareable; home sections link into it rather than filtering inline.
 - Review counts come from the reviews table (reviews(count) embed); never hardcode social proof.
+- Profiles are owner-readable only; public review names and avatars come from the listing-scoped get_listing_reviewers function, which never exposes email or account identifiers, to preserve reviewer attribution without opening private profiles.
+- Newsletter clients may insert only email and source; validate both through the insert policy and keep generated identifiers and timestamps server-controlled to prevent unrestricted submissions.
 - Auth: email confirmation is on. Sign-up shows a check-your-inbox step with resend; reset links land on /auth/reset; src/lib/auth-url.ts must stay the first import in main.tsx so email-link details are read before the Supabase client clears them. Guard private pages with <RequireAuth> (admin pages with `admin`).
 - Admins are rows in user_roles (never a column on profiles). Applications are approved or declined only through the approve_submission/reject_submission database functions; listing photos go to the listing-photos bucket under the owner's user id folder.
