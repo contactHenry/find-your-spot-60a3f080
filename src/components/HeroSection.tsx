@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
-import { Search, MapPin } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Search, MapPin, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import heroBg1 from "@/assets/hero-bg.jpg";
-import heroBg2 from "@/assets/hero-bg-2.jpg";
-import heroBg3 from "@/assets/hero-bg-3.jpg";
-import heroBg4 from "@/assets/hero-bg-4.jpg";
+import restaurant from "@/assets/videos/restaurant.mp4.asset.json";
+import apartment from "@/assets/videos/apartment.mp4.asset.json";
+import spa from "@/assets/videos/spa.mp4.asset.json";
 
 interface HeroSectionProps {
   searchQuery: string;
@@ -14,34 +14,87 @@ interface HeroSectionProps {
   onLocationChange: (location: string) => void;
 }
 
-const HERO_IMAGES = [heroBg1, heroBg2, heroBg3, heroBg4];
+const HERO_SCENES = [restaurant, apartment, spa];
 
 const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationChange }: HeroSectionProps) => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const videos = useRef<(HTMLVideoElement | null)[]>([]);
 
   useEffect(() => {
-    const id = setInterval(() => {
-      setActiveIndex((i) => (i + 1) % HERO_IMAGES.length);
-    }, 6000);
-    return () => clearInterval(id);
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => {
+      setReducedMotion(preference.matches);
+      setPaused(preference.matches);
+    };
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
   }, []);
+
+  useEffect(() => {
+    if (paused) return;
+    const id = setInterval(() => {
+      setActiveIndex((i) => (i + 1) % HERO_SCENES.length);
+    }, 30000);
+    return () => clearInterval(id);
+  }, [paused]);
+
+  useEffect(() => {
+    videos.current.forEach((video, index) => {
+      if (!video) return;
+      video.muted = !soundEnabled || index !== activeIndex || paused;
+      video.volume = 0.2;
+      if (paused) video.pause();
+      else void video.play().catch(() => { /* Poster remains if autoplay is blocked. */ });
+    });
+  }, [activeIndex, soundEnabled, paused]);
+
+  const toggleSound = () => {
+    const enabled = !soundEnabled;
+    setSoundEnabled(enabled);
+    const video = videos.current[activeIndex];
+    if (video) {
+      video.muted = !enabled;
+      video.volume = 0.2;
+      if (enabled) {
+        setPaused(false);
+        void video.play().catch(() => setSoundEnabled(false));
+      }
+    }
+  };
 
   return (
     <section className="relative text-primary-foreground pt-40 pb-20 z-50">
-      {/* Rotating background images */}
-      {HERO_IMAGES.map((img, i) => (
-        <div
-          key={i}
-          className="absolute inset-0 bg-cover bg-center transition-opacity duration-[1500ms] ease-in-out"
-          style={{
-            backgroundImage: `url(${img})`,
-            opacity: i === activeIndex ? 1 : 0,
-          }}
+      <img src={heroBg1} alt="" className="absolute inset-0 h-full w-full object-cover" aria-hidden="true" />
+      {HERO_SCENES.map((scene, i) => (
+        <video
+          key={scene.asset_id}
+          ref={(element) => { videos.current[i] = element; }}
+          src={scene.url}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[2000ms] ease-in-out motion-reduce:transition-none ${i === activeIndex ? "opacity-100" : "opacity-0"}`}
+          autoPlay={!reducedMotion}
+          muted
+          loop
+          playsInline
+          preload={i === 0 ? "auto" : "metadata"}
           aria-hidden="true"
+          onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}
         />
       ))}
       {/* Dark overlay #000000 @ 40% */}
       <div className="absolute inset-0 bg-black/40" aria-hidden="true" />
+
+      <div className="absolute right-4 top-6 z-20 flex gap-2">
+        <Button variant="secondary" size="icon" className="rounded-[4px]" onClick={() => setPaused((value) => !value)} aria-label={paused ? "Play background video" : "Pause background video"} title={paused ? "Play background video" : "Pause background video"}>
+          {paused ? <Play /> : <Pause />}
+        </Button>
+        <Button variant="secondary" size="icon" className="rounded-[4px]" onClick={toggleSound} aria-label={soundEnabled ? "Mute background sound" : "Enable background sound"} aria-pressed={soundEnabled} title={soundEnabled ? "Mute background sound" : "Enable background sound"}>
+          {soundEnabled ? <Volume2 /> : <VolumeX />}
+        </Button>
+      </div>
 
       <div className="container mx-auto px-4 relative z-10">
         <h1 className="text-4xl sm:text-5xl md:text-[3.25rem] font-extrabold mb-4 leading-tight opacity-0 animate-fade-in">
