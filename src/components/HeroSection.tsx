@@ -73,8 +73,8 @@ const HeroSection = ({ listingCount, categoryCount }: HeroSectionProps) => {
     "flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/20";
 
   return (
-    <section className="relative isolate overflow-hidden bg-primary text-primary-foreground">
-      {/* Cinematic loops under a deep navy wash keep the brand colour dominant. */}
+    <section className="relative isolate overflow-hidden bg-hero text-hero-foreground">
+      {/* Cinematic loops under a translucent black scrim keep the footage readable. */}
       <div className="absolute inset-0 -z-10" aria-hidden="true">
         <img src={heroBg1} alt="" className="absolute inset-0 h-full w-full object-cover" />
         {HERO_SCENES.map((scene, i) => (
@@ -93,8 +93,8 @@ const HeroSection = ({ listingCount, categoryCount }: HeroSectionProps) => {
             <source src={scene.url} type="video/mp4" />
           </video>
         ))}
-        <div className="absolute inset-0 bg-primary/80" />
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/60 via-transparent to-primary" />
+        <div className="absolute inset-0 bg-hero/40" />
+        <div className="absolute inset-0 bg-gradient-to-b from-hero/55 via-hero/10 to-hero/80" />
       </div>
 
       <div className="page-container relative pb-20 pt-36 md:pb-28 md:pt-48">
