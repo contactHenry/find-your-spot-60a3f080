@@ -33,7 +33,7 @@ const CategoryGrid = ({ categories, counts = {} }: CategoryGridProps) => (
             key={cat.id}
             to={`/search?category=${cat.id}`}
             className={cn(
-              "group relative isolate flex h-64 overflow-hidden rounded-3xl opacity-0 animate-fade-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 md:h-80",
+              "group relative isolate flex h-64 overflow-hidden rounded-2xl opacity-0 animate-fade-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 md:h-80",
               i < 2 ? "lg:col-span-3" : "lg:col-span-2",
               i === 4 && "sm:col-span-2 lg:col-span-2",
             )}
@@ -51,7 +51,7 @@ const CategoryGrid = ({ categories, counts = {} }: CategoryGridProps) => (
                 <h3 className="font-display text-2xl font-semibold text-white md:text-[1.75rem]">{cat.name}</h3>
                 {count !== undefined && <p className="mt-1 text-sm text-white/75">{count} {count === 1 ? "place" : "places"}</p>}
               </div>
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition-all group-hover:bg-white group-hover:text-primary">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white backdrop-blur transition-all group-hover:bg-white group-hover:text-primary">
                 <ArrowUpRight className="h-5 w-5" />
               </span>
             </div>

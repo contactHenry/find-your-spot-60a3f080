@@ -39,7 +39,7 @@ const SortBar = ({ resultCount, isLoading, sort, onSortChange, viewMode, onViewM
       </div>
       <div className="flex items-center gap-2">
         <Select value={sort} onValueChange={(v) => onSortChange(v as SortOption)}>
-          <SelectTrigger className="h-11 w-[190px] rounded-full border-border bg-card px-4 text-sm font-medium" aria-label="Sort results">
+          <SelectTrigger className="h-11 w-[190px] rounded-xl border-border bg-card px-4 text-sm font-medium" aria-label="Sort results">
             <ArrowUpDown className="mr-1.5 h-4 w-4 text-muted-foreground" />
             <SelectValue />
           </SelectTrigger>
@@ -50,7 +50,7 @@ const SortBar = ({ resultCount, isLoading, sort, onSortChange, viewMode, onViewM
             <SelectItem value="price_desc">Price: high to low</SelectItem>
           </SelectContent>
         </Select>
-        <div className="flex gap-1 rounded-full border border-border bg-card p-1" role="group" aria-label="Result layout">
+        <div className="flex gap-1 rounded-xl border border-border bg-card p-1" role="group" aria-label="Result layout">
           {VIEWS.map((v) => (
             <Button
               key={v.id}
@@ -58,7 +58,7 @@ const SortBar = ({ resultCount, isLoading, sort, onSortChange, viewMode, onViewM
               size="icon"
               aria-label={v.label}
               aria-pressed={viewMode === v.id}
-              className={cn("h-9 w-9 rounded-full", viewMode === v.id && "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground")}
+              className={cn("h-9 w-9 rounded-lg", viewMode === v.id && "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground")}
               onClick={() => onViewModeChange(v.id)}
             >
               <v.icon className="h-4 w-4" />

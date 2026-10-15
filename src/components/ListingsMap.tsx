@@ -64,13 +64,13 @@ const ListingsMap = ({ listings, isLoading }: ListingsMapProps) => {
   return (
     <div>
       {isLoading ? (
-        <Skeleton className="h-[560px] w-full rounded-3xl" />
+        <Skeleton className="h-[560px] w-full rounded-2xl" />
       ) : mapped.length === 0 ? (
         <p className="surface px-6 py-16 text-center text-muted-foreground">No mappable listings match these filters.</p>
       ) : (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
           {/* Map */}
-          <div className="isolate overflow-hidden rounded-3xl border border-border/70 xl:col-span-3" style={{ height: 560 }}>
+          <div className="isolate overflow-hidden rounded-2xl border border-border/70 xl:col-span-3" style={{ height: 560 }}>
             <MapContainer
               key={mapped.map((m) => m.id).join(",")}
               center={center}

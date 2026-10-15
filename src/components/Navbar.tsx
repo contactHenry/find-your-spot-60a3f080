@@ -1,4 +1,4 @@
-import { Heart, Menu, LogOut, Home, LayoutGrid, MapPin, Star, Building2, ChevronDown } from "lucide-react";
+import { Heart, Menu, LogOut, Home, LayoutGrid, MapPin, Star, Building2, ChevronDown, UserRound, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -44,7 +44,7 @@ interface NavbarProps {
 
 const Navbar = ({ variant = "solid" }: NavbarProps) => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { user, signOut } = useAuth();
+  const { user, loading, signOut, displayName, isAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const activeTab = useActiveTab();
@@ -67,7 +67,7 @@ const Navbar = ({ variant = "solid" }: NavbarProps) => {
   };
 
   const authRedirect = location.pathname === "/auth" ? "" : `&redirect=${encodeURIComponent(location.pathname + location.search)}`;
-  const initial = (user?.user_metadata?.name as string | undefined)?.charAt(0) ?? user?.email?.charAt(0) ?? "?";
+  const initial = displayName.charAt(0) || "?";
 
   return (
     <header
@@ -83,7 +83,7 @@ const Navbar = ({ variant = "solid" }: NavbarProps) => {
         </Link>
 
         {/* Primary tabs */}
-        <nav aria-label="Primary" className="hidden items-center gap-1 rounded-full border border-white/10 bg-white/[0.06] p-1 backdrop-blur lg:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-1 rounded-xl border border-white/10 bg-white/[0.06] p-1 backdrop-blur lg:flex">
           {NAV_TABS.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -93,7 +93,7 @@ const Navbar = ({ variant = "solid" }: NavbarProps) => {
                 onClick={(e) => handleTabClick(e, tab.to)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-all",
+                  "flex h-9 items-center gap-2 rounded-lg px-3.5 text-sm font-medium transition-all",
                   active ? "bg-white text-primary shadow-soft" : "text-white/80 hover:bg-white/10 hover:text-white",
                 )}
               >
@@ -105,36 +105,49 @@ const Navbar = ({ variant = "solid" }: NavbarProps) => {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          <span className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm text-white/80 xl:flex" title="Browsing listings in the United States">
+          <span className="hidden items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/80 xl:flex" title="Browsing listings in the United States">
             <img src={flagUs} alt="" className="h-5 w-5 rounded-full object-cover" width={20} height={20} />
             USA
           </span>
-          <Link to="/list-your-property" className="rounded-full px-4 py-2.5 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white">
+          <Link to="/list-your-property" className="rounded-lg px-3.5 py-2.5 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white">
             List your property
           </Link>
 
-          {user ? (
+          {loading ? (
+            <span className="h-10 w-28 animate-pulse rounded-xl bg-white/10" aria-hidden="true" />
+          ) : user ? (
             <DropdownMenu>
               <DropdownMenuTrigger
-                className="flex items-center gap-2 rounded-full border border-white/20 py-1 pl-1 pr-3 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="flex items-center gap-2 rounded-xl border border-white/20 py-1 pl-1 pr-3 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 aria-label="Account menu"
               >
-                <Avatar className="h-9 w-9">
-                  <AvatarFallback className="bg-accent text-sm font-semibold uppercase text-accent-foreground">{initial}</AvatarFallback>
+                <Avatar className="h-8 w-8 rounded-lg">
+                  <AvatarFallback className="rounded-lg bg-white text-sm font-semibold uppercase text-primary">{initial}</AvatarFallback>
                 </Avatar>
                 <ChevronDown className="h-4 w-4 text-white/70" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" sideOffset={10} className="w-60 rounded-2xl p-2">
-                <DropdownMenuLabel className="truncate px-3 py-2 font-normal text-muted-foreground">{user.email}</DropdownMenuLabel>
+                <DropdownMenuLabel className="px-3 py-2">
+                  <span className="block truncate font-semibold text-foreground">{displayName}</span>
+                  <span className="block truncate text-xs font-normal text-muted-foreground">{user.email}</span>
+                </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="rounded-xl px-3 py-2.5" onSelect={() => navigate("/favorites")}>
+                <DropdownMenuItem className="rounded-lg px-3 py-2.5" onSelect={() => navigate("/account")}>
+                  <UserRound className="mr-2.5 h-4 w-4" /> Account
+                </DropdownMenuItem>
+                <DropdownMenuItem className="rounded-lg px-3 py-2.5" onSelect={() => navigate("/favorites")}>
                   <Heart className="mr-2.5 h-4 w-4" /> Favorites
                 </DropdownMenuItem>
-                <DropdownMenuItem className="rounded-xl px-3 py-2.5" onSelect={() => navigate("/list-your-property")}>
+                <DropdownMenuItem className="rounded-lg px-3 py-2.5" onSelect={() => navigate("/list-your-property")}>
                   <Building2 className="mr-2.5 h-4 w-4" /> Your listings
                 </DropdownMenuItem>
+                {isAdmin && (
+                  <DropdownMenuItem className="rounded-lg px-3 py-2.5" onSelect={() => navigate("/admin")}>
+                    <ShieldCheck className="mr-2.5 h-4 w-4" /> Admin
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="rounded-xl px-3 py-2.5" onSelect={handleSignOut}>
+                <DropdownMenuItem className="rounded-lg px-3 py-2.5" onSelect={handleSignOut}>
                   <LogOut className="mr-2.5 h-4 w-4" /> Sign out
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -143,13 +156,13 @@ const Navbar = ({ variant = "solid" }: NavbarProps) => {
             <>
               <Link
                 to={`/auth?mode=signin${authRedirect}`}
-                className="rounded-full px-4 py-2.5 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+                className="rounded-lg px-3.5 py-2.5 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white"
               >
                 Sign in
               </Link>
               <Link
                 to={`/auth?mode=register${authRedirect}`}
-                className="inline-flex h-10 items-center rounded-full bg-white px-5 text-sm font-semibold text-primary transition-all hover:bg-accent hover:text-accent-foreground"
+                className="inline-flex h-10 items-center rounded-xl bg-white px-4 text-sm font-semibold text-primary transition-colors hover:bg-white/90"
               >
                 Register
               </Link>
@@ -160,7 +173,7 @@ const Navbar = ({ variant = "solid" }: NavbarProps) => {
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger asChild>
             <button
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-white/10 lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 text-white transition-colors hover:bg-white/10 lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
@@ -177,7 +190,7 @@ const Navbar = ({ variant = "solid" }: NavbarProps) => {
                   to={tab.to}
                   onClick={(e) => handleTabClick(e, tab.to)}
                   className={cn(
-                    "flex items-center gap-3 rounded-2xl px-4 py-3.5 text-base font-medium",
+                    "flex items-center gap-3 rounded-xl px-4 py-3.5 text-base font-medium",
                     activeTab === tab.id ? "bg-white text-primary" : "text-white/85 hover:bg-white/10",
                   )}
                 >
@@ -185,24 +198,34 @@ const Navbar = ({ variant = "solid" }: NavbarProps) => {
                 </Link>
               ))}
               <div className="my-4 h-px bg-white/10" />
-              <Link to="/favorites" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3.5 text-white/85 hover:bg-white/10">
+              {user && (
+                <Link to="/account" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-xl px-4 py-3.5 text-white/85 hover:bg-white/10">
+                  <UserRound className="h-5 w-5" /> Account
+                </Link>
+              )}
+              {isAdmin && (
+                <Link to="/admin" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-xl px-4 py-3.5 text-white/85 hover:bg-white/10">
+                  <ShieldCheck className="h-5 w-5" /> Admin
+                </Link>
+              )}
+              <Link to="/favorites" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-xl px-4 py-3.5 text-white/85 hover:bg-white/10">
                 <Heart className="h-5 w-5" /> Favorites
               </Link>
-              <Link to="/list-your-property" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3.5 text-white/85 hover:bg-white/10">
+              <Link to="/list-your-property" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-xl px-4 py-3.5 text-white/85 hover:bg-white/10">
                 <Building2 className="h-5 w-5" /> List your property
               </Link>
             </nav>
             <div className="mt-auto flex gap-3 pt-8">
               {user ? (
-                <button onClick={handleSignOut} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-white/25 font-semibold">
+                <button onClick={handleSignOut} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-white/25 font-semibold">
                   <LogOut className="h-4 w-4" /> Sign out
                 </button>
               ) : (
                 <>
-                  <Link to={`/auth?mode=signin${authRedirect}`} onClick={() => setMobileOpen(false)} className="flex h-12 flex-1 items-center justify-center rounded-full border border-white/25 font-semibold">
+                  <Link to={`/auth?mode=signin${authRedirect}`} onClick={() => setMobileOpen(false)} className="flex h-12 flex-1 items-center justify-center rounded-xl border border-white/25 font-semibold">
                     Sign in
                   </Link>
-                  <Link to={`/auth?mode=register${authRedirect}`} onClick={() => setMobileOpen(false)} className="flex h-12 flex-1 items-center justify-center rounded-full bg-white font-semibold text-primary">
+                  <Link to={`/auth?mode=register${authRedirect}`} onClick={() => setMobileOpen(false)} className="flex h-12 flex-1 items-center justify-center rounded-xl bg-white font-semibold text-primary">
                     Register
                   </Link>
                 </>

@@ -50,7 +50,7 @@ const SearchBar = ({ initialQuery = "", initialLocation = "", preserveParams, si
   }) => (
     <label
       className={cn(
-        "group flex min-w-0 cursor-text items-center gap-3 rounded-2xl px-4 transition-colors hover:bg-secondary focus-within:bg-secondary",
+        "group flex min-w-0 cursor-text items-center gap-3 rounded-xl px-4 transition-colors hover:bg-secondary focus-within:bg-secondary",
         hero ? "h-16 md:h-[72px] md:px-5" : "h-14",
         fieldClass,
       )}
@@ -74,8 +74,8 @@ const SearchBar = ({ initialQuery = "", initialLocation = "", preserveParams, si
       role="search"
       onSubmit={submit}
       className={cn(
-        "flex flex-col gap-1 rounded-[1.75rem] bg-card p-2 text-left shadow-lift md:flex-row md:items-center",
-        !hero && "rounded-3xl shadow-soft ring-1 ring-border/70",
+        "flex flex-col gap-1 rounded-2xl bg-card p-2 text-left shadow-lift md:flex-row md:items-center",
+        !hero && "shadow-soft ring-1 ring-border/80",
         className,
       )}
     >
@@ -86,7 +86,7 @@ const SearchBar = ({ initialQuery = "", initialLocation = "", preserveParams, si
       <button
         type="submit"
         className={cn(
-          "flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-accent font-semibold text-accent-foreground transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/40",
+          "flex shrink-0 items-center justify-center gap-2 rounded-xl bg-accent font-semibold text-accent-foreground transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/40",
           hero ? "h-14 px-8 text-base md:h-[64px]" : "h-12 px-6 md:h-[52px]",
         )}
       >

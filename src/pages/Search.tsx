@@ -133,7 +133,7 @@ const Search = () => {
                   key={chip.label}
                   type="button"
                   onClick={chip.clear}
-                  className="inline-flex h-9 items-center gap-2 rounded-full bg-secondary px-4 text-sm font-medium transition-colors hover:bg-foreground/10"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-secondary px-3.5 text-sm font-medium transition-colors hover:bg-foreground/10"
                   aria-label={`Remove filter ${chip.label}`}
                 >
                   {chip.label} <X className="h-3.5 w-3.5" />

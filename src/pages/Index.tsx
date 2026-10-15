@@ -170,7 +170,18 @@ const Index = () => {
         </div>
 
         <div className="pb-24 pt-8 md:pb-32">
-          <ListYourBusinessBand />
+          <ListYourBusinessBand
+            example={
+              restaurantsLoved[0] && {
+                title: restaurantsLoved[0].title,
+                location: restaurantsLoved[0].location,
+                image_url: restaurantsLoved[0].image_url,
+                rating: Number(restaurantsLoved[0].rating),
+                price_range: restaurantsLoved[0].price_range,
+                category: restaurantsLoved[0].categories?.name,
+              }
+            }
+          />
         </div>
       </main>
 
