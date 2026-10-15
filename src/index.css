@@ -20,6 +20,9 @@
     --primary: 213 100% 17%;
     --primary-foreground: 0 0% 100%;
 
+    /* Navbar surface — pure black, applied translucent so the page shows through */
+    --nav-surface: 0 0% 0%;
+
     --secondary: 40 18% 94%;
     --secondary-foreground: 222 47% 9%;
 
@@ -76,6 +79,7 @@
     --popover-foreground: 0 0% 96%;
     --primary: 213 100% 17%;
     --primary-foreground: 0 0% 100%;
+    --nav-surface: 0 0% 0%;
     --secondary: 216 25% 16%;
     --secondary-foreground: 0 0% 96%;
     --muted: 216 25% 16%;
