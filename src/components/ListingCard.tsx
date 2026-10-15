@@ -28,16 +28,16 @@ const ListingCard = ({ listing, index = 0, variant = "full", subline, className 
     >
       <Link
         to={`/listing/${listing.id}`}
-        className="flex flex-1 flex-col rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
+        className="flex flex-1 flex-col rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
       >
-        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[4px] bg-muted">
           <img
             src={listing.image_url}
             alt={listing.title}
             className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             loading="lazy"
           />
-          <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-black/5" />
+          <div className="pointer-events-none absolute inset-0 rounded-[4px] ring-1 ring-inset ring-black/5" />
           {listing.categories?.name && (
             <span className="absolute left-3.5 top-3.5 rounded-md bg-white/95 px-2.5 py-1 text-xs font-semibold text-foreground shadow-soft backdrop-blur">
               {listing.categories.name}
