@@ -350,8 +350,8 @@ const ListYourProperty = () => {
               ) : !user ? (
                 <>
                   <img src={applyOwner} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-                  <div className="absolute inset-0 bg-hero/65" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-hero/90 via-hero/55 to-hero/35" />
+                  <div className="absolute inset-0 bg-hero/40" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-hero/40 via-hero/15 to-hero/10" />
                   <div className="relative flex flex-col items-start gap-5 py-6">
                     <h3 className="font-display text-2xl font-semibold text-hero-foreground">Create an account to apply</h3>
                     <p className="max-w-md text-hero-foreground/85">Your account lets you follow your application and manage your listing once it's live.</p>
