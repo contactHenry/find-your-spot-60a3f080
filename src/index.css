@@ -53,7 +53,8 @@
 
     --star: 44 98% 50%;
 
-    --hero-bg: 213 100% 17%;
+    /* Hero scrim — pure black, layered translucent so the footage shows through */
+    --hero-bg: 0 0% 0%;
     --hero-foreground: 0 0% 100%;
 
     /* Save badge #1ACD6E */
@@ -96,7 +97,7 @@
     --input: 216 20% 22%;
     --ring: 44 98% 50%;
     --star: 44 98% 50%;
-    --hero-bg: 213 100% 17%;
+    --hero-bg: 0 0% 0%;
     --hero-foreground: 0 0% 100%;
     --offer-green: 148 77% 45%;
     --offer-green-foreground: 0 0% 0%;

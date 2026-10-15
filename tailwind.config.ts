@@ -28,6 +28,10 @@ export default {
         nav: {
           surface: "hsl(var(--nav-surface) / <alpha-value>)",
         },
+        hero: {
+          DEFAULT: "hsl(var(--hero-bg) / <alpha-value>)",
+          foreground: "hsl(var(--hero-foreground))",
+        },
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
