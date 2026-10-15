@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowRight, BadgeCheck, Camera, Check, ClipboardList, Clock, Heart, Loader2, Map, MessageSquareText,
+  ArrowRight, Camera, Check, Clock, Heart, Loader2, Map, MessageSquareText,
   Navigation, Search, Star, UserPlus, XCircle,
 } from "lucide-react";
 import { format } from "date-fns";
@@ -30,10 +30,10 @@ const CATEGORY_IMAGES: Record<string, string> = {
 };
 
 const STEPS = [
-  { icon: UserPlus, title: "Create your account", body: "Sign up with your business email so we can reach you about your listing." },
-  { icon: ClipboardList, title: "Submit your details", body: "Name, category, location, starting price, a short description and one great photo." },
-  { icon: Clock, title: "We review it", body: "Our team checks every application for accuracy. You can follow its status on this page." },
-  { icon: BadgeCheck, title: "Go live", body: "Once approved, your listing appears in search, on the map and in its category collection." },
+  { title: "Create your account", body: "Sign up with your business email so we can reach you about your listing." },
+  { title: "Submit your details", body: "Name, category, location, starting price, a short description and one great photo." },
+  { title: "We review it", body: "Our team checks every application for accuracy. You can follow its status on this page." },
+  { title: "Go live", body: "Once approved, your listing appears in search, on the map and in its category collection." },
 ];
 
 const FEATURES = [
@@ -231,11 +231,10 @@ const ListYourProperty = () => {
               {STEPS.map((step, i) => (
                 <li key={step.title} className="relative">
                   {i < STEPS.length - 1 && <span className="absolute left-14 right-0 top-6 hidden h-px bg-border lg:block" aria-hidden="true" />}
-                  <span className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                    <step.icon className="h-5 w-5" />
+                  <span className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-primary font-display text-lg font-semibold text-primary-foreground">
+                    {i + 1}
                   </span>
-                  <p className="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Step {i + 1}</p>
-                  <h3 className="mt-2 font-display text-xl font-semibold">{step.title}</h3>
+                  <h3 className="mt-6 font-display text-xl font-semibold">{step.title}</h3>
                   <p className="mt-2.5 leading-relaxed text-muted-foreground">{step.body}</p>
                 </li>
               ))}
