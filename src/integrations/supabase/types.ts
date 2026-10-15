@@ -431,6 +431,13 @@ export type Database = {
             referencedRelation: "categories"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "property_submissions_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
         ]
       }
       restaurant_slots: {
@@ -584,17 +591,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      approve_submission: { Args: { _submission_id: string }; Returns: string }
       can_read_profile_email: {
         Args: { _profile_user_id: string }
         Returns: boolean
       }
       get_my_email: { Args: never; Returns: string }
-      approve_submission: { Args: { _submission_id: string }; Returns: string }
       has_role: {
-        Args: { _role: Database["public"]["Enums"]["app_role"]; _user_id: string }
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
         Returns: boolean
       }
-      reject_submission: { Args: { _submission_id: string }; Returns: undefined }
+      reject_submission: {
+        Args: { _submission_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin"

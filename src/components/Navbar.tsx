@@ -1,4 +1,4 @@
-import { Heart, Menu, LogOut, Home, LayoutGrid, MapPin, Star, Building2, ChevronDown, UserRound, ShieldCheck } from "lucide-react";
+import { Heart, Menu, LogOut, Building2, ChevronDown, UserRound, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -19,11 +19,11 @@ import flagUs from "@/assets/flag-us.svg";
 
 type TabId = "home" | "categories" | "top-rated" | "location";
 
-const NAV_TABS: { id: TabId; label: string; icon: typeof Home; to: string }[] = [
-  { id: "home", label: "Home", icon: Home, to: "/" },
-  { id: "categories", label: "Categories", icon: LayoutGrid, to: "/#categories" },
-  { id: "top-rated", label: "Top Rated", icon: Star, to: "/search?sort=rating" },
-  { id: "location", label: "Location", icon: MapPin, to: "/search?view=map" },
+const NAV_TABS: { id: TabId; label: string; to: string }[] = [
+  { id: "home", label: "Home", to: "/" },
+  { id: "categories", label: "Categories", to: "/#categories" },
+  { id: "top-rated", label: "Top Rated", to: "/search?sort=rating" },
+  { id: "location", label: "Location", to: "/search?view=map" },
 ];
 
 const useActiveTab = (): TabId | null => {
@@ -93,11 +93,10 @@ const Navbar = ({ variant = "solid" }: NavbarProps) => {
                 onClick={(e) => handleTabClick(e, tab.to)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-9 items-center gap-2 rounded-lg px-3.5 text-sm font-medium transition-all",
+                  "flex h-9 items-center rounded-lg px-3.5 text-sm font-medium transition-all",
                   active ? "bg-white text-primary shadow-soft" : "text-white/80 hover:bg-white/10 hover:text-white",
                 )}
               >
-                <tab.icon className="h-4 w-4" strokeWidth={2} />
                 {tab.label}
               </Link>
             );
@@ -190,11 +189,11 @@ const Navbar = ({ variant = "solid" }: NavbarProps) => {
                   to={tab.to}
                   onClick={(e) => handleTabClick(e, tab.to)}
                   className={cn(
-                    "flex items-center gap-3 rounded-xl px-4 py-3.5 text-base font-medium",
+                    "flex items-center rounded-xl px-4 py-3.5 text-base font-medium",
                     activeTab === tab.id ? "bg-white text-primary" : "text-white/85 hover:bg-white/10",
                   )}
                 >
-                  <tab.icon className="h-5 w-5" /> {tab.label}
+                  {tab.label}
                 </Link>
               ))}
               <div className="my-4 h-px bg-white/10" />
