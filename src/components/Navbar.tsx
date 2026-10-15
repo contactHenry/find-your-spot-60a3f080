@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/useAuth";
-import { useScrolled } from "@/hooks/use-scrolled";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/listoria-logo.png";
 import flagUs from "@/assets/flag-us.svg";
@@ -48,8 +47,6 @@ const Navbar = ({ variant = "solid" }: NavbarProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const activeTab = useActiveTab();
-  const scrolled = useScrolled();
-  const transparent = variant === "overlay" && !scrolled;
 
   const handleSignOut = async () => {
     await signOut();
@@ -74,7 +71,7 @@ const Navbar = ({ variant = "solid" }: NavbarProps) => {
       className={cn(
         "inset-x-0 top-0 z-50 text-primary-foreground transition-[background-color,box-shadow,backdrop-filter] duration-300",
         variant === "overlay" ? "fixed" : "sticky",
-        transparent ? "bg-transparent" : "bg-nav-surface/70 shadow-[0_1px_0_hsl(0_0%_100%/0.08)] backdrop-blur-2xl",
+        "bg-nav-surface/70 shadow-[0_1px_0_hsl(0_0%_100%/0.08)] backdrop-blur-2xl",
       )}
     >
       <div className="page-container flex h-20 items-center justify-between gap-6">
