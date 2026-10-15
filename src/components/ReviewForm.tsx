@@ -25,7 +25,7 @@ const ReviewForm = ({ listingId }: ReviewFormProps) => {
     return (
       <div className="rounded-2xl border border-border/60 bg-secondary/40 p-6 text-center space-y-3">
         <p className="text-muted-foreground text-sm">Sign in to leave a review</p>
-        <Link to="/auth"><Button size="sm" className="rounded-full px-6">Sign In</Button></Link>
+        <Link to={`/auth?mode=signin&redirect=${encodeURIComponent(`/listing/${listingId}`)}`}><Button size="sm" className="rounded-full px-6">Sign In</Button></Link>
       </div>
     );
   }

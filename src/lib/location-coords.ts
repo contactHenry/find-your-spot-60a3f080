@@ -40,6 +40,16 @@ export const LOCATION_COORDS: Record<string, [number, number]> = {
   "West Village, NY": [40.7358, -74.0036],
   "Wicker Park, Chicago": [41.9088, -87.6796],
   "Williamsburg, Brooklyn": [40.7081, -73.9571],
+  "Asheville, NC": [35.5951, -82.5515],
+  "Bellevue, WA": [47.6101, -122.2015],
+  "Brookline, MA": [42.3318, -71.1212],
+  "East Austin, TX": [30.2622, -97.7186],
+  "Highland Park, LA": [34.1117, -118.1924],
+  "Nob Hill, SF": [37.7930, -122.4161],
+  "Park Slope, Brooklyn": [40.6710, -73.9814],
+  "Portland, ME": [43.6591, -70.2568],
+  "Salt Lake City, UT": [40.7608, -111.8910],
+  "SoMa, San Francisco": [37.7785, -122.4056],
 };
 
 // Deterministic small offset so co-located pins don't fully overlap.

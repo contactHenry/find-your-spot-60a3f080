@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Search, MapPin, Pause, Play, Volume2, VolumeX } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import SearchBar from "@/components/SearchBar";
 import heroBg1 from "@/assets/hero-bg.jpg";
 import restaurant from "@/assets/videos/restaurant.mp4.asset.json";
 import apartment from "@/assets/videos/apartment.mp4.asset.json";
@@ -10,17 +10,10 @@ import restaurantWebm from "@/assets/videos/restaurant.webm.asset.json";
 import apartmentWebm from "@/assets/videos/apartment.webm.asset.json";
 import spaWebm from "@/assets/videos/spa.webm.asset.json";
 
-interface HeroSectionProps {
-  searchQuery: string;
-  onSearchChange: (query: string) => void;
-  locationFilter: string;
-  onLocationChange: (location: string) => void;
-}
-
 const HERO_SCENES = [restaurant, apartment, spa];
 const HERO_WEBM = [restaurantWebm, apartmentWebm, spaWebm];
 
-const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationChange }: HeroSectionProps) => {
+const HeroSection = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -71,73 +64,51 @@ const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationCh
   };
 
   return (
-    <section className="relative text-primary-foreground pt-40 pb-20 z-50">
-      <img src={heroBg1} alt="" className="absolute inset-0 h-full w-full object-cover" aria-hidden="true" />
-      {HERO_SCENES.map((scene, i) => (
-        <video
-          key={scene.asset_id}
-          ref={(element) => { videos.current[i] = element; }}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[2000ms] ease-in-out motion-reduce:transition-none ${i === activeIndex ? "opacity-100" : "opacity-0"}`}
-          autoPlay={!reducedMotion}
-          muted
-          loop
-          playsInline
-          preload={i === 0 ? "auto" : "metadata"}
-          aria-hidden="true"
-          onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}
-        >
-          <source src={HERO_WEBM[i]?.url} type="video/webm" />
-          <source src={scene.url} type="video/mp4" />
-        </video>
-      ))}
-      {/* Dark overlay #000000 @ 40% */}
-      <div className="absolute inset-0 bg-black/40" aria-hidden="true" />
+    <section className="relative z-40 bg-primary text-primary-foreground pt-[170px] pb-32 md:pt-[364px] md:pb-[124px]">
+      {/* Cinematic loops sit under a heavy navy wash so the Figma's solid navy hero reads first. */}
+      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+        <img src={heroBg1} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        {HERO_SCENES.map((scene, i) => (
+          <video
+            key={scene.asset_id}
+            ref={(element) => { videos.current[i] = element; }}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[2000ms] ease-in-out motion-reduce:transition-none ${i === activeIndex ? "opacity-100" : "opacity-0"}`}
+            autoPlay={!reducedMotion}
+            muted
+            loop
+            playsInline
+            preload={i === 0 ? "auto" : "metadata"}
+            onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}
+          >
+            <source src={HERO_WEBM[i]?.url} type="video/webm" />
+            <source src={scene.url} type="video/mp4" />
+          </video>
+        ))}
+        <div className="absolute inset-0 bg-primary/[0.88]" />
+      </div>
 
-      <div className="absolute right-4 top-6 z-20 flex gap-2">
-        <Button variant="secondary" size="icon" className="rounded-[4px]" onClick={() => setPaused((value) => !value)} aria-label={paused ? "Play background video" : "Pause background video"} title={paused ? "Play background video" : "Pause background video"}>
-          {paused ? <Play /> : <Pause />}
+      <div className="absolute right-4 top-20 z-20 flex gap-2 md:right-6 md:top-[150px]">
+        <Button variant="secondary" size="icon" className="h-9 w-9 rounded-full bg-white/15 text-white hover:bg-white/25" onClick={() => setPaused((value) => !value)} aria-label={paused ? "Play background video" : "Pause background video"} title={paused ? "Play background video" : "Pause background video"}>
+          {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
         </Button>
-        <Button variant="secondary" size="icon" className="rounded-[4px]" onClick={toggleSound} aria-label={soundEnabled ? "Mute background sound" : "Enable background sound"} aria-pressed={soundEnabled} title={soundEnabled ? "Mute background sound" : "Enable background sound"}>
-          {soundEnabled ? <Volume2 /> : <VolumeX />}
+        <Button variant="secondary" size="icon" className="h-9 w-9 rounded-full bg-white/15 text-white hover:bg-white/25" onClick={toggleSound} aria-label={soundEnabled ? "Mute background sound" : "Enable background sound"} aria-pressed={soundEnabled} title={soundEnabled ? "Mute background sound" : "Enable background sound"}>
+          {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
         </Button>
       </div>
 
-      <div className="container mx-auto px-4 relative z-10">
-        <h1 className="text-4xl sm:text-5xl md:text-[3.25rem] font-extrabold mb-4 leading-tight opacity-0 animate-fade-in">
+      <div className="container relative z-10 mx-auto px-4">
+        <h1 className="max-w-[779px] font-display text-[32px] font-bold leading-tight sm:text-5xl opacity-0 animate-fade-in">
           Find your next experience
         </h1>
-        <p className="text-primary-foreground/80 text-base md:text-lg opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
+        <p className="mt-4 max-w-[779px] text-lg md:mt-7 md:text-2xl opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
           Search top-rated services, places, and local businesses
         </p>
       </div>
 
       {/* Search bar straddling the hero/body edge */}
-      <div className="container mx-auto px-4 absolute left-0 right-0 bottom-0 z-30" style={{ transform: "translateY(50%)" }}>
-        <div
-          className="flex items-stretch bg-card rounded-lg overflow-hidden shadow-xl opacity-0 animate-fade-in border-[3px] border-accent"
-          style={{ animationDelay: "0.2s" }}
-        >
-          <div className="relative flex-[3]">
-            <Search className="absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="what are you looking for?"
-              className="h-16 pl-14 pr-4 bg-card text-foreground border-0 border-r border-border rounded-none text-base placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-            />
-          </div>
-          <div className="relative flex-[1.2]">
-            <MapPin className="absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="Location"
-              className="h-16 pl-14 pr-4 bg-card text-foreground border-0 rounded-none text-base placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
-              value={locationFilter}
-              onChange={(e) => onLocationChange(e.target.value)}
-            />
-          </div>
-          <Button className="h-16 px-10 bg-primary text-primary-foreground hover:bg-primary/90 rounded-none font-bold text-base min-w-[130px]">
-            Search
-          </Button>
+      <div className="absolute inset-x-0 bottom-0 z-30 translate-y-1/2">
+        <div className="container mx-auto px-4 opacity-0 animate-fade-in" style={{ animationDelay: "0.2s" }}>
+          <SearchBar />
         </div>
       </div>
     </section>

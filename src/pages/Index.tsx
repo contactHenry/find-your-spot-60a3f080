@@ -1,41 +1,44 @@
-import { useState, useMemo } from "react";
+import { useEffect, useMemo } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
 import SEO from "@/components/SEO";
-
 import HeroSection from "@/components/HeroSection";
-import TrustStrip from "@/components/TrustStrip";
-import OffersStrip from "@/components/OffersStrip";
+import OffersStrip, { type Offer } from "@/components/OffersStrip";
 import CategoryGrid from "@/components/CategoryGrid";
-import CategoryResults from "@/components/CategoryResults";
 import ListingsGrid from "@/components/ListingsGrid";
 import FindYourMeal from "@/components/FindYourMeal";
-import SortBar from "@/components/SortBar";
-import { DesktopFilterSidebar, MobileFilterSheet } from "@/components/FilterSidebar";
+import SectionHeading from "@/components/SectionHeading";
 import Footer from "@/components/Footer";
-import StackedSections from "@/components/StackedSections";
-import { fetchListings, fetchCategories, type SortOption } from "@/lib/supabase-queries";
-import { useDebounce } from "@/hooks/use-debounce";
+import { fetchListings, fetchCategories, type Listing } from "@/lib/supabase-queries";
+import memberDinner from "@/assets/hero-bg-2.jpg";
+import terraceDinner from "@/assets/hero-bg-3.jpg";
 
-const TOP_RATED_TABS = [
-  { label: "Home" },
-  { label: "Categories" },
-  { label: "Top Rated" },
-  { label: "Location" },
+const SECONDARY_OFFERS: Offer[] = [
+  {
+    badge: "Members",
+    tone: "save",
+    title: "Sign in, save more.",
+    desc: "Create a free account to save favorites, leave reviews and unlock member-only offers.",
+    cta: "Join Listoria",
+    to: "/auth?mode=register",
+    image: memberDinner,
+  },
+  {
+    badge: "New",
+    tone: "new",
+    title: "This week's top rated",
+    desc: "The places our community rates highest right now, refreshed as new reviews come in.",
+    cta: "See top rated",
+    to: "/search?sort=rating",
+    image: terraceDinner,
+  },
 ];
 
-const Index = () => {
-  const [topRatedTab, setTopRatedTab] = useState(0);
-  const [searchInput, setSearchInput] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [minRating, setMinRating] = useState(0);
-  const [selectedPrices, setSelectedPrices] = useState<string[]>([]);
-  const [locationFilter, setLocationFilter] = useState("");
-  const [sort, setSort] = useState<SortOption>("rating");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+const isRestaurant = (l: Listing) => l.categories?.icon === "utensils";
 
-  const debouncedSearch = useDebounce(searchInput, 300);
-  const debouncedLocation = useDebounce(locationFilter, 300);
+const Index = () => {
+  const { hash } = useLocation();
 
   const { data: categories = [] } = useQuery({
     queryKey: ["categories"],
@@ -43,102 +46,53 @@ const Index = () => {
   });
 
   const { data: listings = [], isLoading } = useQuery({
-    queryKey: ["listings", debouncedSearch, selectedCategory, minRating, selectedPrices, debouncedLocation, sort],
-    queryFn: () => fetchListings({
-      searchQuery: debouncedSearch || undefined,
-      categoryId: selectedCategory || undefined,
-      minRating,
-      priceRange: selectedPrices.length > 0 ? selectedPrices : undefined,
-      location: debouncedLocation || undefined,
-      sort,
-    }),
+    queryKey: ["listings", "home"],
+    queryFn: () => fetchListings({ sort: "rating" }),
   });
 
-  const activeFilterCount = useMemo(() => {
-    let count = 0;
-    if (selectedCategory) count++;
-    if (minRating > 0) count++;
-    if (selectedPrices.length > 0) count++;
-    if (locationFilter) count++;
-    return count;
-  }, [selectedCategory, minRating, selectedPrices, locationFilter]);
+  // Arriving from another page via /#categories: scroll once the section exists.
+  useEffect(() => {
+    if (!hash) return;
+    const id = requestAnimationFrame(() => document.querySelector(hash)?.scrollIntoView({ block: "start" }));
+    return () => cancelAnimationFrame(id);
+  }, [hash, categories.length]);
 
-  const clearAllFilters = () => {
-    setSelectedCategory(null);
-    setMinRating(0);
-    setSelectedPrices([]);
-    setLocationFilter("");
-  };
-
-  const title = useMemo(() => {
-    if (debouncedSearch) return `Results for "${debouncedSearch}"`;
-    if (selectedCategory) {
-      const cat = categories.find((c) => c.id === selectedCategory);
-      return cat ? cat.name : "Listings";
-    }
-    return "Stay at our top unique listings";
-  }, [debouncedSearch, selectedCategory, categories]);
-
-  const hasActiveSearch = debouncedSearch || activeFilterCount > 0;
-
-  // Partition listings into disjoint pools so no image repeats across sections
-  const { topRatedListings, locationListings, discoverListings, mealListings } = useMemo(() => {
-    const all = [...(listings as any[])];
+  // Disjoint pools so no listing repeats across home sections.
+  const { restaurantsLoved, topLocal, mealListings, restaurantsCategoryId } = useMemo(() => {
     const used = new Set<string>();
-
-    const take = (sorted: any[], n: number) => {
-      const out: any[] = [];
-      for (const l of sorted) {
+    const take = (pool: Listing[], n: number) => {
+      const out: Listing[] = [];
+      for (const l of pool) {
         if (out.length >= n) break;
         if (!used.has(l.id)) { out.push(l); used.add(l.id); }
       }
       return out;
     };
 
-    // 1) Top Rated tab content (varies by tab, but always disjoint from later sections)
-    let topRatedSorted: any[];
-    if (topRatedTab === 0) {
-      topRatedSorted = [...all].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-    } else if (topRatedTab === 1) {
-      const seen = new Set<string>();
-      const unique: any[] = [];
-      for (const l of [...all].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))) {
-        const key = l.category_id || l.categories?.name || "_";
-        if (!seen.has(key)) { seen.add(key); unique.push(l); }
-      }
-      topRatedSorted = unique;
-    } else if (topRatedTab === 2) {
-      topRatedSorted = [...all].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
-    } else {
-      topRatedSorted = [...all].sort((a, b) => (a.location || "").localeCompare(b.location || ""));
+    const restaurants = listings.filter(isRestaurant);
+    const loved = take(restaurants, 4);
+
+    // Round-robin the remaining categories so "all in one place" really mixes them.
+    const byCategory = new Map<string, Listing[]>();
+    for (const l of listings) {
+      if (isRestaurant(l) || used.has(l.id)) continue;
+      byCategory.set(l.category_id, [...(byCategory.get(l.category_id) ?? []), l]);
     }
-    const topRated = take(topRatedSorted, 8);
-    const location = take([...all].sort((a, b) => (a.location || "").localeCompare(b.location || "")), 5);
-    const discover = take([...all].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)), 5);
-    const meal = take(all, 4);
+    const mixed: Listing[] = [];
+    const queues = [...byCategory.values()];
+    while (queues.some((q) => q.length)) for (const q of queues) if (q.length) mixed.push(q.shift()!);
+    const local = take(mixed, 8);
+
+    const remaining = listings.filter((l) => !used.has(l.id));
+    const meal = [...remaining.filter(isRestaurant), ...remaining.filter((l) => l.categories?.icon === "coffee")];
 
     return {
-      topRatedListings: topRated,
-      locationListings: location,
-      discoverListings: discover,
+      restaurantsLoved: loved,
+      topLocal: local,
       mealListings: meal,
+      restaurantsCategoryId: restaurants[0]?.category_id,
     };
-  }, [listings, topRatedTab]);
-
-
-  const filterProps = {
-    categories,
-    selectedCategory,
-    onSelectCategory: setSelectedCategory,
-    minRating,
-    onMinRatingChange: setMinRating,
-    selectedPrices,
-    onPricesChange: setSelectedPrices,
-    locationFilter,
-    onLocationChange: setLocationFilter,
-    activeFilterCount,
-    onClearAll: clearAllFilters,
-  };
+  }, [listings]);
 
   const homeJsonLd = [
     {
@@ -148,7 +102,7 @@ const Index = () => {
       url: "/",
       potentialAction: {
         "@type": "SearchAction",
-        target: "/?q={search_term_string}",
+        target: "/search?q={search_term_string}",
         "query-input": "required name=search_term_string",
       },
     },
@@ -157,179 +111,65 @@ const Index = () => {
       "@type": "Organization",
       name: "Listoria",
       url: "/",
-      slogan: "List Better. Live Better.",
+      slogan: "Discover. Connect. List.",
     },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="flex min-h-screen flex-col bg-background">
       <SEO
         title="Listoria — Top-rated restaurants, stays & experiences"
-        description="Discover hand-picked restaurants, stays, beauty rooms, fitness studios and home services on Listoria — the editorial directory of guest favorites."
+        description="Discover hand-picked restaurants, beauty rooms, fitness studios, cafés and home services on Listoria — the directory of guest favorites."
         canonical="/"
         jsonLd={homeJsonLd}
       />
-      <Navbar />
-      <HeroSection
-        searchQuery={searchInput}
-        onSearchChange={setSearchInput}
-        locationFilter={locationFilter}
-        onLocationChange={setLocationFilter}
-      />
+      <div className="relative">
+        <Navbar variant="overlay" />
+        <HeroSection />
+      </div>
 
-      {/* Stacked / overlapping scroll sections (GSAP) */}
-      <StackedSections>
-        {/* Panel 1 — Offers + Top Rated + Categories */}
-        <div className="bg-background pt-20">
-          {!hasActiveSearch && <OffersStrip />}
+      <main className="container mx-auto flex flex-col gap-16 px-4 pb-20 pt-[140px] md:gap-10 md:pb-[210px] md:pt-[100px]">
+        <OffersStrip headingId="offers-heading" />
 
-          <section id="top-rated" className="scroll-mt-32">
-            <div className="container mx-auto px-4 py-12">
-              <div className="flex items-end justify-between gap-6 mb-6">
-                <div>
-                  <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Top Rated · Guest Favorites</h2>
-                  <p className="text-sm text-primary">The highest-rated places our community keeps coming back to</p>
-                </div>
-                <div className="hidden md:flex items-center gap-0 ml-auto border-b border-border">
-                  {TOP_RATED_TABS.map((tab, i) => {
-                    const active = topRatedTab === i;
-                    return (
-                      <button
-                        key={tab.label}
-                        onClick={() => setTopRatedTab(i)}
-                        className={`px-4 py-2.5 text-sm font-medium transition-colors border-b-2 ${
-                          active
-                            ? "text-foreground border-foreground"
-                            : "text-muted-foreground border-transparent hover:text-foreground"
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              <ListingsGrid
-                listings={topRatedListings}
-                isLoading={isLoading}
-                viewMode={viewMode}
-              />
-            </div>
-          </section>
+        <section aria-labelledby="loved-heading">
+          <SectionHeading
+            id="loved-heading"
+            title="Restaurants guests love"
+            action={
+              <Link
+                to={restaurantsCategoryId ? `/search?category=${restaurantsCategoryId}` : "/search"}
+                className="text-lg text-link underline underline-offset-4 hover:no-underline md:text-2xl"
+              >
+                Discover more
+              </Link>
+            }
+          />
+          <ListingsGrid listings={restaurantsLoved} isLoading={isLoading} />
+        </section>
 
+        <div id="categories" className="scroll-mt-6">
+          <CategoryGrid categories={categories} />
         </div>
 
-        {/* Panel 2 — Trending Categories */}
-        <div className="bg-background">
-          {!hasActiveSearch && (
-            <CategoryGrid
-              categories={categories}
-              selectedCategory={selectedCategory}
-              onSelectCategory={(id) => {
-                setSelectedCategory(id);
-                if (id) {
-                  requestAnimationFrame(() => {
-                    document.getElementById("category-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                  });
-                }
-              }}
-            />
-          )}
-        </div>
+        <section aria-labelledby="local-heading">
+          <SectionHeading
+            id="local-heading"
+            title="Discover Top Local Spots"
+            subtitle="From beauty to cafés, fitness, dining, and home services, all in one place"
+          />
+          <ListingsGrid listings={topLocal} isLoading={isLoading} skeletonCount={8} />
+        </section>
 
-        {/* Panel 2b — Category Results with Map (only when a category is selected) */}
-        {selectedCategory && (
-          <div className="bg-background">
-            <CategoryResults
-              categoryName={categories.find((c) => c.id === selectedCategory)?.name || "Category"}
-              listings={listings as any[]}
-              isLoading={isLoading}
-              onClear={() => setSelectedCategory(null)}
-            />
-          </div>
-        )}
-
-        {/* Panel 3 — Browse by Location */}
-        <div className="bg-white">
-
-          <section id="location" className="scroll-mt-32">
-            <div className="container mx-auto px-4 py-16">
-              <div className="mb-6">
-                <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Browse by Location</h2>
-                <p className="text-sm text-primary">
-                  Pick a neighborhood and discover the best spots nearby.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-2 mb-6">
-                {Array.from(new Set((listings as any[]).map((l) => l.location).filter(Boolean))).slice(0, 10).map((loc) => (
-                  <button
-                    key={loc as string}
-                    onClick={() => setLocationFilter(loc as string)}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                      locationFilter === loc
-                        ? "border-2 border-foreground text-foreground"
-                        : "border border-transparent bg-muted text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {loc as string}
-                  </button>
-                ))}
-                {locationFilter && (
-                  <button
-                    onClick={() => setLocationFilter("")}
-                    className="px-4 py-2 rounded-full text-sm font-medium text-primary underline"
-                  >
-                    Clear
-                  </button>
-                )}
-              </div>
-
-              <ListingsGrid
-                listings={locationListings}
-                isLoading={isLoading}
-                viewMode={viewMode}
-              />
-            </div>
-          </section>
-        </div>
-
-        {/* Panel 3 — Discover */}
-        <div className="bg-white">
-          <section id="listings">
-            <div className="container mx-auto px-4 py-16">
-              <div className="mb-6">
-                <h2 className="text-2xl md:text-3xl font-extrabold mb-1">Discover top local spots</h2>
-                <p className="text-sm text-primary">
-                  From beauty rooms and quiet cafés to fitness studios, dining and home services — a hand-picked directory, all in one place.
-                </p>
-              </div>
-
-              <ListingsGrid
-                listings={discoverListings}
-                isLoading={isLoading}
-                viewMode={viewMode}
-              />
-            </div>
-          </section>
-        </div>
-
-        {/* Panel 4 — Find Your Meal */}
-        <div className="bg-white">
+        <div>
           <FindYourMeal listings={mealListings} isLoading={isLoading} />
         </div>
 
-        {/* Panel 5 — Trust */}
-        <div className="bg-background">
-          {!hasActiveSearch && <TrustStrip />}
+        <div>
+          <OffersStrip offers={SECONDARY_OFFERS} title="More ways to save" subtitle="Member perks and fresh picks from the community" headingId="more-offers-heading" />
         </div>
+      </main>
 
-        {/* Panel 6 — Footer */}
-        <div className="bg-background">
-          <Footer />
-        </div>
-      </StackedSections>
-
+      <Footer />
     </div>
   );
 };

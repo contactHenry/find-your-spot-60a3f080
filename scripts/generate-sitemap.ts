@@ -15,6 +15,11 @@ const entries: SitemapEntry[] = [
   { path: "/", changefreq: "daily", priority: "1.0" },
   { path: "/auth", changefreq: "monthly", priority: "0.3" },
   { path: "/favorites", changefreq: "weekly", priority: "0.4" },
+  { path: "/search", changefreq: "daily", priority: "0.8" },
+  { path: "/list-your-property", changefreq: "monthly", priority: "0.5" },
+  ...["about", "help", "contact", "careers", "press", "privacy", "terms", "cookies", "gift-cards", "insider-rewards"].map(
+    (slug): SitemapEntry => ({ path: `/info/${slug}`, changefreq: "monthly", priority: "0.3" })
+  ),
 ];
 
 function generateSitemap(entries: SitemapEntry[]) {

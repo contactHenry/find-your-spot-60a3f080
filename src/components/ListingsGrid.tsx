@@ -1,36 +1,39 @@
-import { Link } from "react-router-dom";
 import ListingCard from "./ListingCard";
 import ListingCardHorizontal from "./ListingCardHorizontal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SearchX } from "lucide-react";
-
-interface Listing {
-  id: string;
-  title: string;
-  description: string;
-  price_range: string;
-  rating: number;
-  location: string;
-  image_url: string;
-  categories: { name: string; icon: string } | null;
-}
+import type { Listing } from "@/lib/supabase-queries";
 
 interface ListingsGridProps {
   listings: Listing[];
   isLoading: boolean;
   viewMode?: "grid" | "list";
+  skeletonCount?: number;
+  emptyTitle?: string;
+  emptyDescription?: string;
+  narrow?: boolean;
 }
 
-const ListingsGrid = ({ listings, isLoading, viewMode = "grid" }: ListingsGridProps) => {
+export const LISTING_GRID = "grid grid-cols-1 gap-[22px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+// Narrower track for layouts that share the row with a sidebar.
+export const LISTING_GRID_NARROW = "grid grid-cols-1 gap-[22px] sm:grid-cols-2 xl:grid-cols-3";
+
+const ListingsGrid = ({
+  listings,
+  isLoading,
+  viewMode = "grid",
+  skeletonCount = 4,
+  emptyTitle = "No listings found",
+  emptyDescription = "Try adjusting your filters or search terms.",
+  narrow = false,
+}: ListingsGridProps) => {
+  const grid = narrow ? LISTING_GRID_NARROW : LISTING_GRID;
   if (isLoading) {
     return (
-      <div className={viewMode === "grid"
-        ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
-        : "flex flex-col gap-4"
-      }>
-        {Array.from({ length: 6 }).map((_, i) => (
+      <div className={viewMode === "grid" ? grid : "flex flex-col gap-4"}>
+        {Array.from({ length: skeletonCount }).map((_, i) => (
           <div key={i} className={viewMode === "grid" ? "space-y-3" : "flex gap-4"}>
-            <Skeleton className={viewMode === "grid" ? "aspect-[4/3] rounded-lg" : "h-36 w-48 rounded-lg shrink-0"} />
+            <Skeleton className={viewMode === "grid" ? "h-[208px] rounded-lg" : "h-36 w-48 rounded-lg shrink-0"} />
             <div className="space-y-2 flex-1 pt-1">
               <Skeleton className="h-4 w-3/4 rounded" />
               <Skeleton className="h-3 w-1/2 rounded" />
@@ -46,8 +49,8 @@ const ListingsGrid = ({ listings, isLoading, viewMode = "grid" }: ListingsGridPr
     return (
       <div className="py-20 text-center">
         <SearchX className="h-10 w-10 mx-auto text-muted-foreground/40 mb-4" />
-        <h2 className="text-base font-bold mb-1">No listings found</h2>
-        <p className="text-sm text-muted-foreground">Try adjusting your filters or search terms.</p>
+        <h3 className="text-base font-bold mb-1">{emptyTitle}</h3>
+        <p className="text-sm text-muted-foreground">{emptyDescription}</p>
       </div>
     );
   }
@@ -56,20 +59,16 @@ const ListingsGrid = ({ listings, isLoading, viewMode = "grid" }: ListingsGridPr
     return (
       <div className="flex flex-col gap-4">
         {listings.map((listing, i) => (
-          <Link key={listing.id} to={`/listing/${listing.id}`}>
-            <ListingCardHorizontal listing={listing} index={i} />
-          </Link>
+          <ListingCardHorizontal key={listing.id} listing={listing} index={i} />
         ))}
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+    <div className={grid}>
       {listings.map((listing, i) => (
-        <Link key={listing.id} to={`/listing/${listing.id}`}>
-          <ListingCard listing={listing} index={i} />
-        </Link>
+        <ListingCard key={listing.id} listing={listing} index={i} />
       ))}
     </div>
   );
