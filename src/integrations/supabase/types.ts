@@ -71,6 +71,36 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_messages: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+          topic: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          topic?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          topic?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       favorites: {
         Row: {
           created_at: string
@@ -296,6 +326,27 @@ export type Database = {
           },
         ]
       }
+      newsletter_subscribers: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          source: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          source?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          source?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -322,6 +373,56 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      property_submissions: {
+        Row: {
+          business_name: string
+          category_id: string | null
+          created_at: string
+          description: string
+          id: string
+          location: string
+          phone: string | null
+          starting_price: string | null
+          status: string
+          user_id: string
+          website: string | null
+        }
+        Insert: {
+          business_name: string
+          category_id?: string | null
+          created_at?: string
+          description: string
+          id?: string
+          location: string
+          phone?: string | null
+          starting_price?: string | null
+          status?: string
+          user_id?: string
+          website?: string | null
+        }
+        Update: {
+          business_name?: string
+          category_id?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          location?: string
+          phone?: string | null
+          starting_price?: string | null
+          status?: string
+          user_id?: string
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_submissions_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       restaurant_slots: {
         Row: {

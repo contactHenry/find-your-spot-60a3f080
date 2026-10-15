@@ -1,5 +1,4 @@
-import { useEffect, useMemo } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
 import SEO from "@/components/SEO";
@@ -9,6 +8,8 @@ import CategoryGrid from "@/components/CategoryGrid";
 import ListingsGrid from "@/components/ListingsGrid";
 import FindYourMeal from "@/components/FindYourMeal";
 import SectionHeading from "@/components/SectionHeading";
+import ViewAllLink from "@/components/ViewAllLink";
+import ListYourBusinessBand from "@/components/ListYourBusinessBand";
 import Footer from "@/components/Footer";
 import { fetchListings, fetchCategories, type Listing } from "@/lib/supabase-queries";
 import memberDinner from "@/assets/hero-bg-2.jpg";
@@ -18,7 +19,7 @@ const SECONDARY_OFFERS: Offer[] = [
   {
     badge: "Members",
     tone: "save",
-    title: "Sign in, save more.",
+    title: "Sign in, save more",
     desc: "Create a free account to save favorites, leave reviews and unlock member-only offers.",
     cta: "Join Listoria",
     to: "/auth?mode=register",
@@ -38,8 +39,6 @@ const SECONDARY_OFFERS: Offer[] = [
 const isRestaurant = (l: Listing) => l.categories?.icon === "utensils";
 
 const Index = () => {
-  const { hash } = useLocation();
-
   const { data: categories = [] } = useQuery({
     queryKey: ["categories"],
     queryFn: fetchCategories,
@@ -49,13 +48,6 @@ const Index = () => {
     queryKey: ["listings", "home"],
     queryFn: () => fetchListings({ sort: "rating" }),
   });
-
-  // Arriving from another page via /#categories: scroll once the section exists.
-  useEffect(() => {
-    if (!hash) return;
-    const id = requestAnimationFrame(() => document.querySelector(hash)?.scrollIntoView({ block: "start" }));
-    return () => cancelAnimationFrame(id);
-  }, [hash, categories.length]);
 
   // Disjoint pools so no listing repeats across home sections.
   const { restaurantsLoved, topLocal, mealListings, restaurantsCategoryId } = useMemo(() => {
@@ -94,6 +86,12 @@ const Index = () => {
     };
   }, [listings]);
 
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const l of listings) counts[l.category_id] = (counts[l.category_id] ?? 0) + 1;
+    return counts;
+  }, [listings]);
+
   const homeJsonLd = [
     {
       "@context": "https://schema.org",
@@ -123,49 +121,56 @@ const Index = () => {
         canonical="/"
         jsonLd={homeJsonLd}
       />
-      <div className="relative">
-        <Navbar variant="overlay" />
-        <HeroSection />
-      </div>
+      <Navbar variant="overlay" />
+      <HeroSection listingCount={listings.length || undefined} categoryCount={categories.length || undefined} />
 
-      <main className="container mx-auto flex flex-col gap-16 px-4 pb-20 pt-[140px] md:gap-10 md:pb-[210px] md:pt-[100px]">
-        <OffersStrip headingId="offers-heading" />
+      <main className="page-container">
+        <div className="section pt-20 md:pt-28">
+          <OffersStrip headingId="offers-heading" />
+        </div>
 
-        <section aria-labelledby="loved-heading">
+        <section aria-labelledby="loved-heading" className="section">
           <SectionHeading
             id="loved-heading"
+            eyebrow="Restaurants"
             title="Restaurants guests love"
-            action={
-              <Link
-                to={restaurantsCategoryId ? `/search?category=${restaurantsCategoryId}` : "/search"}
-                className="text-lg text-link underline underline-offset-4 hover:no-underline md:text-2xl"
-              >
-                Discover more
-              </Link>
-            }
+            subtitle="The tables our community keeps coming back to."
+            action={<ViewAllLink to={restaurantsCategoryId ? `/search?category=${restaurantsCategoryId}` : "/search"}>Discover more</ViewAllLink>}
           />
           <ListingsGrid listings={restaurantsLoved} isLoading={isLoading} />
         </section>
 
-        <div id="categories" className="scroll-mt-6">
-          <CategoryGrid categories={categories} />
+        <div id="categories" className="section scroll-mt-20">
+          <CategoryGrid categories={categories} counts={categoryCounts} />
         </div>
 
-        <section aria-labelledby="local-heading">
+        <section aria-labelledby="local-heading" className="section">
           <SectionHeading
             id="local-heading"
-            title="Discover Top Local Spots"
-            subtitle="From beauty to cafés, fitness, dining, and home services, all in one place"
+            eyebrow="Top rated"
+            title="Discover top local spots"
+            subtitle="From beauty to cafés, fitness, dining, and home services — all in one place."
+            action={<ViewAllLink to="/search?sort=rating" />}
           />
           <ListingsGrid listings={topLocal} isLoading={isLoading} skeletonCount={8} />
         </section>
 
-        <div>
+        <div className="section">
           <FindYourMeal listings={mealListings} isLoading={isLoading} />
         </div>
 
-        <div>
-          <OffersStrip offers={SECONDARY_OFFERS} title="More ways to save" subtitle="Member perks and fresh picks from the community" headingId="more-offers-heading" />
+        <div className="section">
+          <OffersStrip
+            offers={SECONDARY_OFFERS}
+            eyebrow="Members"
+            title="More ways to save"
+            subtitle="Member perks and fresh picks from the community."
+            headingId="more-offers-heading"
+          />
+        </div>
+
+        <div className="pb-24 pt-8 md:pb-32">
+          <ListYourBusinessBand />
         </div>
       </main>
 

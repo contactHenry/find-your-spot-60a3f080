@@ -24,10 +24,10 @@ const VIEWS: { id: ViewMode; label: string; icon: typeof List }[] = [
 
 const SortBar = ({ resultCount, isLoading, sort, onSortChange, viewMode, onViewModeChange, children }: SortBarProps) => {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-4">
+    <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
       <div className="flex items-center gap-3">
         {children}
-        <p className="text-sm text-muted-foreground" aria-live="polite">
+        <p className="text-[15px] text-muted-foreground" aria-live="polite">
           {isLoading ? (
             "Searching…"
           ) : (
@@ -39,18 +39,18 @@ const SortBar = ({ resultCount, isLoading, sort, onSortChange, viewMode, onViewM
       </div>
       <div className="flex items-center gap-2">
         <Select value={sort} onValueChange={(v) => onSortChange(v as SortOption)}>
-          <SelectTrigger className="h-9 w-[170px] rounded-lg border-border bg-card text-xs" aria-label="Sort results">
-            <ArrowUpDown className="mr-1 h-3 w-3 text-muted-foreground" />
+          <SelectTrigger className="h-11 w-[190px] rounded-full border-border bg-card px-4 text-sm font-medium" aria-label="Sort results">
+            <ArrowUpDown className="mr-1.5 h-4 w-4 text-muted-foreground" />
             <SelectValue />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="rounded-2xl">
             <SelectItem value="rating">Highest rated</SelectItem>
             <SelectItem value="newest">Newest</SelectItem>
             <SelectItem value="price_asc">Price: low to high</SelectItem>
             <SelectItem value="price_desc">Price: high to low</SelectItem>
           </SelectContent>
         </Select>
-        <div className="flex overflow-hidden rounded-lg border" role="group" aria-label="Result layout">
+        <div className="flex gap-1 rounded-full border border-border bg-card p-1" role="group" aria-label="Result layout">
           {VIEWS.map((v) => (
             <Button
               key={v.id}
@@ -58,7 +58,7 @@ const SortBar = ({ resultCount, isLoading, sort, onSortChange, viewMode, onViewM
               size="icon"
               aria-label={v.label}
               aria-pressed={viewMode === v.id}
-              className={cn("h-9 w-9 rounded-none", viewMode === v.id && "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground")}
+              className={cn("h-9 w-9 rounded-full", viewMode === v.id && "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground")}
               onClick={() => onViewModeChange(v.id)}
             >
               <v.icon className="h-4 w-4" />

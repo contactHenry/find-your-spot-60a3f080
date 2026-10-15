@@ -1,21 +1,17 @@
-import { Star, SlidersHorizontal, MapPin } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
+import { Star, SlidersHorizontal, MapPin, Utensils, Coffee, Dumbbell, Wrench, Sparkles } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Utensils, Coffee, Dumbbell, Wrench, Sparkles } from "lucide-react";
 import { PRICE_BUCKETS } from "@/lib/supabase-queries";
+import { cn } from "@/lib/utils";
 
-const iconMap: Record<string, React.ReactNode> = {
-  utensils: <Utensils className="h-3.5 w-3.5" />,
-  coffee: <Coffee className="h-3.5 w-3.5" />,
-  dumbbell: <Dumbbell className="h-3.5 w-3.5" />,
-  wrench: <Wrench className="h-3.5 w-3.5" />,
-  sparkles: <Sparkles className="h-3.5 w-3.5" />,
+const iconMap: Record<string, typeof Utensils> = {
+  utensils: Utensils,
+  coffee: Coffee,
+  dumbbell: Dumbbell,
+  wrench: Wrench,
+  sparkles: Sparkles,
 };
 
-const ratingOptions = [4.5, 4.0, 3.5, 0];
+const ratingOptions = [4.5, 4.0, 3.5];
 
 interface FilterSidebarProps {
   categories: { id: string; name: string; icon: string }[];
@@ -31,127 +27,104 @@ interface FilterSidebarProps {
   onClearAll: () => void;
 }
 
+const chip = (active: boolean) =>
+  cn(
+    "inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-all",
+    active
+      ? "border-primary bg-primary text-primary-foreground shadow-soft"
+      : "border-border bg-card text-foreground hover:border-foreground/30",
+  );
+
+const Group = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <fieldset className="space-y-4">
+    <legend className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{title}</legend>
+    {children}
+  </fieldset>
+);
+
 function FilterContent({
   categories, selectedCategory, onSelectCategory,
   minRating, onMinRatingChange,
   selectedPrices, onPricesChange,
   locationFilter, onLocationChange,
-  activeFilterCount, onClearAll,
 }: FilterSidebarProps) {
-  const togglePrice = (p: string) => {
-    onPricesChange(
-      selectedPrices.includes(p)
-        ? selectedPrices.filter((x) => x !== p)
-        : [...selectedPrices, p]
-    );
-  };
+  const togglePrice = (p: string) =>
+    onPricesChange(selectedPrices.includes(p) ? selectedPrices.filter((x) => x !== p) : [...selectedPrices, p]);
 
   return (
-    <div className="space-y-5">
-      {activeFilterCount > 0 && (
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-muted-foreground">{activeFilterCount} active</span>
-          <button onClick={onClearAll} className="text-xs font-semibold text-primary hover:underline">
-            Clear all
-          </button>
-        </div>
-      )}
-
-      {/* Category */}
-      <div>
-        <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Category</h4>
+    <div className="space-y-9">
+      <Group title="Category">
         <div className="flex flex-wrap gap-2">
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => onSelectCategory(selectedCategory === cat.id ? null : cat.id)}
-              aria-pressed={selectedCategory === cat.id}
-              className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-all duration-200 border ${
-                selectedCategory === cat.id
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-card text-foreground border-border hover:border-primary/30"
-              }`}
-            >
-              {iconMap[cat.icon]}
-              {cat.name}
-            </button>
-          ))}
+          {categories.map((cat) => {
+            const Icon = iconMap[cat.icon] ?? Sparkles;
+            const active = selectedCategory === cat.id;
+            return (
+              <button key={cat.id} type="button" onClick={() => onSelectCategory(active ? null : cat.id)} aria-pressed={active} className={chip(active)}>
+                <Icon className="h-4 w-4" /> {cat.name}
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </Group>
 
-      <Separator />
-
-      {/* Rating */}
-      <div>
-        <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Rating</h4>
+      <Group title="Rating">
         <div className="flex flex-wrap gap-2">
-          {ratingOptions.map((r) => (
-            <button
-              key={r}
-              onClick={() => onMinRatingChange(minRating === r ? 0 : r)}
-              aria-pressed={minRating === r}
-              className={`inline-flex items-center gap-1 rounded px-3 py-1.5 text-xs font-medium transition-all duration-200 border ${
-                minRating === r && r > 0
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-card text-foreground border-border hover:border-primary/30"
-              }`}
-            >
-              <Star className={`h-3 w-3 ${minRating === r && r > 0 ? "fill-primary-foreground" : "fill-star text-star"}`} />
-              {r > 0 ? `${r}+` : "All"}
-            </button>
-          ))}
+          {ratingOptions.map((r) => {
+            const active = minRating === r;
+            return (
+              <button key={r} type="button" onClick={() => onMinRatingChange(active ? 0 : r)} aria-pressed={active} className={chip(active)}>
+                <Star className={cn("h-3.5 w-3.5", active ? "fill-accent text-accent" : "fill-star text-star")} />
+                {r}+
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </Group>
 
-      <Separator />
-
-      {/* Price Range */}
-      <div>
-        <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Price</h4>
+      <Group title="Price">
         <div className="grid grid-cols-2 gap-2">
-          {PRICE_BUCKETS.map((b) => (
-            <button
-              key={b.id}
-              onClick={() => togglePrice(b.id)}
-              aria-pressed={selectedPrices.includes(b.id)}
-              className={`rounded px-3 py-2 text-xs font-medium transition-all duration-200 border ${
-                selectedPrices.includes(b.id)
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-card text-foreground border-border hover:border-primary/30"
-              }`}
-            >
-              {b.label}
-            </button>
-          ))}
+          {PRICE_BUCKETS.map((b) => {
+            const active = selectedPrices.includes(b.id);
+            return (
+              <button key={b.id} type="button" onClick={() => togglePrice(b.id)} aria-pressed={active} className={cn(chip(active), "justify-center px-3")}>
+                {b.label}
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </Group>
 
-      <Separator />
-
-      {/* Location */}
-      <div>
-        <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Location</h4>
-        <div className="relative">
-          <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="e.g. Brooklyn, Chicago…"
-            className="pl-9 bg-card border-border rounded-lg h-10"
+      <Group title="Location">
+        <label className="relative block">
+          <span className="sr-only">Filter by location</span>
+          <MapPin className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            className="field pl-11"
+            placeholder="e.g. Brooklyn, Chicago"
             value={locationFilter}
             onChange={(e) => onLocationChange(e.target.value)}
+            maxLength={100}
           />
-        </div>
-      </div>
+        </label>
+      </Group>
     </div>
   );
 }
 
 export function DesktopFilterSidebar(props: FilterSidebarProps) {
   return (
-    <aside className="hidden lg:block w-64 shrink-0">
-      <div className="sticky top-6 rounded-lg border border-black/20 bg-card p-5">
-        <h3 className="text-sm font-bold mb-4 flex items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4" /> Filters
-        </h3>
+    <aside className="hidden w-72 shrink-0 lg:block" aria-label="Filters">
+      <div className="sticky top-28 rounded-3xl border border-border/70 bg-card p-7">
+        <div className="mb-8 flex items-center justify-between">
+          <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
+            <SlidersHorizontal className="h-4 w-4" /> Filters
+          </h2>
+          {props.activeFilterCount > 0 && (
+            <button type="button" onClick={props.onClearAll} className="text-sm font-semibold text-link hover:underline">
+              Clear all
+            </button>
+          )}
+        </div>
         <FilterContent {...props} />
       </div>
     </aside>
@@ -162,25 +135,26 @@ export function MobileFilterSheet(props: FilterSidebarProps) {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="outline" size="sm" className="lg:hidden rounded-lg">
-          <SlidersHorizontal className="h-4 w-4 mr-1.5" />
+        <button type="button" className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold lg:hidden">
+          <SlidersHorizontal className="h-4 w-4" />
           Filters
           {props.activeFilterCount > 0 && (
-            <Badge className="ml-1.5 h-5 w-5 p-0 flex items-center justify-center text-[10px] rounded-full bg-primary text-primary-foreground">
+            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] text-primary-foreground">
               {props.activeFilterCount}
-            </Badge>
+            </span>
           )}
-        </Button>
+        </button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-80 overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle className="text-sm font-bold flex items-center gap-2">
-            <SlidersHorizontal className="h-4 w-4" /> Filters
-          </SheetTitle>
+      <SheetContent side="bottom" className="max-h-[88vh] overflow-y-auto rounded-t-[2rem] px-6 pb-10 pt-8">
+        <SheetHeader className="mb-8 flex-row items-center justify-between space-y-0">
+          <SheetTitle className="font-display text-2xl">Filters</SheetTitle>
+          {props.activeFilterCount > 0 && (
+            <button type="button" onClick={props.onClearAll} className="text-sm font-semibold text-link">
+              Clear all
+            </button>
+          )}
         </SheetHeader>
-        <div className="mt-6">
-          <FilterContent {...props} />
-        </div>
+        <FilterContent {...props} />
       </SheetContent>
     </Sheet>
   );

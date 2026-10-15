@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 import { cn } from "@/lib/utils";
 import offerRoom from "@/assets/offer-room.jpg";
@@ -37,6 +38,7 @@ const PRIMARY_OFFERS: Offer[] = [
 
 interface OffersStripProps {
   offers?: Offer[];
+  eyebrow?: string;
   title?: string;
   subtitle?: string;
   headingId?: string;
@@ -44,46 +46,46 @@ interface OffersStripProps {
 
 const OffersStrip = ({
   offers = PRIMARY_OFFERS,
-  title = "Offers",
+  eyebrow = "Offers",
+  title = "Deals worth planning around",
   subtitle = "Promotions, deals, and special offers for you",
   headingId,
 }: OffersStripProps) => (
   <section aria-labelledby={headingId}>
-    <SectionHeading id={headingId} title={title} subtitle={subtitle} subtitleTone="link" weight="bold" />
+    <SectionHeading id={headingId} eyebrow={eyebrow} title={title} subtitle={subtitle} />
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       {offers.map((offer, i) => (
-        <article
+        <Link
           key={offer.title}
-          className="flex gap-5 border border-black/20 bg-card p-5 opacity-0 animate-fade-in sm:gap-7"
-          style={{ animationDelay: `${i * 0.1}s` }}
+          to={offer.to}
+          className="group surface flex flex-col overflow-hidden opacity-0 animate-fade-in transition-shadow duration-300 hover:shadow-lift sm:flex-row"
+          style={{ animationDelay: `${i * 0.08}s` }}
         >
-          <div className="flex min-w-0 flex-1 flex-col items-start gap-4">
+          <div className="flex flex-1 flex-col items-start p-7 md:p-9">
             <span
               className={cn(
-                "flex h-[33px] items-center px-2.5 text-sm",
-                offer.tone === "save" ? "bg-offer text-offer-foreground" : "bg-link text-link-foreground",
+                "rounded-full px-3 py-1 text-xs font-semibold",
+                offer.tone === "save" ? "bg-offer/20 text-foreground" : "bg-link/10 text-link",
               )}
             >
               {offer.badge}
             </span>
-            <h3 className="font-sans text-xl font-medium text-black md:text-2xl">{offer.title}</h3>
-            <p className="text-base leading-6 text-black">{offer.desc}</p>
-            <Link
-              to={offer.to}
-              className="rounded-[4px] border border-black px-2.5 text-sm leading-10 text-black transition-colors hover:bg-black hover:text-white"
-            >
+            <h3 className="mt-5 font-display text-2xl font-semibold leading-tight md:text-[1.75rem]">{offer.title}</h3>
+            <p className="mt-3 leading-relaxed text-muted-foreground">{offer.desc}</p>
+            <span className="mt-auto inline-flex items-center gap-1.5 pt-7 text-sm font-semibold text-foreground">
               {offer.cta}
-            </Link>
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </span>
           </div>
-          <img
-            src={offer.image}
-            alt=""
-            className="hidden h-[198px] w-[180px] shrink-0 rounded-[4px] object-cover sm:block"
-            loading="lazy"
-            width={180}
-            height={198}
-          />
-        </article>
+          <div className="relative h-52 shrink-0 overflow-hidden sm:h-auto sm:w-56 md:w-64">
+            <img
+              src={offer.image}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              loading="lazy"
+            />
+          </div>
+        </Link>
       ))}
     </div>
   </section>
