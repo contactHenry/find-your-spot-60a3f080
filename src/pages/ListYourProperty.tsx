@@ -2,8 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowRight, Check, Clock, Loader2, MessageSquareText,
-  UserPlus, XCircle,
+  ArrowRight, Check, Clock, Loader2, XCircle,
 } from "lucide-react";
 import { format } from "date-fns";
 import Navbar from "@/components/Navbar";
@@ -20,6 +19,7 @@ import { fetchCategories, fetchListings } from "@/lib/supabase-queries";
 import { cn } from "@/lib/utils";
 import collageMain from "@/assets/hero-bg-2.jpg";
 import collageSide from "@/assets/offer-room.jpg";
+import applyOwner from "@/assets/apply-owner.jpg";
 
 const CATEGORY_IMAGES: Record<string, string> = {
   sparkles: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=800&h=600&fit=crop",
@@ -339,25 +339,28 @@ const ListYourProperty = () => {
                 </div>
               )}
 
-              <div className="mt-10 flex items-start gap-3 rounded-xl bg-secondary/70 p-5 text-sm leading-relaxed text-muted-foreground">
-                <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-link" />
+              <div className="mt-10 rounded-xl bg-secondary/70 p-5 text-sm leading-relaxed text-muted-foreground">
                 <p>Questions before you apply? <Link to="/info/contact" className="font-semibold text-foreground underline underline-offset-2">Send us a message</Link> and choose the Listing topic.</p>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border/80 bg-background p-6 md:p-9">
+            <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-background p-6 md:p-9">
               {loading ? (
                 <div className="flex h-64 items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
               ) : !user ? (
-                <div className="flex flex-col items-start gap-5 py-6">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary"><UserPlus className="h-5 w-5 text-link" /></span>
-                  <h3 className="font-display text-2xl font-semibold">Create an account to apply</h3>
-                  <p className="text-muted-foreground">Your account lets you follow your application and manage your listing once it's live.</p>
-                  <div className="flex flex-wrap gap-3">
-                    <Link to="/auth?mode=register&redirect=%2Flist-your-property%23apply" className="btn-primary">Create an account</Link>
-                    <Link to="/auth?mode=signin&redirect=%2Flist-your-property%23apply" className="btn-outline">I already have one</Link>
+                <>
+                  <img src={applyOwner} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                  <div className="absolute inset-0 bg-hero/65" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-hero/90 via-hero/55 to-hero/35" />
+                  <div className="relative flex flex-col items-start gap-5 py-6">
+                    <h3 className="font-display text-2xl font-semibold text-hero-foreground">Create an account to apply</h3>
+                    <p className="max-w-md text-hero-foreground/85">Your account lets you follow your application and manage your listing once it's live.</p>
+                    <div className="flex flex-wrap gap-3">
+                      <Link to="/auth?mode=register&redirect=%2Flist-your-property%23apply" className="btn-accent">Create an account</Link>
+                      <Link to="/auth?mode=signin&redirect=%2Flist-your-property%23apply" className="btn-outline-inverse">I already have one</Link>
+                    </div>
                   </div>
-                </div>
+                </>
               ) : (
                 <form onSubmit={onSubmit} noValidate className="grid gap-6 sm:grid-cols-2">
                   <div className="sm:col-span-2">
