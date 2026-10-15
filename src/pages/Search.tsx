@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import SEO from "@/components/SEO";
 import Footer from "@/components/Footer";
 import SearchBar from "@/components/SearchBar";
+import PageHeader from "@/components/PageHeader";
 import ListingsGrid from "@/components/ListingsGrid";
 import ListingsMap from "@/components/ListingsMap";
 import SortBar, { type ViewMode } from "@/components/SortBar";
@@ -117,30 +118,32 @@ const Search = () => {
         canonical="/search"
       />
       <Navbar />
-      <div className="bg-primary pb-8">
-        <div className="container mx-auto px-4">
-          <SearchBar size="compact" initialQuery={q} initialLocation={loc} preserveParams={preserve} />
-        </div>
-      </div>
 
-      <main className="container mx-auto flex-1 px-4 py-10">
-        <h1 className="font-display text-2xl font-bold sm:text-3xl md:text-[36px]">{heading}</h1>
-        {chips.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {chips.map((chip) => (
-              <button
-                key={chip.label}
-                onClick={chip.clear}
-                className="inline-flex items-center gap-1.5 rounded-full border border-black/20 px-3 py-1.5 text-sm hover:border-black"
-                aria-label={`Remove filter ${chip.label}`}
-              >
-                {chip.label} <X className="h-3.5 w-3.5" />
-              </button>
-            ))}
-          </div>
-        )}
+      <main className="page-container flex-1 pb-24">
+        <PageHeader
+          eyebrow={q || loc ? "Search results" : "Explore"}
+          title={heading}
+          subtitle={loc ? `Places in and around ${loc}.` : "Filter by category, rating and price, or switch to the map to browse by area."}
+        >
+          <SearchBar size="compact" initialQuery={q} initialLocation={loc} preserveParams={preserve} className="max-w-4xl" />
+          {chips.length > 0 && (
+            <div className="mt-5 flex flex-wrap gap-2">
+              {chips.map((chip) => (
+                <button
+                  key={chip.label}
+                  type="button"
+                  onClick={chip.clear}
+                  className="inline-flex h-9 items-center gap-2 rounded-full bg-secondary px-4 text-sm font-medium transition-colors hover:bg-foreground/10"
+                  aria-label={`Remove filter ${chip.label}`}
+                >
+                  {chip.label} <X className="h-3.5 w-3.5" />
+                </button>
+              ))}
+            </div>
+          )}
+        </PageHeader>
 
-        <div className="mt-8 flex gap-8">
+        <div className="flex gap-10 xl:gap-12">
           <DesktopFilterSidebar {...filterProps} />
           <div className="min-w-0 flex-1">
             <SortBar
@@ -155,9 +158,9 @@ const Search = () => {
             </SortBar>
 
             {isError ? (
-              <div className="py-20 text-center">
-                <p className="mb-4 text-muted-foreground">We couldn't load listings right now.</p>
-                <button onClick={() => refetch()} className="rounded-[4px] border border-black px-4 leading-10 hover:bg-black hover:text-white">
+              <div className="surface px-6 py-20 text-center">
+                <p className="mb-6 text-lg text-muted-foreground">We couldn't load listings right now.</p>
+                <button onClick={() => refetch()} className="btn-outline">
                   Try again
                 </button>
               </div>

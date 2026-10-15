@@ -64,13 +64,13 @@ const ListingsMap = ({ listings, isLoading }: ListingsMapProps) => {
   return (
     <div>
       {isLoading ? (
-        <Skeleton className="w-full h-[520px] rounded-lg" />
+        <Skeleton className="h-[560px] w-full rounded-3xl" />
       ) : mapped.length === 0 ? (
-        <p className="text-sm text-muted-foreground py-8">No mappable listings match these filters.</p>
+        <p className="surface px-6 py-16 text-center text-muted-foreground">No mappable listings match these filters.</p>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
           {/* Map */}
-          <div className="lg:col-span-2 rounded-lg overflow-hidden border border-border" style={{ height: 520 }}>
+          <div className="isolate overflow-hidden rounded-3xl border border-border/70 xl:col-span-3" style={{ height: 560 }}>
             <MapContainer
               key={mapped.map((m) => m.id).join(",")}
               center={center}
@@ -91,7 +91,7 @@ const ListingsMap = ({ listings, isLoading }: ListingsMapProps) => {
                 >
                   <Popup>
                     <div className="w-48">
-                      <img src={l.image_url} alt={l.title} className="w-full h-24 object-cover rounded mb-2" />
+                      <img src={l.image_url} alt={l.title} className="mb-2 h-24 w-full rounded-lg object-cover" />
                       <div className="font-bold text-sm mb-0.5">{l.title}</div>
                       <div className="text-xs text-muted-foreground mb-1">{l.location}</div>
                       <div className="flex items-center justify-between text-xs">
@@ -111,7 +111,7 @@ const ListingsMap = ({ listings, isLoading }: ListingsMapProps) => {
           </div>
 
           {/* Side list synced with map */}
-          <div className="lg:col-span-1 max-h-[520px] overflow-y-auto pr-1 space-y-3">
+          <div className="max-h-[560px] space-y-3 overflow-y-auto pr-1 xl:col-span-2">
             {mapped.map((l) => {
               const active = activeId === l.id;
               return (
@@ -119,13 +119,13 @@ const ListingsMap = ({ listings, isLoading }: ListingsMapProps) => {
                   key={l.id}
                   to={`/listing/${l.id}`}
                   onMouseEnter={() => setActiveId(l.id)}
-                  className={`flex gap-3 p-2 rounded-lg border transition-colors ${
-                    active ? "border-foreground bg-muted/50" : "border-border hover:bg-muted/30"
+                  className={`flex gap-4 rounded-2xl border bg-card p-3 transition-all ${
+                    active ? "border-primary shadow-soft" : "border-border/70 hover:border-foreground/20"
                   }`}
                 >
-                  <img src={l.image_url} alt={l.title} className="w-20 h-20 object-cover rounded shrink-0" />
+                  <img src={l.image_url} alt={l.title} className="h-20 w-20 shrink-0 rounded-xl object-cover" />
                   <div className="min-w-0 flex-1">
-                    <div className="font-bold text-sm truncate">{l.title}</div>
+                    <div className="truncate font-display font-semibold">{l.title}</div>
                     <div className="text-xs text-muted-foreground flex items-center gap-1 mb-1">
                       <MapPin className="h-3 w-3" /> {l.location}
                     </div>

@@ -44,9 +44,9 @@ const FindYourMeal = ({ listings, isLoading }: FindYourMealProps) => {
 
   return (
     <section aria-labelledby="meal-heading">
-      <SectionHeading id="meal-heading" title="Find Your Next Meal" subtitle="Pick a vibe and explore top restaurants around you" />
+      <SectionHeading id="meal-heading" eyebrow="Eat & drink" title="Find your next meal" subtitle="Pick a vibe and explore top restaurants and cafés around you." />
 
-      <div role="tablist" aria-label="Dining vibes" className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
+      <div role="tablist" aria-label="Dining vibes" className="no-scrollbar -mx-5 mb-10 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:px-0">
         {TABS.map((tab, i) => (
           <button
             key={tab.label}
@@ -54,8 +54,10 @@ const FindYourMeal = ({ listings, isLoading }: FindYourMealProps) => {
             aria-selected={activeTab === i}
             onClick={() => setActiveTab(i)}
             className={cn(
-              "h-[50px] shrink-0 whitespace-nowrap rounded-full border px-4 text-base transition-colors",
-              activeTab === i ? "border-black text-black" : "border-transparent text-black/70 hover:text-black",
+              "h-11 shrink-0 whitespace-nowrap rounded-full border px-5 text-sm font-semibold transition-all",
+              activeTab === i
+                ? "border-primary bg-primary text-primary-foreground shadow-soft"
+                : "border-border bg-card text-foreground/75 hover:border-foreground/30 hover:text-foreground",
             )}
           >
             {tab.label}
@@ -66,10 +68,10 @@ const FindYourMeal = ({ listings, isLoading }: FindYourMealProps) => {
       {isLoading ? (
         <div className={LISTING_GRID}>
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="space-y-3">
-              <Skeleton className="h-[208px] rounded-lg" />
-              <Skeleton className="h-4 w-3/4 rounded" />
-              <Skeleton className="h-3 w-1/2 rounded" />
+            <div key={i} className="space-y-4">
+              <Skeleton className="aspect-[4/3] rounded-3xl" />
+              <Skeleton className="h-5 w-3/4 rounded-full" />
+              <Skeleton className="h-4 w-1/2 rounded-full" />
             </div>
           ))}
         </div>

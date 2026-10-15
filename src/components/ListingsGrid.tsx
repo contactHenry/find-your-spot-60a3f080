@@ -14,9 +14,9 @@ interface ListingsGridProps {
   narrow?: boolean;
 }
 
-export const LISTING_GRID = "grid grid-cols-1 gap-[22px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+export const LISTING_GRID = "grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 // Narrower track for layouts that share the row with a sidebar.
-export const LISTING_GRID_NARROW = "grid grid-cols-1 gap-[22px] sm:grid-cols-2 xl:grid-cols-3";
+export const LISTING_GRID_NARROW = "grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3";
 
 const ListingsGrid = ({
   listings,
@@ -30,14 +30,14 @@ const ListingsGrid = ({
   const grid = narrow ? LISTING_GRID_NARROW : LISTING_GRID;
   if (isLoading) {
     return (
-      <div className={viewMode === "grid" ? grid : "flex flex-col gap-4"}>
+      <div className={viewMode === "grid" ? grid : "flex flex-col gap-6"}>
         {Array.from({ length: skeletonCount }).map((_, i) => (
-          <div key={i} className={viewMode === "grid" ? "space-y-3" : "flex gap-4"}>
-            <Skeleton className={viewMode === "grid" ? "h-[208px] rounded-lg" : "h-36 w-48 rounded-lg shrink-0"} />
-            <div className="space-y-2 flex-1 pt-1">
-              <Skeleton className="h-4 w-3/4 rounded" />
-              <Skeleton className="h-3 w-1/2 rounded" />
-              <Skeleton className="h-3 w-1/3 rounded" />
+          <div key={i} className={viewMode === "grid" ? "space-y-4" : "flex gap-5 rounded-3xl border border-border/70 p-3"}>
+            <Skeleton className={viewMode === "grid" ? "aspect-[4/3] rounded-3xl" : "h-40 w-56 rounded-2xl shrink-0"} />
+            <div className="flex-1 space-y-3 px-1 pt-1">
+              <Skeleton className="h-5 w-3/4 rounded-full" />
+              <Skeleton className="h-4 w-1/2 rounded-full" />
+              <Skeleton className="h-4 w-1/3 rounded-full" />
             </div>
           </div>
         ))}
@@ -47,17 +47,19 @@ const ListingsGrid = ({
 
   if (listings.length === 0) {
     return (
-      <div className="py-20 text-center">
-        <SearchX className="h-10 w-10 mx-auto text-muted-foreground/40 mb-4" />
-        <h3 className="text-base font-bold mb-1">{emptyTitle}</h3>
-        <p className="text-sm text-muted-foreground">{emptyDescription}</p>
+      <div className="surface flex flex-col items-center px-6 py-20 text-center">
+        <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-secondary">
+          <SearchX className="h-6 w-6 text-muted-foreground" />
+        </span>
+        <h3 className="font-display text-xl font-semibold">{emptyTitle}</h3>
+        <p className="mt-2 max-w-sm text-muted-foreground">{emptyDescription}</p>
       </div>
     );
   }
 
   if (viewMode === "list") {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-6">
         {listings.map((listing, i) => (
           <ListingCardHorizontal key={listing.id} listing={listing} index={i} />
         ))}

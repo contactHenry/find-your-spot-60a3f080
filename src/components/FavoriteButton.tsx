@@ -19,7 +19,7 @@ const FavoriteButton = ({ listingId, listingTitle, className }: FavoriteButtonPr
 
   const handleClick = () => {
     if (!user) {
-      navigate(`/auth?redirect=${encodeURIComponent(location.pathname + location.search)}`);
+      navigate(`/auth?mode=signin&redirect=${encodeURIComponent(location.pathname + location.search)}`);
       return;
     }
     toggleFavorite(listingId);
@@ -33,11 +33,11 @@ const FavoriteButton = ({ listingId, listingTitle, className }: FavoriteButtonPr
       aria-pressed={saved}
       aria-label={saved ? `Remove ${listingTitle} from favorites` : `Save ${listingTitle} to favorites`}
       className={cn(
-        "flex h-7 w-7 items-center justify-center rounded-full bg-white text-black shadow-sm transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70",
+        "flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-foreground shadow-soft backdrop-blur transition-all hover:scale-105 hover:bg-white active:scale-95 disabled:opacity-70",
         className,
       )}
     >
-      <Heart className={cn("h-4 w-4", saved && "fill-destructive text-destructive")} strokeWidth={1.75} />
+      <Heart className={cn("h-[18px] w-[18px] transition-colors", saved && "fill-destructive text-destructive")} strokeWidth={2} />
     </button>
   );
 };

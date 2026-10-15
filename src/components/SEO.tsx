@@ -5,7 +5,7 @@ interface SEOProps {
   description: string;
   canonical: string;
   type?: "website" | "article" | "product";
-  jsonLd?: Record<string, any> | Record<string, any>[];
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const SEO = ({ title, description, canonical, type = "website", jsonLd }: SEOProps) => {

@@ -1,7 +1,6 @@
-import { Heart, Menu, LogOut, Home, LayoutGrid, MapPin, Star, Building2 } from "lucide-react";
+import { Heart, Menu, LogOut, Home, LayoutGrid, MapPin, Star, Building2, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -13,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/useAuth";
+import { useScrolled } from "@/hooks/use-scrolled";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/listoria-logo.png";
 import flagUs from "@/assets/flag-us.svg";
@@ -38,7 +38,7 @@ const useActiveTab = (): TabId | null => {
 };
 
 interface NavbarProps {
-  /** "overlay" sits on top of the home hero; "solid" is the navy bar used on inner pages. */
+  /** "overlay" floats transparently over the home hero until the page scrolls. */
   variant?: "overlay" | "solid";
 }
 
@@ -48,6 +48,8 @@ const Navbar = ({ variant = "solid" }: NavbarProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const activeTab = useActiveTab();
+  const scrolled = useScrolled();
+  const transparent = variant === "overlay" && !scrolled;
 
   const handleSignOut = async () => {
     await signOut();
@@ -65,141 +67,23 @@ const Navbar = ({ variant = "solid" }: NavbarProps) => {
   };
 
   const authRedirect = location.pathname === "/auth" ? "" : `&redirect=${encodeURIComponent(location.pathname + location.search)}`;
+  const initial = (user?.user_metadata?.name as string | undefined)?.charAt(0) ?? user?.email?.charAt(0) ?? "?";
 
   return (
-    <nav
+    <header
       className={cn(
-        "z-50 text-primary-foreground",
-        variant === "overlay" ? "absolute inset-x-0 top-0 bg-transparent" : "relative bg-primary",
+        "inset-x-0 top-0 z-50 text-primary-foreground transition-[background-color,box-shadow,backdrop-filter] duration-300",
+        variant === "overlay" ? "fixed" : "sticky",
+        transparent ? "bg-transparent" : "bg-primary/95 shadow-[0_1px_0_hsl(0_0%_100%/0.08)] backdrop-blur-xl",
       )}
     >
-      <div className="container mx-auto px-4 pt-6 md:pt-[31px]">
-        {/* Top row: logo + account actions */}
-        <div className="flex h-11 items-center justify-between gap-4">
-          <Link to="/" className="flex shrink-0 items-center" aria-label="Listoria home">
-            <img src={logo} alt="Listoria" className="h-10 w-auto md:h-[50px]" width={176} height={50} />
-          </Link>
+      <div className="page-container flex h-20 items-center justify-between gap-6">
+        <Link to="/" className="flex shrink-0 items-center" aria-label="Listoria home">
+          <img src={logo} alt="Listoria" className="h-9 w-auto md:h-10" width={141} height={40} />
+        </Link>
 
-          <div className="hidden items-center gap-[26px] font-nav text-base md:flex">
-            <div className="flex items-center gap-3.5">
-              <span className="flex items-center gap-2" title="Browsing listings in the United States">
-                <span>USA</span>
-                <img src={flagUs} alt="" className="h-10 w-10 rounded-full object-cover" width={40} height={40} />
-              </span>
-              <Link to="/list-your-property" className="px-2.5 py-2.5 hover:underline underline-offset-4">
-                List your property
-              </Link>
-            </div>
-
-            {user ? (
-              <div className="flex items-center gap-3">
-                <Link
-                  to="/favorites"
-                  className="flex h-11 items-center gap-2 rounded-full border border-white px-5 hover:bg-white/10"
-                >
-                  <Heart className="h-4 w-4" /> Favorites
-                </Link>
-                <DropdownMenu>
-                  <DropdownMenuTrigger className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label="Account menu">
-                    <Avatar className="h-11 w-11 border-2 border-white/40">
-                      <AvatarFallback className="bg-white text-primary font-semibold">
-                        {user.email?.charAt(0)?.toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuLabel className="truncate font-normal text-muted-foreground">{user.email}</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onSelect={() => navigate("/favorites")}>
-                      <Heart className="mr-2 h-4 w-4" /> Favorites
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => navigate("/list-your-property")}>
-                      <Building2 className="mr-2 h-4 w-4" /> List your property
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onSelect={handleSignOut}>
-                      <LogOut className="mr-2 h-4 w-4" /> Sign out
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            ) : (
-              <div className="flex items-center gap-[26px]">
-                <Link
-                  to={`/auth?mode=register${authRedirect}`}
-                  className="flex h-11 w-[106px] items-center justify-center rounded-full border border-white hover:bg-white/10"
-                >
-                  Register
-                </Link>
-                <Link
-                  to={`/auth?mode=signin${authRedirect}`}
-                  className="flex h-11 w-[106px] items-center justify-center rounded-full bg-white font-display text-black hover:bg-white/90"
-                >
-                  Sign In
-                </Link>
-              </div>
-            )}
-          </div>
-
-          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-            <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-full text-primary-foreground hover:bg-white/10 hover:text-primary-foreground md:hidden"
-                aria-label="Open menu"
-              >
-                <Menu className="h-6 w-6" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-80 bg-primary text-primary-foreground border-white/10">
-              <SheetHeader>
-                <SheetTitle className="text-left text-primary-foreground">Menu</SheetTitle>
-              </SheetHeader>
-              <div className="mt-6 flex flex-col gap-1 font-nav">
-                {NAV_TABS.map((tab) => (
-                  <Link
-                    key={tab.id}
-                    to={tab.to}
-                    onClick={(e) => handleTabClick(e, tab.to)}
-                    className={cn(
-                      "flex items-center gap-3 rounded-full px-4 py-3",
-                      activeTab === tab.id ? "border border-white" : "hover:bg-white/10",
-                    )}
-                  >
-                    <tab.icon className="h-5 w-5" /> {tab.label}
-                  </Link>
-                ))}
-                <div className="my-3 h-px bg-white/15" />
-                <Link to="/favorites" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-full px-4 py-3 hover:bg-white/10">
-                  <Heart className="h-5 w-5" /> Favorites
-                </Link>
-                <Link to="/list-your-property" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-full px-4 py-3 hover:bg-white/10">
-                  <Building2 className="h-5 w-5" /> List your property
-                </Link>
-                <div className="mt-4 flex gap-3">
-                  {user ? (
-                    <button onClick={handleSignOut} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-white">
-                      <LogOut className="h-4 w-4" /> Sign out
-                    </button>
-                  ) : (
-                    <>
-                      <Link to={`/auth?mode=register${authRedirect}`} onClick={() => setMobileOpen(false)} className="flex h-11 flex-1 items-center justify-center rounded-full border border-white">
-                        Register
-                      </Link>
-                      <Link to={`/auth?mode=signin${authRedirect}`} onClick={() => setMobileOpen(false)} className="flex h-11 flex-1 items-center justify-center rounded-full bg-white text-black">
-                        Sign In
-                      </Link>
-                    </>
-                  )}
-                </div>
-              </div>
-            </SheetContent>
-          </Sheet>
-        </div>
-
-        {/* Tab row */}
-        <div className="mt-6 hidden items-center gap-5 font-nav text-base md:mt-[43px] md:flex">
+        {/* Primary tabs */}
+        <nav aria-label="Primary" className="hidden items-center gap-1 rounded-full border border-white/10 bg-white/[0.06] p-1 backdrop-blur lg:flex">
           {NAV_TABS.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -209,19 +93,125 @@ const Navbar = ({ variant = "solid" }: NavbarProps) => {
                 onClick={(e) => handleTabClick(e, tab.to)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-[54px] items-center justify-center gap-2.5 rounded-full border px-5 transition-colors",
-                  active ? "border-white" : "border-transparent hover:border-white/40",
+                  "flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-all",
+                  active ? "bg-white text-primary shadow-soft" : "text-white/80 hover:bg-white/10 hover:text-white",
                 )}
               >
-                <tab.icon className="h-6 w-6" strokeWidth={1.5} />
+                <tab.icon className="h-4 w-4" strokeWidth={2} />
                 {tab.label}
               </Link>
             );
           })}
+        </nav>
+
+        <div className="hidden items-center gap-2 md:flex">
+          <span className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm text-white/80 xl:flex" title="Browsing listings in the United States">
+            <img src={flagUs} alt="" className="h-5 w-5 rounded-full object-cover" width={20} height={20} />
+            USA
+          </span>
+          <Link to="/list-your-property" className="rounded-full px-4 py-2.5 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white">
+            List your property
+          </Link>
+
+          {user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className="flex items-center gap-2 rounded-full border border-white/20 py-1 pl-1 pr-3 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                aria-label="Account menu"
+              >
+                <Avatar className="h-9 w-9">
+                  <AvatarFallback className="bg-accent text-sm font-semibold uppercase text-accent-foreground">{initial}</AvatarFallback>
+                </Avatar>
+                <ChevronDown className="h-4 w-4 text-white/70" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" sideOffset={10} className="w-60 rounded-2xl p-2">
+                <DropdownMenuLabel className="truncate px-3 py-2 font-normal text-muted-foreground">{user.email}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="rounded-xl px-3 py-2.5" onSelect={() => navigate("/favorites")}>
+                  <Heart className="mr-2.5 h-4 w-4" /> Favorites
+                </DropdownMenuItem>
+                <DropdownMenuItem className="rounded-xl px-3 py-2.5" onSelect={() => navigate("/list-your-property")}>
+                  <Building2 className="mr-2.5 h-4 w-4" /> Your listings
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="rounded-xl px-3 py-2.5" onSelect={handleSignOut}>
+                  <LogOut className="mr-2.5 h-4 w-4" /> Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <>
+              <Link
+                to={`/auth?mode=signin${authRedirect}`}
+                className="rounded-full px-4 py-2.5 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                Sign in
+              </Link>
+              <Link
+                to={`/auth?mode=register${authRedirect}`}
+                className="inline-flex h-10 items-center rounded-full bg-white px-5 text-sm font-semibold text-primary transition-all hover:bg-accent hover:text-accent-foreground"
+              >
+                Register
+              </Link>
+            </>
+          )}
         </div>
+
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          <SheetTrigger asChild>
+            <button
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-white/10 lg:hidden"
+              aria-label="Open menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          </SheetTrigger>
+          <SheetContent side="right" className="flex w-[88vw] max-w-sm flex-col border-white/10 bg-primary p-6 text-primary-foreground">
+            <SheetHeader>
+              <SheetTitle className="text-left font-display text-2xl text-primary-foreground">Menu</SheetTitle>
+            </SheetHeader>
+            <nav aria-label="Mobile" className="mt-8 flex flex-col gap-1">
+              {NAV_TABS.map((tab) => (
+                <Link
+                  key={tab.id}
+                  to={tab.to}
+                  onClick={(e) => handleTabClick(e, tab.to)}
+                  className={cn(
+                    "flex items-center gap-3 rounded-2xl px-4 py-3.5 text-base font-medium",
+                    activeTab === tab.id ? "bg-white text-primary" : "text-white/85 hover:bg-white/10",
+                  )}
+                >
+                  <tab.icon className="h-5 w-5" /> {tab.label}
+                </Link>
+              ))}
+              <div className="my-4 h-px bg-white/10" />
+              <Link to="/favorites" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3.5 text-white/85 hover:bg-white/10">
+                <Heart className="h-5 w-5" /> Favorites
+              </Link>
+              <Link to="/list-your-property" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3.5 text-white/85 hover:bg-white/10">
+                <Building2 className="h-5 w-5" /> List your property
+              </Link>
+            </nav>
+            <div className="mt-auto flex gap-3 pt-8">
+              {user ? (
+                <button onClick={handleSignOut} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-white/25 font-semibold">
+                  <LogOut className="h-4 w-4" /> Sign out
+                </button>
+              ) : (
+                <>
+                  <Link to={`/auth?mode=signin${authRedirect}`} onClick={() => setMobileOpen(false)} className="flex h-12 flex-1 items-center justify-center rounded-full border border-white/25 font-semibold">
+                    Sign in
+                  </Link>
+                  <Link to={`/auth?mode=register${authRedirect}`} onClick={() => setMobileOpen(false)} className="flex h-12 flex-1 items-center justify-center rounded-full bg-white font-semibold text-primary">
+                    Register
+                  </Link>
+                </>
+              )}
+            </div>
+          </SheetContent>
+        </Sheet>
       </div>
-      {variant === "solid" && <div className="h-6 md:h-8" />}
-    </nav>
+    </header>
   );
 };
 
