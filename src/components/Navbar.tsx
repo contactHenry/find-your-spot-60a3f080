@@ -74,7 +74,7 @@ const Navbar = ({ variant = "solid" }: NavbarProps) => {
       className={cn(
         "inset-x-0 top-0 z-50 text-primary-foreground transition-[background-color,box-shadow,backdrop-filter] duration-300",
         variant === "overlay" ? "fixed" : "sticky",
-        transparent ? "bg-transparent" : "bg-primary/95 shadow-[0_1px_0_hsl(0_0%_100%/0.08)] backdrop-blur-xl",
+        transparent ? "bg-transparent" : "bg-nav-surface/70 shadow-[0_1px_0_hsl(0_0%_100%/0.08)] backdrop-blur-2xl",
       )}
     >
       <div className="page-container flex h-20 items-center justify-between gap-6">
