@@ -6,6 +6,9 @@ import heroBg1 from "@/assets/hero-bg.jpg";
 import restaurant from "@/assets/videos/restaurant.mp4.asset.json";
 import apartment from "@/assets/videos/apartment.mp4.asset.json";
 import spa from "@/assets/videos/spa.mp4.asset.json";
+import restaurantWebm from "@/assets/videos/restaurant.webm.asset.json";
+import apartmentWebm from "@/assets/videos/apartment.webm.asset.json";
+import spaWebm from "@/assets/videos/spa.webm.asset.json";
 
 interface HeroSectionProps {
   searchQuery: string;
@@ -15,6 +18,7 @@ interface HeroSectionProps {
 }
 
 const HERO_SCENES = [restaurant, apartment, spa];
+const HERO_WEBM = [restaurantWebm, apartmentWebm, spaWebm];
 
 const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationChange }: HeroSectionProps) => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -73,7 +77,6 @@ const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationCh
         <video
           key={scene.asset_id}
           ref={(element) => { videos.current[i] = element; }}
-          src={scene.url}
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[2000ms] ease-in-out motion-reduce:transition-none ${i === activeIndex ? "opacity-100" : "opacity-0"}`}
           autoPlay={!reducedMotion}
           muted
@@ -82,7 +85,10 @@ const HeroSection = ({ searchQuery, onSearchChange, locationFilter, onLocationCh
           preload={i === 0 ? "auto" : "metadata"}
           aria-hidden="true"
           onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}
-        />
+        >
+          <source src={HERO_WEBM[i]?.url} type="video/webm" />
+          <source src={scene.url} type="video/mp4" />
+        </video>
       ))}
       {/* Dark overlay #000000 @ 40% */}
       <div className="absolute inset-0 bg-black/40" aria-hidden="true" />
