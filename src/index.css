@@ -26,8 +26,10 @@
     --assistant-surface: 0 0% 8%;
     --assistant-foreground: 0 0% 100%;
     --assistant-background: 0 0% 10%;
-    --assistant-bubble: 0 0% 14%;
-    --assistant-user-bubble: 16 35% 35%;
+    --assistant-bubble: 40 18% 94%;
+    --assistant-reply-foreground: 0 0% 12%;
+    --assistant-user-bubble: 145 19% 74%;
+    --assistant-control: 0 0% 18%;
     --assistant-muted: 0 0% 72%;
     --assistant-border: 0 0% 24%;
     --assistant-shadow: 0 12px 40px hsl(0 0% 0% / 0.2);
@@ -180,11 +182,11 @@
     --popover: var(--assistant-background);
     --popover-foreground: var(--assistant-foreground);
     --primary: var(--assistant-user-bubble);
-    --primary-foreground: var(--assistant-foreground);
+    --primary-foreground: var(--assistant-reply-foreground);
     --background: var(--assistant-background);
-    --muted: var(--assistant-bubble);
+    --muted: var(--assistant-control);
     --muted-foreground: var(--assistant-muted);
-    --accent: var(--assistant-bubble);
+    --accent: var(--assistant-control);
     --accent-foreground: var(--assistant-foreground);
     --border: var(--assistant-border);
     --input: var(--assistant-border);
@@ -220,10 +222,18 @@
     color: hsl(var(--assistant-foreground));
   }
   .assistant-reply {
-    border: 1px solid hsl(var(--assistant-border));
+    --foreground: var(--assistant-reply-foreground);
+    --muted-foreground: 0 0% 36%;
+    --border: 40 8% 80%;
+    --primary: 145 20% 28%;
     border-radius: var(--radius);
     background: hsl(var(--assistant-bubble));
-    padding: 10px 12px;
+    color: hsl(var(--assistant-reply-foreground));
+    padding: 12px 14px;
+  }
+  .assistant-user {
+    --foreground: var(--assistant-reply-foreground);
+    max-width: 85%;
   }
   /* One spacing rhythm for every page: generous gutters and section breathing room. */
   .page-container {

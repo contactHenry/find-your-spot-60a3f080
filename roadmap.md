@@ -12,3 +12,7 @@
 # Attached widget update
 - [x] Match the attachment’s compact dark chat window while preserving the round launcher and Listoria branding.
 - [x] Keep real listing results and temporary conversations; verify desktop and mobile chat flows.
+
+# Friendlier chat
+- [x] Simplify the window, soften the greeting, and separate visitor and assistant messages by color and alignment.
+- [x] Verify real replies, clear message distinction, and phone layout.

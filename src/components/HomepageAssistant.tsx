@@ -28,9 +28,8 @@ import { cn } from "@/lib/utils";
 
 const CHAT_ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
 const SUGGESTIONS = [
-  "Find a wellness studio",
-  "Find a restaurant by category",
-  "What do I need to list my business?",
+  "Find a place",
+  "List my business",
 ];
 
 type AssistantMessage = UIMessage;
@@ -220,8 +219,8 @@ const HomepageAssistant = () => {
         <div ref={panelRef} id="listoria-chat-panel" role="dialog" aria-modal="false" aria-labelledby="assistant-heading" className="assistant-panel">
           <div className="assistant-header flex shrink-0 items-center justify-between gap-3 px-4 py-3">
             <div className="min-w-0">
-              <h2 id="assistant-heading" className="font-display text-lg font-semibold">Listoria concierge</h2>
-              <p className="mt-1 text-xs opacity-80">List better. Live better.</p>
+              <h2 id="assistant-heading" className="font-display text-lg font-semibold">Chat with Listoria</h2>
+              <p className="mt-1 text-xs opacity-80">A little help finding your next spot.</p>
             </div>
             <div className="flex shrink-0 gap-1">
               <Button type="button" variant="ghost" size="icon" title="New chat" aria-label="New chat" onClick={startNewChat} disabled={messages.length === 0 && !error}>
@@ -233,37 +232,19 @@ const HomepageAssistant = () => {
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-4 py-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={askNearMe}
-              disabled={locationState === "loading" || busy}
-              aria-label="Find nearby listings using my current location"
-            >
-              <LocateFixed aria-hidden="true" />
-              {locationState === "loading" ? "Finding location…" : locationState === "ready" ? "Find near me again" : "Find near me"}
-            </Button>
-            {locationState === "ready" && <span className="text-xs text-muted-foreground">Approximate distances. Location used for this request only.</span>}
-            {locationState === "error" && <span role="status" className="text-xs text-destructive">Location wasn’t shared. You can still search by area.</span>}
-          </div>
-
           <Conversation className="min-h-0 bg-card">
-            <ConversationContent className="gap-4 p-4">
+            <ConversationContent className="gap-6 px-5 py-6">
               {messages.length === 0 ? (
                 <Message from="assistant" className="max-w-full">
-                  <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Listoria</p>
+                  <p className="text-xs text-muted-foreground">Listoria</p>
                   <MessageContent className="assistant-reply text-sm leading-6">
-                    Hi — welcome to Listoria. What are you looking for today?
+                    Hi there! What would you love to find today?
                   </MessageContent>
                 </Message>
               ) : messages.map((message) => (
-                <Message key={message.id} from={message.role} className="max-w-full">
-                  {message.role === "assistant" && (
-                    <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Listoria</p>
-                  )}
-                  <MessageContent className={cn("text-sm leading-6", message.role === "assistant" ? "assistant-reply" : "group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground")}>
+                <Message key={message.id} from={message.role} className={message.role === "user" ? "max-w-[85%]" : "max-w-full"}>
+                  <p className={cn("text-xs text-muted-foreground", message.role === "user" && "text-right")}>{message.role === "user" ? "You" : "Listoria"}</p>
+                  <MessageContent className={cn("text-sm leading-6", message.role === "assistant" ? "assistant-reply" : "assistant-user group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground")}>
                     {message.parts.map((part, index) => {
                       if (part.type === "text" && part.text) {
                         return <MessageResponse key={`${message.id}-text-${index}`} isAnimating={busy && message.id === messages[messages.length - 1]?.id}>{part.text}</MessageResponse>;
@@ -309,7 +290,7 @@ const HomepageAssistant = () => {
           {resumeMessage && <p role="status" className="mt-3 text-sm text-muted-foreground">{resumeMessage}</p>}
 
           {messages.length === 0 && (
-            <div className="flex flex-col items-start gap-2">
+            <div className="flex flex-wrap items-start gap-2">
               {SUGGESTIONS.map((suggestion) => (
                 <Button key={suggestion} type="button" variant="outline" size="sm" className="h-auto min-h-9 max-w-full whitespace-normal text-left" disabled={busy} onClick={() => void submitText(suggestion)}>
                   {suggestion}
@@ -321,26 +302,29 @@ const HomepageAssistant = () => {
             <ConversationScrollButton aria-label="Scroll to latest message" />
           </Conversation>
 
-          <div className="shrink-0 border-t border-border p-3">
+          <div className="shrink-0 border-t border-border p-4">
             <PromptInput onSubmit={onSubmit}>
             <PromptInputTextarea
               name="message"
               value={prompt}
               onChange={(event) => setPrompt(event.currentTarget.value)}
-              placeholder="Ask Listoria…"
+              placeholder="Your message…"
               aria-label="Message Listoria"
               disabled={busy}
               maxLength={4_000}
               className="min-h-10 max-h-20"
             />
-            <PromptInputFooter className="border-t border-border px-3 py-2">
-              <span className="text-xs text-muted-foreground">Messages aren’t saved.</span>
+            <PromptInputFooter className="px-2 pb-2 pt-0">
+              <Button type="button" variant="ghost" size="sm" onClick={askNearMe} disabled={locationState === "loading" || busy} aria-label="Find nearby listings using my current location" className="h-8 text-xs text-muted-foreground">
+                <LocateFixed aria-hidden="true" />
+                {locationState === "loading" ? "Finding location…" : "Near me"}
+              </Button>
               <PromptInputSubmit aria-label={busy ? "Stop assistant response" : "Send message"} status={status} onStop={stop} disabled={!busy && !prompt.trim()} className="h-9 w-9" />
             </PromptInputFooter>
           </PromptInput>
-          <p className="mt-2 text-xs leading-4 text-muted-foreground">
-            Confirm prices and bookings with the business. No payments in chat.
-          </p>
+          {locationState === "ready" && <p role="status" className="mt-2 text-xs text-muted-foreground">Location used for this search only.</p>}
+          {locationState === "error" && <p role="status" className="mt-2 text-xs text-destructive">Location wasn’t shared. Try a city or area instead.</p>}
+          <p className="mt-3 text-center text-xs text-muted-foreground">Chat history isn’t saved.</p>
           </div>
         </div>
       )}
