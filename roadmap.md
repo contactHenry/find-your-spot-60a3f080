@@ -1,4 +1,5 @@
-# Hero video
-- [x] Generate restaurant, furnished apartment, and spa scenes.
-- [x] Add looping playback, 30-second crossfades, sound and pause controls.
-- [x] Verify playback, sound availability, transitions, and search visibility using the generated originals through a local media test bridge.
+# Homepage listing assistant
+- [ ] Add a streaming, temporary homepage chat using AI Elements; do not persist conversation history.
+- [ ] Ground listing search, category/location filtering, and optional near-me results in public listing data.
+- [ ] Answer platform, listing-application, booking, and payment questions from verified app behavior.
+- [ ] Verify chat UI, listing links, nearby behavior, tests, and preview diagnostics.
