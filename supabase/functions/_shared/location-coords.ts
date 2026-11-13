@@ -51,6 +51,16 @@ export const LOCATION_COORDS: Record<string, [number, number]> = {
   "SoMa, San Francisco": [37.7785, -122.4056],
 };
 
+export function coordsFor(location: string, id: string): [number, number] | null {
+  const base = LOCATION_COORDS[location];
+  if (!base) return null;
+  let hash = 0;
+  for (let index = 0; index < id.length; index += 1) hash = (hash * 31 + id.charCodeAt(index)) | 0;
+  const jitterLat = ((hash % 1000) / 1000 - 0.5) * 0.012;
+  const jitterLng = (((hash >> 10) % 1000) / 1000 - 0.5) * 0.012;
+  return [base[0] + jitterLat, base[1] + jitterLng];
+}
+
 export interface LocatedListing {
   location: string;
 }

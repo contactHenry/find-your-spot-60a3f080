@@ -11,6 +11,7 @@ import SectionHeading from "@/components/SectionHeading";
 import ViewAllLink from "@/components/ViewAllLink";
 import ListYourBusinessBand from "@/components/ListYourBusinessBand";
 import Footer from "@/components/Footer";
+import HomepageAssistant from "@/components/HomepageAssistant";
 import { fetchListings, fetchCategories, type Listing } from "@/lib/supabase-queries";
 import memberDinner from "@/assets/hero-bg-2.jpg";
 import terraceDinner from "@/assets/hero-bg-3.jpg";
@@ -125,6 +126,9 @@ const Index = () => {
       <HeroSection listingCount={listings.length || undefined} categoryCount={categories.length || undefined} />
 
       <main className="page-container">
+        <div className="-mx-5 sm:-mx-6 lg:-mx-8">
+          <HomepageAssistant />
+        </div>
         <div className="section pt-20 md:pt-28">
           <OffersStrip headingId="offers-heading" />
         </div>

@@ -1,6 +1,6 @@
 import { createOpenAI } from "npm:@ai-sdk/openai@4";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { convertToModelMessages, stepCountIs, streamText, tool } from "npm:ai@7";
+import { convertToModelMessages, jsonSchema, stepCountIs, streamText, tool, validateUIMessages } from "npm:ai@7";
 import { z } from "npm:zod@4";
 import { distanceKm, isValidCoordinates, LOCATION_COORDS, sortByApproximateDistance } from "../_shared/location-coords.ts";
 import {
@@ -19,11 +19,22 @@ const MAX_MESSAGES = 24;
 const MAX_MESSAGE_LENGTH = 4_000;
 const MAX_RESULTS = 6;
 const assistantSchema = z.object({
+  action: z.enum(["chat", "resume"]).optional(),
   messages: z.array(z.object({
     id: z.string().max(128),
     role: z.enum(["user", "assistant"]),
-    parts: z.array(z.unknown()).max(40),
-  }).strict()).min(1).max(MAX_MESSAGES),
+    parts: z.array(z.object({
+      type: z.string().max(64),
+      text: z.string().max(MAX_MESSAGE_LENGTH).optional(),
+      state: z.string().max(64).optional(),
+      toolCallId: z.string().max(128).optional(),
+      toolName: z.string().max(128).optional(),
+      input: z.unknown().optional(),
+      output: z.unknown().optional(),
+      errorText: z.string().max(500).optional(),
+      providerExecuted: z.boolean().optional(),
+    }).passthrough()).max(40),
+  }).passthrough()).min(1).max(MAX_MESSAGES).optional(),
   location: z.object({ latitude: z.number(), longitude: z.number() }).strict().nullable().optional(),
 }).strict();
 
@@ -38,7 +49,7 @@ function jsonError(message: string, status: number, headers = corsHeaders) {
 }
 
 function cleanText(value: string) {
-  return value.replace(/[,.()%*\\"']/g, " ").trim().slice(0, 100);
+  return value.replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 100);
 }
 
 function parseUpstreamMessage(body: unknown, fallback: string) {
@@ -49,6 +60,33 @@ function parseUpstreamMessage(body: unknown, fallback: string) {
     if (typeof err === "string") return err.slice(0, 500);
   }
   return fallback;
+}
+
+function configuredPublicApiKeys(anonKey: string) {
+  const keys = new Set([anonKey]);
+  const configured = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+  if (!configured) return keys;
+  try {
+    const parsed: unknown = JSON.parse(configured);
+    const collect = (value: unknown) => {
+      if (typeof value === "string") keys.add(value);
+      else if (Array.isArray(value)) value.forEach(collect);
+      else if (typeof value === "object" && value !== null) Object.values(value).forEach(collect);
+    };
+    collect(parsed);
+  } catch {
+    configured.split(",").map((value) => value.trim()).filter(Boolean).forEach((value) => keys.add(value));
+  }
+  return keys;
+}
+
+function providerAccessDenied(body: unknown) {
+  if (typeof body !== "object" || body === null) return true;
+  const type = "type" in body && typeof body.type === "string" ? body.type : "";
+  const props = "props" in body && typeof body.props === "object" && body.props !== null ? body.props : null;
+  const requires = props && "requires" in props && typeof props.requires === "string" ? props.requires : "";
+  if (requires) return false;
+  return !["provider_not_available_in_region", "model_requires_retention_consent", "model_vendor_not_enabled", "credit_limit_reached"].includes(type);
 }
 
 function corsPreflight() {
@@ -67,25 +105,57 @@ Deno.serve(async (request) => {
 
   const contentLength = Number(request.headers.get("content-length") ?? 0);
   if (contentLength > 64_000) return jsonError("This message is too long. Please shorten it and try again.", 413);
-
   let input: z.infer<typeof assistantSchema>;
   try {
-    input = assistantSchema.parse(await request.json());
+    const requestBody = await request.text();
+    if (requestBody.length > 64_000) return jsonError("This message is too long. Please shorten it and try again.", 413);
+    input = assistantSchema.parse(JSON.parse(requestBody));
   } catch {
     return jsonError("That chat request could not be read. Please try again.", 400);
   }
-  const lastMessage = input.messages.at(-1);
-  if (!lastMessage || lastMessage.role !== "user") return jsonError("Please send a message to continue.", 400);
-  const lastText = lastMessage.parts.filter((part): part is { type: "text"; text: string } =>
-    typeof part === "object" && part !== null && "type" in part && part.type === "text" && "text" in part && typeof part.text === "string",
-  ).map((part) => part.text).join(" ").trim();
-  if (!lastText || lastText.length > MAX_MESSAGE_LENGTH) return jsonError("Please send a message under 4,000 characters.", 400);
-  if (input.messages.some((message) => message.role === "assistant" && message.parts.some((part) =>
-    typeof part === "object" && part !== null && "type" in part && typeof part.type === "string" && part.type.startsWith("tool-"),
-  ))) return jsonError("Please start a new chat to continue.", 400);
+  const action = input.action ?? "chat";
+  if (action === "chat") {
+    const lastMessage = input.messages?.at(-1);
+    if (!lastMessage || lastMessage.role !== "user") return jsonError("Please send a message to continue.", 400);
+    const lastText = lastMessage.parts.filter((part): part is { type: "text"; text: string } =>
+      typeof part === "object" && part !== null && "type" in part && part.type === "text" && "text" in part && typeof part.text === "string",
+    ).map((part) => part.text).join(" ").trim();
+    if (!lastText || lastText.length > MAX_MESSAGE_LENGTH) return jsonError("Please send a message under 4,000 characters.", 400);
+    if (input.messages?.some((message) => message.parts.some((part) =>
+      typeof part === "object" && part !== null && "type" in part && part.type === "text" && "text" in part && typeof part.text === "string" && part.text.length > MAX_MESSAGE_LENGTH,
+    ))) return jsonError("Each message must be under 4,000 characters. Please start a new chat.", 400);
+  }
   if (input.location && !isValidCoordinates(input.location.latitude, input.location.longitude)) return jsonError("Location could not be verified. Please try again without nearby results.", 400);
 
   const serviceClient = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  const authHeader = request.headers.get("authorization") ?? "";
+  const bearer = authHeader.match(/^Bearer\s+(.+)$/i)?.[1];
+  const apiKey = request.headers.get("apikey");
+  const validPublicApiKeys = configuredPublicApiKeys(anonKey);
+  if (!apiKey || !validPublicApiKeys.has(apiKey) || !bearer) return jsonError("This request could not be authenticated.", 401);
+  if (bearer !== apiKey) {
+    const authClient = createClient(supabaseUrl, anonKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: authData, error: authError } = await authClient.auth.getUser();
+    if (authError || !authData.user) return jsonError("Your sign-in has expired. Please sign in again.", 401);
+    if (action === "resume") {
+      const { data: roles, error: roleError } = await authClient.from("user_roles").select("role").eq("user_id", authData.user.id);
+      if (roleError || !roles?.some((role) => role.role === "admin")) return jsonError("Only a Listoria administrator can restore assistant access.", 403);
+      const { error: resumeError } = await serviceClient.from("ai_provider_access_state").upsert({
+        id: true,
+        blocked: false,
+        http_status: null,
+        reason: null,
+        blocked_at: null,
+      }, { onConflict: "id" });
+      if (resumeError) return jsonError("Assistant access could not be restored. Please try again later.", 503);
+      return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+  } else if (action === "resume") {
+    return jsonError("Please sign in as a Listoria administrator to restore assistant access.", 401);
+  }
   const { data: accessState, error: stateError } = await serviceClient
     .from("ai_provider_access_state")
     .select("blocked, http_status, reason")
@@ -98,11 +168,11 @@ Deno.serve(async (request) => {
   }
 
   const dataClient = createClient(supabaseUrl, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
-  const listingQuery = async (query: string, category?: string, location?: string) => {
+  const listingQuery = async (query: string, category?: string, location?: string, limit = MAX_RESULTS) => {
     let requestQuery = dataClient.from("listings")
       .select("id, title, description, price_range, rating, location, image_url, category_id, categories(name)")
       .order("rating", { ascending: false })
-      .limit(MAX_RESULTS);
+      .limit(limit);
     const safeQuery = cleanText(query);
     if (safeQuery) {
       const pattern = `%${safeQuery}%`;
@@ -124,15 +194,32 @@ Deno.serve(async (request) => {
   const tools = {
     search_public_listings: tool({
       description: "Search the live public directory by service/business words, category, or neighborhood; returns up to six listings.",
-      inputSchema: z.object({ query: z.string().max(100), category: z.string().max(80).nullable(), location: z.string().max(100).nullable() }),
+      inputSchema: jsonSchema<{ query: string; category: string | null; location: string | null }>({
+        type: "object",
+        properties: {
+          query: { type: "string", maxLength: 100 },
+          category: { type: ["string", "null"], maxLength: 80 },
+          location: { type: ["string", "null"], maxLength: 100 },
+        },
+        required: ["query", "category", "location"],
+        additionalProperties: false,
+      }),
       execute: async ({ query, category, location }) => listingQuery(query, category ?? undefined, location ?? undefined),
     }),
     find_nearby_listings: tool({
       description: "Find current directory entries near the visitor, only when this request includes their one-time location coordinates. Distances are approximate area-level estimates.",
-      inputSchema: z.object({ category: z.string().max(80).nullable(), query: z.string().max(100) }),
+      inputSchema: jsonSchema<{ category: string | null; query: string }>({
+        type: "object",
+        properties: {
+          category: { type: ["string", "null"], maxLength: 80 },
+          query: { type: "string", maxLength: 100 },
+        },
+        required: ["category", "query"],
+        additionalProperties: false,
+      }),
       execute: async ({ category, query }) => {
         if (!userLatLng) return { listings: [], note: "Nearby search needs the visitor to tap Find near me first." };
-        const listings = await listingQuery(query, category ?? undefined);
+        const listings = await listingQuery(query, category ?? undefined, undefined, 250);
         const sorted = sortByApproximateDistance(listings, userLatLng).slice(0, MAX_RESULTS);
         return {
           listings: sorted.map((listing) => ({ ...listing, approximate_distance_km: LOCATION_COORDS[listing.location] ? Math.round(distanceKm(userLatLng, LOCATION_COORDS[listing.location])) : null })),
@@ -145,6 +232,18 @@ Deno.serve(async (request) => {
   let resolveUpstreamResponse: (value: Response) => void = () => {};
   let firstUpstreamResponse: Response | undefined;
   const upstreamResponse = new Promise<Response>((resolve) => { resolveUpstreamResponse = resolve; });
+  const persistProviderBlock = async (response: Response, body: unknown) => {
+    if (response.status !== 403 || !providerAccessDenied(body)) return;
+    const reason = parseUpstreamMessage(body, "The assistant is temporarily unavailable until provider access is restored.");
+    const { error } = await serviceClient.from("ai_provider_access_state").upsert({
+      id: true,
+      blocked: true,
+      http_status: 403,
+      reason,
+      blocked_at: new Date().toISOString(),
+    }, { onConflict: "id" });
+    if (error) console.error("Could not persist assistant provider block", error.message);
+  };
   const runIdFetch = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(request));
   const provider = createOpenAI({
     baseURL: "https://ai.gateway.lovable.dev/v1",
@@ -152,6 +251,10 @@ Deno.serve(async (request) => {
     headers: { "Lovable-API-Key": aiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
     fetch: async (resource, init) => {
       const upstream = await runIdFetch.fetch(resource, init);
+      if (upstream.status === 403) {
+        const body = await upstream.clone().json().catch(() => null);
+        await persistProviderBlock(upstream, body);
+      }
       if (!firstUpstreamResponse) {
         firstUpstreamResponse = upstream;
         resolveUpstreamResponse(upstream);
@@ -161,7 +264,8 @@ Deno.serve(async (request) => {
   });
 
   try {
-    const modelMessages = await convertToModelMessages(input.messages as never, { tools });
+    const validatedMessages = await validateUIMessages({ messages: input.messages as never, tools });
+    const modelMessages = await convertToModelMessages(validatedMessages, { tools });
     const result = streamText({
       model: provider.responses("openai/gpt-6-astra"),
       instructions: SAFE_INSTRUCTIONS,
@@ -199,14 +303,7 @@ Deno.serve(async (request) => {
         ? "The assistant is not configured yet. Please try again later."
         : "The assistant is temporarily unavailable. Please try again later.");
       if (status === 403) {
-        const { error: persistError } = await serviceClient.from("ai_provider_access_state").upsert({
-          id: true,
-          blocked: true,
-          http_status: status,
-          reason: safeMessage,
-          blocked_at: new Date().toISOString(),
-        }, { onConflict: "id" });
-        if (persistError) console.error("Could not persist assistant provider block", persistError.message);
+        await persistProviderBlock(firstResponse, body);
       }
       return jsonError(safeMessage, status, getLovableAiGatewayResponseHeaders(firstResponse.headers, corsHeaders));
     }
