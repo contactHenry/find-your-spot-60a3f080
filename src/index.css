@@ -210,12 +210,12 @@
     height: 56px !important;
     padding: 0 !important;
     border-radius: 14px !important;
-    background: hsl(var(--assistant-brand));
+    background: hsl(var(--assistant-surface));
     color: hsl(var(--assistant-foreground));
     box-shadow: 0 12px 30px hsl(var(--nav-surface) / 0.25);
     pointer-events: auto;
   }
-  .assistant-widget .assistant-launcher:hover { background: hsl(var(--assistant-brand) / 0.9); }
+  .assistant-widget .assistant-launcher:hover { background: hsl(var(--assistant-surface)); }
   .assistant-header { padding: 12px 14px; }
   .assistant-mark {
     width: 36px;
@@ -225,7 +225,8 @@
     align-items: center;
     justify-content: center;
     border-radius: 8px;
-    background: hsl(var(--assistant-brand));
+    background: hsl(var(--assistant-surface));
+    color: hsl(var(--assistant-foreground));
     font-weight: 700;
   }
   .assistant-actions button { width: 24px; height: 28px; }

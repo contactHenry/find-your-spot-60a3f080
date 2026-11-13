@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { DefaultChatTransport, isToolUIPart, type UIMessage } from "ai";
 import { useChat } from "@ai-sdk/react";
 import { Link } from "react-router-dom";
-import { ArrowRight, LocateFixed, RotateCcw, X } from "lucide-react";
+import { ArrowRight, LocateFixed, MessageCircle, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -209,7 +209,7 @@ const HomepageAssistant = () => {
       {isOpen && (
         <div ref={panelRef} id="listoria-chat-panel" role="dialog" aria-modal="false" aria-labelledby="assistant-heading" className="assistant-panel">
           <div className="assistant-header flex shrink-0 items-center gap-2.5">
-            <div className="assistant-mark" aria-hidden="true">L</div>
+            <div className="assistant-mark" aria-hidden="true"><MessageCircle className="size-6" /></div>
             <div className="min-w-0 flex-1">
               <h2 id="assistant-heading" className="text-base font-semibold">Listoria Assistant</h2>
               <p className="text-xs text-muted-foreground">Powered by Lovable</p>
@@ -293,7 +293,7 @@ const HomepageAssistant = () => {
         </div>
       )}
       <Button ref={launcherRef} type="button" className="assistant-launcher" aria-label={isOpen ? "Minimize Listoria chat" : "Open Listoria chat"} aria-expanded={isOpen} aria-controls="listoria-chat-panel" title={isOpen ? "Minimize chat" : "Chat with Listoria"} onClick={() => isOpen ? closeWidget() : setIsOpen(true)}>
-        L
+        <MessageCircle aria-hidden="true" className="!size-7" />
       </Button>
     </div>
   );
