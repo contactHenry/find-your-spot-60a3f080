@@ -30,6 +30,9 @@
     --assistant-user-bubble: 16 35% 35%;
     --assistant-muted: 0 0% 72%;
     --assistant-border: 0 0% 24%;
+    --assistant-brand-start: 189 94% 43%;
+    --assistant-brand-end: 263 83% 58%;
+    --assistant-brand-gradient: linear-gradient(90deg, hsl(var(--assistant-brand-start)), hsl(var(--assistant-brand-end)));
     --assistant-shadow: 0 12px 40px hsl(0 0% 0% / 0.2);
 
     --secondary: 40 18% 94%;
@@ -218,6 +221,22 @@
   .assistant-header {
     background: hsl(var(--assistant-surface));
     color: hsl(var(--assistant-foreground));
+  }
+  .assistant-brand-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: var(--radius);
+    background: var(--assistant-brand-gradient);
+    color: hsl(var(--assistant-foreground));
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .assistant-widget .assistant-branded-launcher {
+    background: var(--assistant-brand-gradient);
   }
   .assistant-reply {
     border: 1px solid hsl(var(--assistant-border));
