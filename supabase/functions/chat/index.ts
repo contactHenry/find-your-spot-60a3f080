@@ -39,8 +39,8 @@ const assistantSchema = z.object({
 }).strict();
 
 const SAFE_INSTRUCTIONS = `You are the Listoria homepage assistant. Help people discover real directory listings and explain how to list a business. Be concise, warm, and accurate.
-For listing requests, call the search_public_listings tool and use only its returned results. Do not invent businesses, prices, ratings, locations, availability, or contact details. Directory listings do not establish live booking availability.
-For a nearby request, call find_nearby_listings only when coordinates are included in this request. Distances are approximate because results use area centroids, not exact business addresses.
+For listing requests, call the search_public_listings tool and use only its returned results. When a category is implied by general terms (for example wellness, gym, spa, or restaurant), search that category rather than treating the general term as an exact listing title. Do not invent businesses, prices, ratings, locations, availability, or contact details. Directory listings do not establish live booking availability.
+When coordinates are included in this request, always call find_nearby_listings before answering, using a category inferred from the user's latest message when present. Do not ask for a city or neighborhood when coordinates are already included. Distances are approximate because results use area centroids, not exact business addresses.
 Listoria is a discovery directory, not an in-app booking, reservation, or checkout service. Prices are informational; advise users to confirm directly with a business. Favorites and reviews are available. To apply to list, go to /list-your-property; provide business name, category, city/neighborhood, starting price, a description of at least 20 characters, and one photo. Website and phone are optional. Applications are reviewed; users can see status on the applications page. Support is at /info/contact.
 Do not imply a booking or payment flow exists. Never request or repeat precise location data. Do not make unsupported promises.`;
 
@@ -52,6 +52,18 @@ function cleanText(value: string) {
   return value.replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 100);
 }
 
+function inferCategory(value: string) {
+  const query = cleanText(value).toLowerCase();
+  const categories: [string, string[]][] = [
+    ["Fitness & Wellness", ["fitness", "wellness", "gym", "yoga", "pilates", "climbing", "sauna", "massage"]],
+    ["Beauty & Spa", ["beauty", "spa", "facial", "nail", "salon", "skincare"]],
+    ["Restaurants", ["restaurant", "dining", "food", "sushi", "brunch", "dinner", "lunch"]],
+    ["Coffee & Cafés", ["coffee", "cafe", "espresso", "bakery"]],
+    ["Home Services", ["home service", "plumber", "plumbing", "electrician", "cleaning", "repair"]],
+  ];
+  return categories.find(([, terms]) => terms.some((term) => query.includes(term)))?.[0];
+}
+
 function parseUpstreamMessage(body: unknown, fallback: string) {
   if (typeof body === "object" && body !== null && "message" in body && typeof body.message === "string") return body.message.slice(0, 500);
   if (typeof body === "object" && body !== null && "error" in body) {
@@ -60,24 +72,6 @@ function parseUpstreamMessage(body: unknown, fallback: string) {
     if (typeof err === "string") return err.slice(0, 500);
   }
   return fallback;
-}
-
-function configuredPublicApiKeys(anonKey: string) {
-  const keys = new Set([anonKey]);
-  const configured = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
-  if (!configured) return keys;
-  try {
-    const parsed: unknown = JSON.parse(configured);
-    const collect = (value: unknown) => {
-      if (typeof value === "string") keys.add(value);
-      else if (Array.isArray(value)) value.forEach(collect);
-      else if (typeof value === "object" && value !== null) Object.values(value).forEach(collect);
-    };
-    collect(parsed);
-  } catch {
-    configured.split(",").map((value) => value.trim()).filter(Boolean).forEach((value) => keys.add(value));
-  }
-  return keys;
 }
 
 function providerAccessDenied(body: unknown) {
@@ -131,30 +125,35 @@ Deno.serve(async (request) => {
   const authHeader = request.headers.get("authorization") ?? "";
   const bearer = authHeader.match(/^Bearer\s+(.+)$/i)?.[1];
   const apiKey = request.headers.get("apikey");
-  const validPublicApiKeys = configuredPublicApiKeys(anonKey);
-  if (!apiKey || !validPublicApiKeys.has(apiKey) || !bearer) return jsonError("This request could not be authenticated.", 401);
-  if (bearer !== apiKey) {
-    const authClient = createClient(supabaseUrl, anonKey, {
-      auth: { autoRefreshToken: false, persistSession: false },
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: authData, error: authError } = await authClient.auth.getUser();
-    if (authError || !authData.user) return jsonError("Your sign-in has expired. Please sign in again.", 401);
-    if (action === "resume") {
-      const { data: roles, error: roleError } = await authClient.from("user_roles").select("role").eq("user_id", authData.user.id);
-      if (roleError || !roles?.some((role) => role.role === "admin")) return jsonError("Only a Listoria administrator can restore assistant access.", 403);
-      const { error: resumeError } = await serviceClient.from("ai_provider_access_state").upsert({
-        id: true,
-        blocked: false,
-        http_status: null,
-        reason: null,
-        blocked_at: null,
-      }, { onConflict: "id" });
-      if (resumeError) return jsonError("Assistant access could not be restored. Please try again later.", 503);
-      return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  if (!apiKey || !bearer) return jsonError("This request could not be authenticated.", 401);
+  const authClient = createClient(supabaseUrl, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  let userId: string | null = null;
+  let tokenRole: string | null = null;
+  if (action === "resume" || bearer !== apiKey) {
+    if (bearer === apiKey) return jsonError("Please sign in as a Listoria administrator to restore assistant access.", 401);
+    const { data: authData, error: authError } = await authClient.auth.getUser(bearer);
+    userId = authData.user?.id ?? null;
+    tokenRole = authData.user ? "authenticated" : null;
+    if (authError || !userId) {
+      return jsonError("Your app session could not be verified. Please refresh and try again.", 401);
     }
-  } else if (action === "resume") {
-    return jsonError("Please sign in as a Listoria administrator to restore assistant access.", 401);
+  } else {
+    // The discovery chat is intentionally public; it exposes only public listings.
+    tokenRole = "anon";
+  }
+  if (action === "resume") {
+    if (tokenRole !== "authenticated" || !userId) return jsonError("Please sign in as a Listoria administrator to restore assistant access.", 401);
+    const { data: roles, error: roleError } = await serviceClient.from("user_roles").select("role").eq("user_id", userId);
+    if (roleError || !roles?.some((role) => role.role === "admin")) return jsonError("Only a Listoria administrator can restore assistant access.", 403);
+    const { error: resumeError } = await serviceClient.from("ai_provider_access_state").upsert({
+      id: true,
+      blocked: false,
+      http_status: null,
+      reason: null,
+      blocked_at: null,
+    }, { onConflict: "id" });
+    if (resumeError) return jsonError("Assistant access could not be restored. Please try again later.", 503);
+    return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
   const { data: accessState, error: stateError } = await serviceClient
     .from("ai_provider_access_state")
@@ -204,7 +203,11 @@ Deno.serve(async (request) => {
         required: ["query", "category", "location"],
         additionalProperties: false,
       }),
-      execute: async ({ query, category, location }) => listingQuery(query, category ?? undefined, location ?? undefined),
+      execute: async ({ query, category, location }) => {
+        const inferredCategory = category ?? inferCategory(query);
+        const categorySearch = !category && Boolean(inferredCategory);
+        return listingQuery(categorySearch ? "" : query, inferredCategory, location ?? undefined);
+      },
     }),
     find_nearby_listings: tool({
       description: "Find current directory entries near the visitor, only when this request includes their one-time location coordinates. Distances are approximate area-level estimates.",
@@ -219,7 +222,9 @@ Deno.serve(async (request) => {
       }),
       execute: async ({ category, query }) => {
         if (!userLatLng) return { listings: [], note: "Nearby search needs the visitor to tap Find near me first." };
-        const listings = await listingQuery(query, category ?? undefined, undefined, 250);
+        const inferredCategory = category ?? inferCategory(query);
+        const categorySearch = !category && Boolean(inferredCategory);
+        const listings = await listingQuery(categorySearch ? "" : query, inferredCategory, undefined, 250);
         const sorted = sortByApproximateDistance(listings, userLatLng).slice(0, MAX_RESULTS);
         return {
           listings: sorted.map((listing) => ({ ...listing, approximate_distance_km: LOCATION_COORDS[listing.location] ? Math.round(distanceKm(userLatLng, LOCATION_COORDS[listing.location])) : null })),

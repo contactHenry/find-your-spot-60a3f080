@@ -162,12 +162,19 @@ const HomepageAssistant = () => {
       (position) => {
         const nextCoordinates = { latitude: position.coords.latitude, longitude: position.coords.longitude };
         setLocationState("ready");
-        void sendMessage({ text: "Show me nearby listings." }, { body: { location: nextCoordinates } });
+        clearError();
+        void sendMessage({ text: "Show me nearby listings." }, {
+          body: { location: nextCoordinates },
+          headers: {
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            Authorization: `Bearer ${session?.access_token ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+        });
       },
       () => setLocationState("error"),
       { maximumAge: 60_000, timeout: 12_000 },
     );
-  }, [sendMessage]);
+  }, [clearError, sendMessage, session?.access_token]);
 
   const startNewChat = () => {
     if (busy) stop();
@@ -323,7 +330,7 @@ const HomepageAssistant = () => {
             />
             <PromptInputFooter className="border-t border-border px-3 py-2">
               <span className="text-xs text-muted-foreground">One temporary chat. Messages aren’t saved.</span>
-              <PromptInputSubmit status={status} onStop={stop} disabled={!busy && !prompt.trim()} className="h-9 w-9" />
+              <PromptInputSubmit aria-label={busy ? "Stop assistant response" : "Send message"} status={status} onStop={stop} disabled={!busy && !prompt.trim()} className="h-9 w-9" />
             </PromptInputFooter>
           </PromptInput>
           <p className="mt-3 text-xs leading-5 text-muted-foreground">

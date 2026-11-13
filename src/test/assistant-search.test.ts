@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assistantListingUrl, isValidCoordinates, normalizeAssistantSearchTerm, sortByApproximateDistance } from "@/lib/assistant-search";
+import { assistantListingUrl, inferAssistantCategory, isValidCoordinates, normalizeAssistantSearchTerm, sortByApproximateDistance } from "@/lib/assistant-search";
 
 describe("assistant listing helpers", () => {
   it("sanitizes listing query text and caps it at 100 characters", () => {
@@ -24,5 +24,12 @@ describe("assistant listing helpers", () => {
 
   it("creates a detail link for each real listing id", () => {
     expect(assistantListingUrl("e0dc-id")).toBe("/listing/e0dc-id");
+  });
+
+  it("maps common service requests to their live listing categories", () => {
+    expect(inferAssistantCategory("Find a wellness studio")).toBe("Fitness & Wellness");
+    expect(inferAssistantCategory("Looking for a beauty spa")).toBe("Beauty & Spa");
+    expect(inferAssistantCategory("Need a plumber")).toBe("Home Services");
+    expect(inferAssistantCategory("Show something nearby")).toBeUndefined();
   });
 });
