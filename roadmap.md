@@ -3,3 +3,8 @@
 - [x] Ground listing search, category/location filtering, and optional near-me results in public listing data.
 - [x] Answer platform, listing-application, booking, and payment questions from verified app behavior.
 - [x] Verify chat UI, listing links, nearby behavior, tests, and preview diagnostics.
+
+# Floating chatbot correction
+- [x] Replace the inline homepage section with a round launcher and expandable chat window based on the attachments.
+- [x] Preserve listing search, temporary messages, and opt-in nearby results without importing the sample's insecure authentication.
+- [x] Verify opening, closing, real listing search, and mobile layout.

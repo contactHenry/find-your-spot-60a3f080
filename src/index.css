@@ -23,6 +23,10 @@
     /* Navbar surface — pure black, applied translucent so the page shows through */
     --nav-surface: 0 0% 0%;
 
+    --assistant-surface: 0 0% 8%;
+    --assistant-foreground: 0 0% 100%;
+    --assistant-shadow: 0 12px 40px hsl(0 0% 0% / 0.2);
+
     --secondary: 40 18% 94%;
     --secondary-foreground: 222 47% 9%;
 
@@ -152,6 +156,49 @@
 }
 
 @layer components {
+  .assistant-widget {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    width: min(420px, calc(100vw - 32px));
+    pointer-events: none;
+  }
+  .assistant-panel {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: min(680px, calc(100dvh - 112px));
+    overflow: hidden;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    background: hsl(var(--card));
+    color: hsl(var(--card-foreground));
+    box-shadow: var(--assistant-shadow);
+    pointer-events: auto;
+  }
+  .assistant-widget .assistant-launcher {
+    width: 60px !important;
+    height: 60px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: hsl(var(--assistant-surface));
+    color: hsl(var(--assistant-foreground));
+    box-shadow: var(--assistant-shadow);
+    pointer-events: auto;
+  }
+  .assistant-widget .assistant-launcher:hover {
+    background: hsl(var(--assistant-surface) / 0.9);
+    color: hsl(var(--assistant-foreground));
+  }
+  .assistant-header {
+    background: hsl(var(--assistant-surface));
+    color: hsl(var(--assistant-foreground));
+  }
   /* One spacing rhythm for every page: generous gutters and section breathing room. */
   .page-container {
     @apply mx-auto w-full max-w-[1280px] px-5 sm:px-6 lg:px-8;

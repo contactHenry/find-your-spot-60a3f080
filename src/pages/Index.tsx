@@ -126,9 +126,6 @@ const Index = () => {
       <HeroSection listingCount={listings.length || undefined} categoryCount={categories.length || undefined} />
 
       <main className="page-container">
-        <div className="-mx-5 sm:-mx-6 lg:-mx-8">
-          <HomepageAssistant />
-        </div>
         <div className="section pt-20 md:pt-28">
           <OffersStrip headingId="offers-heading" />
         </div>
@@ -190,6 +187,7 @@ const Index = () => {
       </main>
 
       <Footer />
+      <HomepageAssistant />
     </div>
   );
 };
