@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_provider_access_state: {
+        Row: {
+          blocked: boolean
+          blocked_at: string | null
+          http_status: number | null
+          id: boolean
+          reason: string | null
+        }
+        Insert: {
+          blocked?: boolean
+          blocked_at?: string | null
+          http_status?: number | null
+          id?: boolean
+          reason?: string | null
+        }
+        Update: {
+          blocked?: boolean
+          blocked_at?: string | null
+          http_status?: number | null
+          id?: boolean
+          reason?: string | null
+        }
+        Relationships: []
+      }
       bookings: {
         Row: {
           created_at: string

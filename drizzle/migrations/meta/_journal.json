@@ -8,6 +8,13 @@
       "when": 1792080684881,
       "tag": "0000_protect_profiles_and_validate_newsletter",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794551857863,
+      "tag": "0001_add_chat_provider_access_state",
+      "breakpoints": true
     }
   ]
 }
