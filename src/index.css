@@ -237,7 +237,7 @@
     max-width: 85%;
   }
   .assistant-panel .is-user .assistant-user {
-    border-radius: var(--assistant-radius);
+    border-radius: var(--assistant-radius) !important;
   }
   .assistant-composer [data-slot="input-group"] {
     border-radius: var(--assistant-radius);
