@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { DefaultChatTransport, isToolUIPart, type UIMessage } from "ai";
 import { useChat } from "@ai-sdk/react";
 import { Link } from "react-router-dom";
-import { ArrowRight, LocateFixed, RotateCcw, X } from "lucide-react";
+import { ArrowRight, LocateFixed, MessageCircle, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Conversation,
@@ -219,12 +219,9 @@ const HomepageAssistant = () => {
       {isOpen && (
         <div ref={panelRef} id="listoria-chat-panel" role="dialog" aria-modal="false" aria-labelledby="assistant-heading" className="assistant-panel">
           <div className="assistant-header flex shrink-0 items-center justify-between gap-3 px-4 py-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="assistant-brand-mark" aria-hidden="true">A</span>
-              <div className="min-w-0">
-                <h2 id="assistant-heading" className="font-display text-lg font-semibold">Agent Assistant</h2>
-                <p className="mt-1 text-xs opacity-80">Your Listoria guide</p>
-              </div>
+            <div className="min-w-0">
+              <h2 id="assistant-heading" className="font-display text-lg font-semibold">Listoria concierge</h2>
+              <p className="mt-1 text-xs opacity-80">List better. Live better.</p>
             </div>
             <div className="flex shrink-0 gap-1">
               <Button type="button" variant="ghost" size="icon" title="New chat" aria-label="New chat" onClick={startNewChat} disabled={messages.length === 0 && !error}>
@@ -256,15 +253,15 @@ const HomepageAssistant = () => {
             <ConversationContent className="gap-4 p-4">
               {messages.length === 0 ? (
                 <Message from="assistant" className="max-w-full">
-                  <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Agent Assistant</p>
+                  <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Listoria</p>
                   <MessageContent className="assistant-reply text-sm leading-6">
-                    Hi — I am Agent Assistant. What are you looking for on Listoria today?
+                    Hi — welcome to Listoria. What are you looking for today?
                   </MessageContent>
                 </Message>
               ) : messages.map((message) => (
                 <Message key={message.id} from={message.role} className="max-w-full">
                   {message.role === "assistant" && (
-                    <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Agent Assistant</p>
+                    <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Listoria</p>
                   )}
                   <MessageContent className={cn("text-sm leading-6", message.role === "assistant" ? "assistant-reply" : "group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground")}>
                     {message.parts.map((part, index) => {
@@ -330,8 +327,8 @@ const HomepageAssistant = () => {
               name="message"
               value={prompt}
               onChange={(event) => setPrompt(event.currentTarget.value)}
-              placeholder="Ask Agent Assistant…"
-              aria-label="Message Agent Assistant"
+              placeholder="Ask Listoria…"
+              aria-label="Message Listoria"
               disabled={busy}
               maxLength={4_000}
               className="min-h-10 max-h-20"
@@ -347,8 +344,8 @@ const HomepageAssistant = () => {
           </div>
         </div>
       )}
-      <Button ref={launcherRef} type="button" className="assistant-launcher assistant-branded-launcher" aria-label={isOpen ? "Minimize Agent chat" : "Open Agent chat"} aria-expanded={isOpen} aria-controls="listoria-chat-panel" title={isOpen ? "Minimize chat" : "Chat with Agent Assistant"} onClick={() => isOpen ? closeWidget() : setIsOpen(true)}>
-        {isOpen ? <X aria-hidden="true" className="!size-6" /> : <span aria-hidden="true" className="text-2xl font-bold">A</span>}
+      <Button ref={launcherRef} type="button" className="assistant-launcher" aria-label={isOpen ? "Minimize Listoria chat" : "Open Listoria chat"} aria-expanded={isOpen} aria-controls="listoria-chat-panel" title={isOpen ? "Minimize chat" : "Chat with Listoria"} onClick={() => isOpen ? closeWidget() : setIsOpen(true)}>
+        {isOpen ? <X aria-hidden="true" className="!size-6" /> : <MessageCircle aria-hidden="true" className="!size-7" />}
       </Button>
     </div>
   );
