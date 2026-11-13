@@ -1,1 +1,1 @@
-export { LOCATION_COORDS, coordsFor, distanceKm, isValidCoordinates, sortByApproximateDistance } from "../../supabase/functions/_shared/location-coords.ts";
+export { LOCATION_COORDS, coordsFor, distanceKm, filterByApproximateDistance, inferKnownLocation, isValidCoordinates, sortByApproximateDistance } from "../../supabase/functions/_shared/location-coords.ts";

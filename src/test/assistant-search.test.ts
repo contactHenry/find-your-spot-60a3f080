@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assistantListingUrl, inferAssistantCategory, isValidCoordinates, normalizeAssistantSearchTerm, sortByApproximateDistance } from "@/lib/assistant-search";
+import { assistantListingUrl, filterByApproximateDistance, inferAssistantCategory, inferKnownLocation, isValidCoordinates, normalizeAssistantSearchTerm, sortByApproximateDistance } from "@/lib/assistant-search";
 
 describe("assistant listing helpers", () => {
   it("sanitizes listing query text and caps it at 100 characters", () => {
@@ -20,6 +20,19 @@ describe("assistant listing helpers", () => {
       { id: "far", location: "Chicago, IL" },
     ];
     expect(sortByApproximateDistance(listings, [30.2672, -97.7431]).map(({ id }) => id)).toEqual(["near", "far", "unknown"]);
+  });
+
+  it("keeps nearby results within 100 km and excludes unknown coordinates", () => {
+    const listings = [
+      { id: "near", location: "Asheville, NC" },
+      { id: "far", location: "Chicago, IL" },
+      { id: "unknown", location: "Unknown" },
+    ];
+    expect(filterByApproximateDistance(listings, [35.5951, -82.5515]).map(({ id }) => id)).toEqual(["near"]);
+  });
+
+  it("extracts a known city from a category search so results stay location-specific", () => {
+    expect(inferKnownLocation("Find a wellness studio in Asheville")).toBe("Asheville");
   });
 
   it("creates a detail link for each real listing id", () => {

@@ -96,9 +96,9 @@ const HomepageAssistant = () => {
   const [resumeMessage, setResumeMessage] = useState("");
   const transport = useMemo(() => new DefaultChatTransport({
     api: CHAT_ENDPOINT,
-    headers: {
-      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-      Authorization: `Bearer ${session?.access_token ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+    headers: async () => {
+      const token = session?.access_token ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      return { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` };
     },
     prepareSendMessagesRequest: ({ messages, body }) => ({
       body: { ...body, messages },
@@ -238,7 +238,7 @@ const HomepageAssistant = () => {
             {locationState === "error" && <span role="status" className="text-sm text-destructive">Location wasn’t shared. You can still search by area.</span>}
           </div>
 
-          <Conversation className="mt-4 min-h-[15rem] max-h-[36rem] rounded-sm border border-border bg-background">
+          <Conversation className="mt-4 min-h-[15rem] rounded-sm border border-border bg-background">
             <ConversationContent className="gap-5 p-4 md:p-6">
               {messages.length === 0 ? (
                 <ConversationEmptyState
@@ -288,7 +288,7 @@ const HomepageAssistant = () => {
                   </MessageContent>
                 </Message>
               ))}
-              {status === "submitted" && <div role="status" className="text-sm text-muted-foreground"><Shimmer>Searching Listoria…</Shimmer></div>}
+              {busy && <div role="status" className="text-sm text-muted-foreground"><Shimmer>{status === "submitted" ? "Searching Listoria…" : "Finding the right listings…"}</Shimmer></div>}
             </ConversationContent>
           </Conversation>
 

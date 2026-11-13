@@ -65,6 +65,27 @@ export interface LocatedListing {
   location: string;
 }
 
+export const MAX_ASSISTANT_NEARBY_DISTANCE_KM = 100;
+
+export function inferKnownLocation(value: string): string | undefined {
+  const query = value.toLocaleLowerCase();
+  const locationNames = [...new Set(Object.keys(LOCATION_COORDS).flatMap((location) => location.split(",").map((part) => part.trim())))]
+    .filter((name) => name.length > 2)
+    .sort((a, b) => b.length - a.length);
+  return locationNames.find((name) => query.includes(name.toLocaleLowerCase()));
+}
+
+export function filterByApproximateDistance<T extends LocatedListing>(
+  listings: T[],
+  origin: [number, number],
+  maxDistanceKm = MAX_ASSISTANT_NEARBY_DISTANCE_KM,
+): T[] {
+  return sortByApproximateDistance(listings, origin).filter((listing) => {
+    const coordinates = LOCATION_COORDS[listing.location];
+    return coordinates !== undefined && distanceKm(origin, coordinates) <= maxDistanceKm;
+  });
+}
+
 export function isValidCoordinates(latitude: unknown, longitude: unknown): latitude is number {
   return typeof latitude === "number" && Number.isFinite(latitude) && Math.abs(latitude) <= 90 &&
     typeof longitude === "number" && Number.isFinite(longitude) && Math.abs(longitude) <= 180;

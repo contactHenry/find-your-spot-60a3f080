@@ -2,7 +2,7 @@ import { createOpenAI } from "npm:@ai-sdk/openai@4";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { convertToModelMessages, jsonSchema, stepCountIs, streamText, tool, validateUIMessages } from "npm:ai@7";
 import { z } from "npm:zod@4";
-import { distanceKm, isValidCoordinates, LOCATION_COORDS, sortByApproximateDistance } from "../_shared/location-coords.ts";
+import { distanceKm, filterByApproximateDistance, inferKnownLocation, isValidCoordinates, LOCATION_COORDS, MAX_ASSISTANT_NEARBY_DISTANCE_KM } from "../_shared/location-coords.ts";
 import {
   createLovableAiGatewayRunIdFetch,
   getLovableAiGatewayResponseHeaders,
@@ -39,8 +39,8 @@ const assistantSchema = z.object({
 }).strict();
 
 const SAFE_INSTRUCTIONS = `You are the Listoria homepage assistant. Help people discover real directory listings and explain how to list a business. Be concise, warm, and accurate.
-For listing requests, call the search_public_listings tool and use only its returned results. When a category is implied by general terms (for example wellness, gym, spa, or restaurant), search that category rather than treating the general term as an exact listing title. Do not invent businesses, prices, ratings, locations, availability, or contact details. Directory listings do not establish live booking availability.
-When coordinates are included in this request, always call find_nearby_listings before answering, using a category inferred from the user's latest message when present. Do not ask for a city or neighborhood when coordinates are already included. Distances are approximate because results use area centroids, not exact business addresses.
+For listing requests, call the search_public_listings tool and use only its returned results. When a category is implied by general terms (for example wellness, gym, spa, or restaurant), search that category rather than treating the general term as an exact listing title. Keep requested city or neighborhood filters in place; never replace a location-specific empty result with listings from other places. Do not invent businesses, prices, ratings, locations, availability, or contact details. Directory listings do not establish live booking availability.
+If this request includes coordinates from the visitor tapping the nearby button, call find_nearby_listings before answering. Do not ask for a city or neighborhood when coordinates are included. Distances are approximate because results use area centroids, not exact business addresses. Nearby results are limited to approximately 100 km. If the tool returns listings, include them in the answer and do not claim none were found; if no listings are returned, explain that no current listings were found nearby.
 Listoria is a discovery directory, not an in-app booking, reservation, or checkout service. Prices are informational; advise users to confirm directly with a business. Favorites and reviews are available. To apply to list, go to /list-your-property; provide business name, category, city/neighborhood, starting price, a description of at least 20 characters, and one photo. Website and phone are optional. Applications are reviewed; users can see status on the applications page. Support is at /info/contact.
 Do not imply a booking or payment flow exists. Never request or repeat precise location data. Do not make unsupported promises.`;
 
@@ -126,6 +126,12 @@ Deno.serve(async (request) => {
   const bearer = authHeader.match(/^Bearer\s+(.+)$/i)?.[1];
   const apiKey = request.headers.get("apikey");
   if (!apiKey || !bearer) return jsonError("This request could not be authenticated.", 401);
+  const dataClient = createClient(supabaseUrl, apiKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+    global: { headers: { Authorization: `Bearer ${bearer}` } },
+  });
+  const { error: keyCheckError } = await dataClient.from("listings").select("id").limit(0);
+  if (keyCheckError) return jsonError("This request could not be authenticated.", 401);
   const authClient = createClient(supabaseUrl, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
   let userId: string | null = null;
   let tokenRole: string | null = null;
@@ -166,7 +172,6 @@ Deno.serve(async (request) => {
     return jsonError(accessState.reason ?? "The assistant is temporarily unavailable. Please try again later.", status);
   }
 
-  const dataClient = createClient(supabaseUrl, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const listingQuery = async (query: string, category?: string, location?: string, limit = MAX_RESULTS) => {
     let requestQuery = dataClient.from("listings")
       .select("id, title, description, price_range, rating, location, image_url, category_id, categories(name)")
@@ -190,6 +195,11 @@ Deno.serve(async (request) => {
   };
 
   const userLatLng = input.location ? [input.location.latitude, input.location.longitude] as [number, number] : null;
+  const recentUserContext = (input.messages ?? [])
+    .filter((message) => message.role === "user")
+    .slice(-4, -1)
+    .flatMap((message) => message.parts.map((part) => typeof part.text === "string" ? part.text : ""))
+    .join(" ");
   const tools = {
     search_public_listings: tool({
       description: "Search the live public directory by service/business words, category, or neighborhood; returns up to six listings.",
@@ -204,9 +214,11 @@ Deno.serve(async (request) => {
         additionalProperties: false,
       }),
       execute: async ({ query, category, location }) => {
-        const inferredCategory = category ?? inferCategory(query);
-        const categorySearch = !category && Boolean(inferredCategory);
-        return listingQuery(categorySearch ? "" : query, inferredCategory, location ?? undefined);
+        const inferredCategory = category ?? inferCategory(query) ?? inferCategory(recentUserContext);
+        const inferredLocation = location ?? inferKnownLocation(query) ?? inferKnownLocation(recentUserContext);
+        const categorySearch = Boolean(inferredCategory && inferredLocation);
+        const results = await listingQuery(categorySearch ? "" : query, inferredCategory, inferredLocation);
+        return results;
       },
     }),
     find_nearby_listings: tool({
@@ -223,12 +235,13 @@ Deno.serve(async (request) => {
       execute: async ({ category, query }) => {
         if (!userLatLng) return { listings: [], note: "Nearby search needs the visitor to tap Find near me first." };
         const inferredCategory = category ?? inferCategory(query);
-        const categorySearch = !category && Boolean(inferredCategory);
-        const listings = await listingQuery(categorySearch ? "" : query, inferredCategory, undefined, 250);
-        const sorted = sortByApproximateDistance(listings, userLatLng).slice(0, MAX_RESULTS);
+        const categorySearch = Boolean(inferredCategory);
+        let listings = await listingQuery(categorySearch ? "" : query, inferredCategory, undefined, 250);
+        if (listings.length === 0 && inferredCategory) listings = await listingQuery("", inferredCategory, undefined, 250);
+        const sorted = filterByApproximateDistance(listings, userLatLng).slice(0, MAX_RESULTS);
         return {
           listings: sorted.map((listing) => ({ ...listing, approximate_distance_km: LOCATION_COORDS[listing.location] ? Math.round(distanceKm(userLatLng, LOCATION_COORDS[listing.location])) : null })),
-          note: "Distances are rough neighborhood-level estimates, not exact business distances.",
+          note: `Only results within approximately ${MAX_ASSISTANT_NEARBY_DISTANCE_KM} km are included. Distances are rough neighborhood-level estimates, not exact business distances.`,
         };
       },
     }),
@@ -276,7 +289,11 @@ Deno.serve(async (request) => {
       instructions: SAFE_INSTRUCTIONS,
       messages: modelMessages,
       tools,
-      stopWhen: stepCountIs(4),
+      ...(!userLatLng ? { activeTools: ["search_public_listings" as const] } : {}),
+      prepareStep: ({ stepNumber }) => userLatLng && stepNumber === 0
+        ? { toolChoice: { type: "tool" as const, toolName: "find_nearby_listings" as const } }
+        : undefined,
+      stopWhen: stepCountIs(2),
       maxRetries: 0,
       abortSignal: request.signal,
       providerOptions: {
