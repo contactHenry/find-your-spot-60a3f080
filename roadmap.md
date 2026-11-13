@@ -8,3 +8,7 @@
 - [x] Replace the inline homepage section with a round launcher and expandable chat window based on the attachments.
 - [x] Preserve listing search, temporary messages, and opt-in nearby results without importing the sample's insecure authentication.
 - [x] Verify opening, closing, real listing search, and mobile layout.
+
+# Attached widget update
+- [x] Match the attachment’s compact dark chat window while preserving the round launcher and Listoria branding.
+- [x] Keep real listing results and temporary conversations; verify desktop and mobile chat flows.

@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import {
   Conversation,
   ConversationContent,
-  ConversationEmptyState,
   ConversationScrollButton,
 } from "@/components/ai-elements/conversation";
 import {
@@ -23,13 +22,6 @@ import {
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
-import {
-  Tool,
-  ToolContent,
-  ToolHeader,
-  ToolInput,
-  ToolOutput,
-} from "@/components/ai-elements/tool";
 import { useAuth } from "@/hooks/useAuth";
 import { assistantListingUrl } from "@/lib/assistant-search";
 import { cn } from "@/lib/utils";
@@ -226,9 +218,9 @@ const HomepageAssistant = () => {
     <div className="assistant-widget">
       {isOpen && (
         <div ref={panelRef} id="listoria-chat-panel" role="dialog" aria-modal="false" aria-labelledby="assistant-heading" className="assistant-panel">
-          <div className="assistant-header flex shrink-0 items-center justify-between gap-3 px-4 py-4">
+          <div className="assistant-header flex shrink-0 items-center justify-between gap-3 px-4 py-3">
             <div className="min-w-0">
-              <h2 id="assistant-heading" className="font-display text-xl font-semibold">Listoria concierge</h2>
+              <h2 id="assistant-heading" className="font-display text-lg font-semibold">Listoria concierge</h2>
               <p className="mt-1 text-xs opacity-80">List better. Live better.</p>
             </div>
             <div className="flex shrink-0 gap-1">
@@ -241,7 +233,7 @@ const HomepageAssistant = () => {
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-4 py-3">
+          <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-4 py-2">
             <Button
               type="button"
               variant="outline"
@@ -260,17 +252,18 @@ const HomepageAssistant = () => {
           <Conversation className="min-h-0 bg-card">
             <ConversationContent className="gap-4 p-4">
               {messages.length === 0 ? (
-                <ConversationEmptyState
-                  title="What are you looking for?"
-                  description="Browse real Listoria listings or ask how to list your business."
-                  className="min-h-[8rem] px-2 py-4"
-                />
+                <Message from="assistant" className="max-w-full">
+                  <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Listoria</p>
+                  <MessageContent className="assistant-reply text-sm leading-6">
+                    Hi — welcome to Listoria. What are you looking for today?
+                  </MessageContent>
+                </Message>
               ) : messages.map((message) => (
                 <Message key={message.id} from={message.role} className="max-w-full">
                   {message.role === "assistant" && (
                     <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Listoria</p>
                   )}
-                  <MessageContent className={cn("text-sm leading-6", message.role === "assistant" ? "px-0 py-0" : "group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground")}>
+                  <MessageContent className={cn("text-sm leading-6", message.role === "assistant" ? "assistant-reply" : "group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground")}>
                     {message.parts.map((part, index) => {
                       if (part.type === "text" && part.text) {
                         return <MessageResponse key={`${message.id}-text-${index}`} isAnimating={busy && message.id === messages[messages.length - 1]?.id}>{part.text}</MessageResponse>;
@@ -280,17 +273,7 @@ const HomepageAssistant = () => {
                         const results = toolOutput(toolPart.state === "output-available" ? toolPart.output : null);
                         return (
                           <div key={`${message.id}-tool-${toolPart.toolCallId}`} className="mt-3 max-w-2xl">
-                            <Tool defaultOpen={false} className="border-border">
-                              {toolPart.type === "dynamic-tool" ? (
-                                <ToolHeader type={toolPart.type} toolName={toolPart.toolName} state={toolPart.state} />
-                              ) : (
-                                <ToolHeader type={toolPart.type} state={toolPart.state} title={toolPart.type.replace(/^tool-/, "").replace(/_/g, " ")} />
-                              )}
-                              <ToolContent>
-                                <ToolInput input={toolPart.input} />
-                                <ToolOutput output={toolPart.state === "output-available" ? toolPart.output : null} errorText={toolPart.state === "output-error" ? toolPart.errorText : undefined} />
-                              </ToolContent>
-                            </Tool>
+                            {toolPart.state === "output-error" && <p role="status" className="text-sm text-muted-foreground">Listing search couldn’t finish. Please try again.</p>}
                             {toolPart.state === "output-available" && results.length > 0 && (
                               <div aria-label="Matching listings" className="mt-2 border-y border-border">
                                 {results.map((listing) => <ListingResultCard key={listing.id} listing={listing} />)}
@@ -348,7 +331,7 @@ const HomepageAssistant = () => {
               aria-label="Message Listoria"
               disabled={busy}
               maxLength={4_000}
-              className="min-h-14 max-h-28"
+              className="min-h-10 max-h-20"
             />
             <PromptInputFooter className="border-t border-border px-3 py-2">
               <span className="text-xs text-muted-foreground">Messages aren’t saved.</span>

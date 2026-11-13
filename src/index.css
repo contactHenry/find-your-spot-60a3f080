@@ -25,6 +25,11 @@
 
     --assistant-surface: 0 0% 8%;
     --assistant-foreground: 0 0% 100%;
+    --assistant-background: 0 0% 10%;
+    --assistant-bubble: 0 0% 14%;
+    --assistant-user-bubble: 16 35% 35%;
+    --assistant-muted: 0 0% 72%;
+    --assistant-border: 0 0% 24%;
     --assistant-shadow: 0 12px 40px hsl(0 0% 0% / 0.2);
 
     --secondary: 40 18% 94%;
@@ -165,14 +170,29 @@
     flex-direction: column;
     align-items: flex-end;
     gap: 12px;
-    width: min(420px, calc(100vw - 32px));
+    width: min(380px, calc(100vw - 32px));
     pointer-events: none;
   }
   .assistant-panel {
+    --card: var(--assistant-background);
+    --card-foreground: var(--assistant-foreground);
+    --foreground: var(--assistant-foreground);
+    --popover: var(--assistant-background);
+    --popover-foreground: var(--assistant-foreground);
+    --primary: var(--assistant-user-bubble);
+    --primary-foreground: var(--assistant-foreground);
+    --background: var(--assistant-background);
+    --muted: var(--assistant-bubble);
+    --muted-foreground: var(--assistant-muted);
+    --accent: var(--assistant-bubble);
+    --accent-foreground: var(--assistant-foreground);
+    --border: var(--assistant-border);
+    --input: var(--assistant-border);
+    --ring: var(--assistant-muted);
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: min(680px, calc(100dvh - 112px));
+    height: min(560px, calc(100dvh - 112px));
     overflow: hidden;
     border: 1px solid hsl(var(--border));
     border-radius: var(--radius);
@@ -198,6 +218,12 @@
   .assistant-header {
     background: hsl(var(--assistant-surface));
     color: hsl(var(--assistant-foreground));
+  }
+  .assistant-reply {
+    border: 1px solid hsl(var(--assistant-border));
+    border-radius: var(--radius);
+    background: hsl(var(--assistant-bubble));
+    padding: 10px 12px;
   }
   /* One spacing rhythm for every page: generous gutters and section breathing room. */
   .page-container {
