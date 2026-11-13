@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { DefaultChatTransport, isToolUIPart, type UIMessage } from "ai";
 import { useChat } from "@ai-sdk/react";
 import { Link } from "react-router-dom";
-import { ArrowRight, LocateFixed, MessageCircle, RotateCcw, X } from "lucide-react";
+import { ArrowRight, LocateFixed, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Conversation,
   ConversationContent,
@@ -14,24 +15,12 @@ import {
   MessageContent,
   MessageResponse,
 } from "@/components/ai-elements/message";
-import {
-  PromptInput,
-  PromptInputFooter,
-  type PromptInputMessage,
-  PromptInputSubmit,
-  PromptInputTextarea,
-} from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { useAuth } from "@/hooks/useAuth";
 import { assistantListingUrl } from "@/lib/assistant-search";
 import { cn } from "@/lib/utils";
 
 const CHAT_ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
-const SUGGESTIONS = [
-  "Find a place",
-  "List my business",
-];
-
 type AssistantMessage = UIMessage;
 type ListingResult = {
   id: string;
@@ -92,7 +81,7 @@ const HomepageAssistant = () => {
   }, []);
   useEffect(() => {
     if (!isOpen) return;
-    panelRef.current?.querySelector<HTMLTextAreaElement>("textarea")?.focus();
+    panelRef.current?.querySelector<HTMLInputElement>("input")?.focus();
     const onEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") closeWidget();
     };
@@ -154,11 +143,13 @@ const HomepageAssistant = () => {
     await sendMessage({ text: trimmed });
   }, [busy, clearError, sendMessage]);
 
-  const onSubmit = useCallback(({ text }: PromptInputMessage, _event: FormEvent<HTMLFormElement>) => {
-    if (!text.trim() || busy) return;
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!prompt.trim() || busy) return;
+    const text = prompt;
     setPrompt("");
     void submitText(text);
-  }, [busy, submitText]);
+  };
 
   const askNearMe = useCallback(() => {
     if (!navigator.geolocation) {
@@ -217,12 +208,14 @@ const HomepageAssistant = () => {
     <div className="assistant-widget">
       {isOpen && (
         <div ref={panelRef} id="listoria-chat-panel" role="dialog" aria-modal="false" aria-labelledby="assistant-heading" className="assistant-panel">
-          <div className="assistant-header flex shrink-0 items-center justify-between gap-3 px-4 py-3">
-            <div className="min-w-0">
-              <h2 id="assistant-heading" className="font-display text-lg font-semibold">Chat with Listoria</h2>
-              <p className="mt-1 text-xs opacity-80">A little help finding your next spot.</p>
+          <div className="assistant-header flex shrink-0 items-center gap-2.5">
+            <div className="assistant-mark" aria-hidden="true">L</div>
+            <div className="min-w-0 flex-1">
+              <h2 id="assistant-heading" className="text-base font-semibold">Listoria Assistant</h2>
+              <p className="text-xs text-muted-foreground">Powered by Lovable</p>
             </div>
-            <div className="flex shrink-0 gap-1">
+            <div className="assistant-actions flex shrink-0 gap-0">
+              <Button type="button" variant="ghost" size="icon" title="Find near me" aria-label="Find nearby listings using my current location" onClick={askNearMe} disabled={busy || locationState === "loading"}><LocateFixed aria-hidden="true" /></Button>
               <Button type="button" variant="ghost" size="icon" title="New chat" aria-label="New chat" onClick={startNewChat} disabled={messages.length === 0 && !error}>
                 <RotateCcw aria-hidden="true" />
               </Button>
@@ -233,18 +226,16 @@ const HomepageAssistant = () => {
           </div>
 
           <Conversation className="min-h-0 bg-card">
-            <ConversationContent className="gap-6 px-5 py-6">
+            <ConversationContent className="gap-2.5 p-3">
               {messages.length === 0 ? (
-                <Message from="assistant" className="max-w-full">
-                  <p className="text-xs text-muted-foreground">Listoria</p>
-                  <MessageContent className="assistant-reply text-sm leading-6">
-                    Hi there! What would you love to find today?
+                <Message from="assistant" className="max-w-[78%]">
+                  <MessageContent className="assistant-reply text-sm leading-snug">
+                    Hi — I am Listoria Assistant. Ask me anything.
                   </MessageContent>
                 </Message>
               ) : messages.map((message) => (
-                <Message key={message.id} from={message.role} className={message.role === "user" ? "max-w-[85%]" : "max-w-full"}>
-                  <p className={cn("text-xs text-muted-foreground", message.role === "user" && "text-right")}>{message.role === "user" ? "You" : "Listoria"}</p>
-                  <MessageContent className={cn("text-sm leading-6", message.role === "assistant" ? "assistant-reply" : "assistant-user group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground")}>
+                <Message key={message.id} from={message.role} className="max-w-[78%]">
+                  <MessageContent className={cn("text-sm leading-snug", message.role === "assistant" ? "assistant-reply" : "assistant-user group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground")}>
                     {message.parts.map((part, index) => {
                       if (part.type === "text" && part.text) {
                         return <MessageResponse key={`${message.id}-text-${index}`} isAnimating={busy && message.id === messages[messages.length - 1]?.id}>{part.text}</MessageResponse>;
@@ -289,47 +280,20 @@ const HomepageAssistant = () => {
           )}
           {resumeMessage && <p role="status" className="mt-3 text-sm text-muted-foreground">{resumeMessage}</p>}
 
-          {messages.length === 0 && (
-            <div className="flex flex-wrap items-start gap-2">
-              {SUGGESTIONS.map((suggestion) => (
-                <Button key={suggestion} type="button" variant="outline" size="sm" className="h-auto min-h-9 max-w-full whitespace-normal text-left" disabled={busy} onClick={() => void submitText(suggestion)}>
-                  {suggestion}
-                </Button>
-              ))}
-            </div>
-          )}
             </ConversationContent>
             <ConversationScrollButton aria-label="Scroll to latest message" />
           </Conversation>
 
-          <div className="assistant-composer shrink-0 border-t border-border p-4">
-            <PromptInput onSubmit={onSubmit}>
-            <PromptInputTextarea
-              name="message"
-              value={prompt}
-              onChange={(event) => setPrompt(event.currentTarget.value)}
-              placeholder="Your message…"
-              aria-label="Message Listoria"
-              disabled={busy}
-              maxLength={4_000}
-              className="min-h-10 max-h-20"
-            />
-            <PromptInputFooter className="px-2 pb-2 pt-0">
-              <Button type="button" variant="ghost" size="sm" onClick={askNearMe} disabled={locationState === "loading" || busy} aria-label="Find nearby listings using my current location" className="h-8 text-xs text-muted-foreground">
-                <LocateFixed aria-hidden="true" />
-                {locationState === "loading" ? "Finding location…" : "Near me"}
-              </Button>
-              <PromptInputSubmit aria-label={busy ? "Stop assistant response" : "Send message"} status={status} onStop={stop} disabled={!busy && !prompt.trim()} className="assistant-send h-9 w-9" />
-            </PromptInputFooter>
-          </PromptInput>
-          {locationState === "ready" && <p role="status" className="mt-2 text-xs text-muted-foreground">Location used for this search only.</p>}
-          {locationState === "error" && <p role="status" className="mt-2 text-xs text-destructive">Location wasn’t shared. Try a city or area instead.</p>}
-          <p className="mt-3 text-center text-xs text-muted-foreground">Chat history isn’t saved.</p>
-          </div>
+          {locationState === "ready" && <p role="status" className="px-3 py-1 text-xs text-muted-foreground">Location used for this search only.</p>}
+          {locationState === "error" && <p role="status" className="px-3 py-1 text-xs text-destructive">Location wasn’t shared. Try a city or area instead.</p>}
+          <form onSubmit={onSubmit} className="assistant-composer" autoComplete="off">
+            <Input name="message" value={prompt} onChange={(event) => setPrompt(event.currentTarget.value)} placeholder="Ask me anything..." aria-label="Message Listoria" disabled={busy} maxLength={4_000} className="assistant-input" />
+            <Button type={busy ? "button" : "submit"} onClick={busy ? () => stop() : undefined} disabled={!busy && !prompt.trim()} aria-label={busy ? "Stop assistant response" : "Send message"} className="assistant-send">{busy ? "Stop" : "Send"}</Button>
+          </form>
         </div>
       )}
       <Button ref={launcherRef} type="button" className="assistant-launcher" aria-label={isOpen ? "Minimize Listoria chat" : "Open Listoria chat"} aria-expanded={isOpen} aria-controls="listoria-chat-panel" title={isOpen ? "Minimize chat" : "Chat with Listoria"} onClick={() => isOpen ? closeWidget() : setIsOpen(true)}>
-        {isOpen ? <X aria-hidden="true" className="!size-6" /> : <MessageCircle aria-hidden="true" className="!size-7" />}
+        L
       </Button>
     </div>
   );

@@ -23,16 +23,20 @@
     /* Navbar surface — pure black, applied translucent so the page shows through */
     --nav-surface: 0 0% 0%;
 
-    --assistant-surface: 0 0% 8%;
+    --assistant-surface: 221 68% 9%;
     --assistant-foreground: 0 0% 100%;
-    --assistant-background: 0 0% 10%;
-    --assistant-bubble: 40 18% 94%;
-    --assistant-reply-foreground: 0 0% 12%;
-    --assistant-user-bubble: 145 19% 74%;
-    --assistant-control: 0 0% 18%;
-    --assistant-muted: 0 0% 72%;
-    --assistant-border: 0 0% 24%;
-    --assistant-shadow: 0 12px 40px hsl(0 0% 0% / 0.2);
+    --assistant-background: 217 49% 8%;
+    --assistant-brand: 189 94% 43%;
+    --assistant-bubble: 221 68% 9%;
+    --assistant-reply-foreground: 0 0% 100%;
+    --assistant-user-bubble: 193 88% 16%;
+    --assistant-control: 217 49% 12%;
+    --assistant-muted: 215 20% 65%;
+    --assistant-border: 217 30% 15%;
+    --assistant-shadow: 0 24px 60px hsl(221 76% 5% / 0.6);
+    --assistant-panel-fill: linear-gradient(180deg, hsl(var(--assistant-surface)), hsl(var(--assistant-background)));
+    --assistant-user-fill: linear-gradient(180deg, hsl(var(--assistant-user-bubble)), hsl(191 90% 18%));
+    --assistant-form-fill: 220 33% 4%;
 
     --secondary: 40 18% 94%;
     --secondary-foreground: 222 47% 9%;
@@ -165,25 +169,22 @@
 @layer components {
   .assistant-widget {
     position: fixed;
-    right: max(16px, env(safe-area-inset-right));
-    bottom: max(16px, env(safe-area-inset-bottom));
+    right: max(20px, env(safe-area-inset-right));
+    bottom: max(20px, env(safe-area-inset-bottom));
     z-index: 80;
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    align-items: flex-start;
     gap: 12px;
-    width: min(380px, calc(100vw - 32px));
+    width: min(360px, calc(100vw - 32px));
     pointer-events: none;
   }
   .assistant-panel {
-    --assistant-radius: 16px;
     --card: var(--assistant-background);
     --card-foreground: var(--assistant-foreground);
     --foreground: var(--assistant-foreground);
-    --popover: var(--assistant-background);
-    --popover-foreground: var(--assistant-foreground);
-    --primary: var(--assistant-user-bubble);
-    --primary-foreground: var(--assistant-reply-foreground);
+    --primary: var(--assistant-brand);
+    --primary-foreground: var(--assistant-foreground);
     --background: var(--assistant-background);
     --muted: var(--assistant-control);
     --muted-foreground: var(--assistant-muted);
@@ -191,59 +192,83 @@
     --accent-foreground: var(--assistant-foreground);
     --border: var(--assistant-border);
     --input: var(--assistant-border);
-    --ring: var(--assistant-muted);
+    --ring: var(--assistant-brand);
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: min(560px, calc(100dvh - 112px));
+    height: min(520px, calc(100dvh - 108px));
     overflow: hidden;
-    border: 1px solid hsl(var(--border));
-    border-radius: var(--assistant-radius);
-    background: hsl(var(--card));
-    color: hsl(var(--card-foreground));
+    border-radius: 12px;
+    background: var(--assistant-panel-fill);
+    color: hsl(var(--assistant-foreground));
     box-shadow: var(--assistant-shadow);
     pointer-events: auto;
   }
   .assistant-widget .assistant-launcher {
-    width: 60px !important;
-    height: 60px !important;
+    order: -1;
+    width: 56px !important;
+    height: 56px !important;
     padding: 0 !important;
-    border-radius: 50% !important;
-    background: hsl(var(--assistant-surface));
+    border-radius: 14px !important;
+    background: hsl(var(--assistant-brand));
     color: hsl(var(--assistant-foreground));
-    box-shadow: var(--assistant-shadow);
+    box-shadow: 0 12px 30px hsl(var(--nav-surface) / 0.25);
     pointer-events: auto;
   }
-  .assistant-widget .assistant-launcher:hover {
-    background: hsl(var(--assistant-surface) / 0.9);
-    color: hsl(var(--assistant-foreground));
+  .assistant-widget .assistant-launcher:hover { background: hsl(var(--assistant-brand) / 0.9); }
+  .assistant-header { padding: 12px 14px; }
+  .assistant-mark {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: hsl(var(--assistant-brand));
+    font-weight: 700;
   }
-  .assistant-header {
-    background: hsl(var(--assistant-surface));
+  .assistant-actions button { width: 24px; height: 28px; }
+  .assistant-actions button svg { width: 13px; height: 13px; }
+  .assistant-panel .assistant-reply,
+  .assistant-panel .is-user .assistant-user {
+    border-radius: 12px !important;
+    padding: 10px 12px;
     color: hsl(var(--assistant-foreground));
   }
   .assistant-reply {
-    --foreground: var(--assistant-reply-foreground);
-    --muted-foreground: 0 0% 36%;
-    --border: 40 8% 80%;
-    --primary: 145 20% 28%;
-    border-radius: var(--assistant-radius);
-    background: hsl(var(--assistant-bubble));
-    color: hsl(var(--assistant-reply-foreground));
-    padding: 12px 14px;
-  }
-  .assistant-user {
-    --foreground: var(--assistant-reply-foreground);
-    max-width: 85%;
+    background: var(--assistant-panel-fill);
+    border: 1px solid hsl(var(--assistant-foreground) / 0.03);
   }
   .assistant-panel .is-user .assistant-user {
-    border-radius: var(--assistant-radius) !important;
+    background: var(--assistant-user-fill);
+    text-align: right;
   }
-  .assistant-composer [data-slot="input-group"] {
-    border-radius: var(--assistant-radius);
+  .assistant-composer {
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid hsl(var(--assistant-foreground) / 0.03);
+    background: hsl(var(--assistant-form-fill) / 0.6);
   }
-  .assistant-panel .assistant-send {
-    border-radius: 50%;
+  .assistant-composer .assistant-input {
+    min-width: 0;
+    height: 42px;
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border-color: hsl(var(--assistant-foreground) / 0.04);
+    background: hsl(var(--assistant-foreground) / 0.02);
+  }
+  .assistant-composer .assistant-send {
+    height: 42px;
+    padding: 10px 14px;
+    border-radius: 10px;
+  }
+  @media (max-width: 420px) {
+    .assistant-widget { right: 12px; bottom: 12px; width: min(94vw, calc(100vw - 24px)); }
+    .assistant-panel { height: min(70dvh, calc(100dvh - 100px)); }
   }
   /* One spacing rhythm for every page: generous gutters and section breathing room. */
   .page-container {

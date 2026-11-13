@@ -16,3 +16,7 @@
 # Friendlier chat
 - [x] Simplify the window, soften the greeting, and separate visitor and assistant messages by color and alignment.
 - [x] Verify real replies, clear message distinction, and phone layout.
+
+# Latest attachment match
+- [x] Match the attached navy-and-teal embed layout, message shapes, letter launcher, and single-line Send form.
+- [x] Preserve Listoria branding and existing secure chat service; verify real replies and mobile layout.
