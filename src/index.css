@@ -176,6 +176,7 @@
     pointer-events: none;
   }
   .assistant-panel {
+    --assistant-radius: 16px;
     --card: var(--assistant-background);
     --card-foreground: var(--assistant-foreground);
     --foreground: var(--assistant-foreground);
@@ -197,7 +198,7 @@
     height: min(560px, calc(100dvh - 112px));
     overflow: hidden;
     border: 1px solid hsl(var(--border));
-    border-radius: var(--radius);
+    border-radius: var(--assistant-radius);
     background: hsl(var(--card));
     color: hsl(var(--card-foreground));
     box-shadow: var(--assistant-shadow);
@@ -226,7 +227,7 @@
     --muted-foreground: 0 0% 36%;
     --border: 40 8% 80%;
     --primary: 145 20% 28%;
-    border-radius: var(--radius);
+    border-radius: var(--assistant-radius);
     background: hsl(var(--assistant-bubble));
     color: hsl(var(--assistant-reply-foreground));
     padding: 12px 14px;
@@ -234,6 +235,15 @@
   .assistant-user {
     --foreground: var(--assistant-reply-foreground);
     max-width: 85%;
+  }
+  .assistant-panel .is-user .assistant-user {
+    border-radius: var(--assistant-radius);
+  }
+  .assistant-composer [data-slot="input-group"] {
+    border-radius: var(--assistant-radius);
+  }
+  .assistant-panel .assistant-send {
+    border-radius: 50%;
   }
   /* One spacing rhythm for every page: generous gutters and section breathing room. */
   .page-container {

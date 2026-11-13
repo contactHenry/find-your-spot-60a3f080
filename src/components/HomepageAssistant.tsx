@@ -302,7 +302,7 @@ const HomepageAssistant = () => {
             <ConversationScrollButton aria-label="Scroll to latest message" />
           </Conversation>
 
-          <div className="shrink-0 border-t border-border p-4">
+          <div className="assistant-composer shrink-0 border-t border-border p-4">
             <PromptInput onSubmit={onSubmit}>
             <PromptInputTextarea
               name="message"
@@ -319,7 +319,7 @@ const HomepageAssistant = () => {
                 <LocateFixed aria-hidden="true" />
                 {locationState === "loading" ? "Finding location…" : "Near me"}
               </Button>
-              <PromptInputSubmit aria-label={busy ? "Stop assistant response" : "Send message"} status={status} onStop={stop} disabled={!busy && !prompt.trim()} className="h-9 w-9" />
+              <PromptInputSubmit aria-label={busy ? "Stop assistant response" : "Send message"} status={status} onStop={stop} disabled={!busy && !prompt.trim()} className="assistant-send h-9 w-9" />
             </PromptInputFooter>
           </PromptInput>
           {locationState === "ready" && <p role="status" className="mt-2 text-xs text-muted-foreground">Location used for this search only.</p>}
