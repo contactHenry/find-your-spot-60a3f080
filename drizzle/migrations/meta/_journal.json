@@ -15,6 +15,13 @@
       "when": 1794551857863,
       "tag": "0001_add_chat_provider_access_state",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797575568538,
+      "tag": "0002_listing_info_requests_and_mcp_rate_limit",
+      "breakpoints": true
     }
   ]
 }

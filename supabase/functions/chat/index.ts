@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { convertToModelMessages, jsonSchema, stepCountIs, streamText, tool, validateUIMessages } from "npm:ai@7";
 import { z } from "npm:zod@4";
 import { distanceKm, filterByApproximateDistance, inferKnownLocation, isValidCoordinates, LOCATION_COORDS, MAX_ASSISTANT_NEARBY_DISTANCE_KM } from "../_shared/location-coords.ts";
+import { inferCategory, queryPublicListings } from "../_shared/listing-search.ts";
 import {
   createLovableAiGatewayRunIdFetch,
   getLovableAiGatewayResponseHeaders,
@@ -46,22 +47,6 @@ Do not imply a booking or payment flow exists. Never request or repeat precise l
 
 function jsonError(message: string, status: number, headers = corsHeaders) {
   return new Response(JSON.stringify({ error: message }), { status, headers: { ...headers, "Content-Type": "application/json" } });
-}
-
-function cleanText(value: string) {
-  return value.replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 100);
-}
-
-function inferCategory(value: string) {
-  const query = cleanText(value).toLowerCase();
-  const categories: [string, string[]][] = [
-    ["Fitness & Wellness", ["fitness", "wellness", "gym", "yoga", "pilates", "climbing", "sauna", "massage"]],
-    ["Beauty & Spa", ["beauty", "spa", "facial", "nail", "salon", "skincare"]],
-    ["Restaurants", ["restaurant", "dining", "food", "sushi", "brunch", "dinner", "lunch"]],
-    ["Coffee & Cafés", ["coffee", "cafe", "espresso", "bakery"]],
-    ["Home Services", ["home service", "plumber", "plumbing", "electrician", "cleaning", "repair"]],
-  ];
-  return categories.find(([, terms]) => terms.some((term) => query.includes(term)))?.[0];
 }
 
 function parseUpstreamMessage(body: unknown, fallback: string) {
@@ -172,27 +157,8 @@ Deno.serve(async (request) => {
     return jsonError(accessState.reason ?? "The assistant is temporarily unavailable. Please try again later.", status);
   }
 
-  const listingQuery = async (query: string, category?: string, location?: string, limit = MAX_RESULTS) => {
-    let requestQuery = dataClient.from("listings")
-      .select("id, title, description, price_range, rating, location, image_url, category_id, categories(name)")
-      .order("rating", { ascending: false })
-      .limit(limit);
-    const safeQuery = cleanText(query);
-    if (safeQuery) {
-      const pattern = `%${safeQuery}%`;
-      requestQuery = requestQuery.or(`title.ilike.${pattern},description.ilike.${pattern},location.ilike.${pattern}`);
-    }
-    if (category) {
-      const { data: categories, error } = await dataClient.from("categories").select("id, name").ilike("name", `%${cleanText(category)}%`).limit(5);
-      if (error) throw new Error("Category search is temporarily unavailable.");
-      if (!categories?.length) return [];
-      requestQuery = requestQuery.in("category_id", categories.map((item) => item.id));
-    }
-    if (location) requestQuery = requestQuery.ilike("location", `%${cleanText(location)}%`);
-    const { data, error } = await requestQuery;
-    if (error) throw new Error("Listing search is temporarily unavailable.");
-    return data ?? [];
-  };
+  const listingQuery = (query: string, category?: string, location?: string, limit = MAX_RESULTS) =>
+    queryPublicListings(dataClient, query, category, location, limit);
 
   const userLatLng = input.location ? [input.location.latitude, input.location.longitude] as [number, number] : null;
   const recentUserContext = (input.messages ?? [])

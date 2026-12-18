@@ -8,13 +8,16 @@ import PasswordField from "@/components/PasswordField";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 import { authErrorMessage, isEmail, isStrongPassword } from "@/lib/validation";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 type Mode = "signin" | "register" | "forgot";
 type Sent = { kind: "confirm" | "reset"; email: string } | null;
 
 // Only follow same-origin, path-relative redirects.
-const safeRedirect = (value: string | null) =>
-  value && value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/auth") ? value : "/";
+const safeRedirect = (value: string | null) => {
+  const path = oauthReturnPath(value);
+  return path.startsWith("/auth") ? "/" : path;
+};
 
 const RESEND_COOLDOWN = 60;
 

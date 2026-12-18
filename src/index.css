@@ -166,6 +166,67 @@
   }
 }
 
+/* TensorPass AI Connect chat, themed with Listoria's chat colours, font and 4px corners. */
+aiconnect-chat {
+  --aic-font: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --aic-ink: hsl(var(--assistant-foreground));
+  --aic-muted: hsl(var(--assistant-muted));
+  --aic-surface: hsl(var(--assistant-surface));
+  --aic-ground: hsl(var(--assistant-control));
+  --aic-border: hsl(var(--assistant-border));
+  --aic-accent: hsl(var(--assistant-brand));
+  --aic-accent-ink: hsl(var(--assistant-background));
+  --aic-focus: hsl(var(--assistant-brand));
+  --aic-field-edge: hsl(var(--assistant-muted));
+  --aic-shadow: var(--assistant-shadow);
+  --aic-radius: var(--radius);
+}
+aiconnect-chat:not(:defined) > [slot="footer"] {
+  display: none;
+}
+.aiconnect-launcher {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  color: hsl(var(--assistant-foreground));
+  background: hsl(var(--assistant-surface));
+  box-shadow: 0 12px 30px hsl(var(--nav-surface) / 0.25);
+}
+.aiconnect-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+  color: hsl(var(--assistant-muted));
+}
+.aiconnect-footer button {
+  border-radius: var(--radius);
+  border: 1px solid hsl(var(--assistant-border));
+  padding: 6px 10px;
+  font-weight: 600;
+  color: hsl(var(--assistant-foreground));
+  background: hsl(var(--assistant-control));
+}
+.aiconnect-footer button[data-primary] {
+  border-color: hsl(var(--assistant-brand));
+  color: hsl(var(--assistant-background));
+  background: hsl(var(--assistant-brand));
+}
+.aiconnect-footer button:disabled {
+  opacity: 0.6;
+}
+
 @layer components {
   .assistant-widget {
     position: fixed;

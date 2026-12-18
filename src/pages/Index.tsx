@@ -12,6 +12,8 @@ import ViewAllLink from "@/components/ViewAllLink";
 import ListYourBusinessBand from "@/components/ListYourBusinessBand";
 import Footer from "@/components/Footer";
 import HomepageAssistant from "@/components/HomepageAssistant";
+import ListoriaAiConnectChat from "@/components/ListoriaAiConnectChat";
+import { ASSISTANT_MODE, resolveAssistant } from "@/lib/assistant-config";
 import { fetchListings, fetchCategories, type Listing } from "@/lib/supabase-queries";
 import memberDinner from "@/assets/hero-bg-2.jpg";
 import terraceDinner from "@/assets/hero-bg-3.jpg";
@@ -187,7 +189,10 @@ const Index = () => {
       </main>
 
       <Footer />
-      <HomepageAssistant />
+      {/* One chat launcher only; see src/lib/assistant-config.ts to switch or roll back. */}
+      {resolveAssistant(ASSISTANT_MODE, window.location.hostname, window.location.search) === "aiconnect"
+        ? <ListoriaAiConnectChat />
+        : <HomepageAssistant />}
     </div>
   );
 };

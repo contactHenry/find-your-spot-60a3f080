@@ -314,6 +314,45 @@ export type Database = {
         }
         Relationships: []
       }
+      listing_info_requests: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          listing_id: string
+          message: string
+          name: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          listing_id: string
+          message: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          listing_id?: string
+          message?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_info_requests_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listings: {
         Row: {
           category_id: string
@@ -358,6 +397,25 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      mcp_rate_counters: {
+        Row: {
+          bucket: string
+          hits: number
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket: string
+          hits?: number
+          window_start: string
+        }
+        Update: {
+          bucket?: string
+          hits?: number
+          window_start?: string
+        }
+        Relationships: []
       }
       newsletter_subscribers: {
         Row: {
@@ -652,9 +710,19 @@ export type Database = {
         }
         Returns: boolean
       }
+      mcp_rate_limit_hit: { Args: Record<PropertyKey, never>; Returns: boolean }
       reject_submission: {
         Args: { _submission_id: string }
         Returns: undefined
+      }
+      submit_listing_info_request: {
+        Args: {
+          p_email: string
+          p_listing_id: string
+          p_message: string
+          p_name: string
+        }
+        Returns: Json
       }
     }
     Enums: {

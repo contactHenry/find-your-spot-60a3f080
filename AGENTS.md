@@ -11,4 +11,8 @@
 - Auth: email confirmation is on. Sign-up shows a check-your-inbox step with resend; reset links land on /auth/reset; src/lib/auth-url.ts must stay the first import in main.tsx so email-link details are read before the Supabase client clears them. Guard private pages with <RequireAuth> (admin pages with `admin`).
 - Admins are rows in user_roles (never a column on profiles). Applications are approved or declined only through the approve_submission/reject_submission database functions; listing photos go to the listing-photos bucket under the owner's user id folder.
 - Keep AI prompts and provider calls server-side, bound public listing retrieval, and persist provider access-denial state outside the browser; chat transcripts remain ephemeral and geolocation is opt-in per request to protect visitor privacy.
+- The homepage shows exactly one chat, chosen by ASSISTANT_MODE in src/lib/assistant-config.ts; keep the original HomepageAssistant and chat function intact so the switch can roll back.
+- The AI Connect chat uses the web component, not the React package, because the SDK's React package requires React 19.
+- MCP tools live in src/lib/mcp (generated function is never hand-edited), require OAuth, act as the signed-in user under row-level security, and start with clientForLimitedCaller so every call is rate-limited; data-changing tools also need an `ask` rule in ASSISTANT_APPROVAL.
+- Listing search rules shared by the chat function and MCP tools live in supabase/functions/_shared/listing-search.ts so both chats return the same results.
 - Mount the homepage assistant outside page content as a fixed, non-modal widget; keep its chat hook mounted when minimized so temporary messages survive closing without persistence.
