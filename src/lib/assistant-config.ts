@@ -6,7 +6,7 @@
  * To roll back, set this to "legacy".
  */
 export type AssistantMode = "legacy" | "preview" | "aiconnect";
-export const ASSISTANT_MODE: AssistantMode = "preview";
+export const ASSISTANT_MODE: AssistantMode = "aiconnect";
 
 /** Public TensorPass site key (not a secret). Empty until the site owner creates one. */
 export const TENSORPASS_SITE_KEY = "";

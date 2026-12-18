@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPreviewHost, resolveAssistant } from "@/lib/assistant-config";
+import { ASSISTANT_MODE, isPreviewHost, resolveAssistant } from "@/lib/assistant-config";
 import mcp from "@/lib/mcp";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
 import { categoryPattern, cleanText, findListingsNearPlace, getPublicListing, isListingId, resolveKnownPlace } from "../../supabase/functions/_shared/listing-search.ts";
@@ -8,6 +8,11 @@ const PUBLISHED = "find-your-spot.lovable.app";
 const PREVIEW = "id-preview--87f54d56-7b94-4a01-9a9c-ac6ebdb72da9.lovable.app";
 
 describe("which chat the homepage shows", () => {
+  it("shows AI Connect on both published and preview hosts with the configured mode", () => {
+    expect(resolveAssistant(ASSISTANT_MODE, PUBLISHED)).toBe("aiconnect");
+    expect(resolveAssistant(ASSISTANT_MODE, PREVIEW)).toBe("aiconnect");
+  });
+
   it("keeps the original chat on the published site while the new chat is preview-only", () => {
     expect(resolveAssistant("preview", PUBLISHED)).toBe("legacy");
     expect(resolveAssistant("preview", PREVIEW)).toBe("aiconnect");
