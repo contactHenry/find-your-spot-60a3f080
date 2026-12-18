@@ -39,6 +39,11 @@ export function inferCategory(value: string): string | undefined {
   return categories.find(([, terms]) => terms.some((term) => query.includes(term)))?.[0];
 }
 
+/** Match a category by its words, so "Fitness & Wellness" is found despite the stripped "&". */
+export function categoryPattern(category: string): string {
+  return `%${cleanText(category).split(" ").join("%")}%`;
+}
+
 export function isListingId(value: unknown): value is string {
   return typeof value === "string" && UUID_PATTERN.test(value);
 }
@@ -58,7 +63,7 @@ export async function queryPublicListings(
     requestQuery = requestQuery.or(`title.ilike.${pattern},description.ilike.${pattern},location.ilike.${pattern}`);
   }
   if (category) {
-    const { data: categories, error } = await client.from("categories").select("id, name").ilike("name", `%${cleanText(category)}%`).limit(5);
+    const { data: categories, error } = await client.from("categories").select("id, name").ilike("name", categoryPattern(category)).limit(5);
     if (error) throw new Error("Category search is temporarily unavailable.");
     if (!categories?.length) return [];
     requestQuery = requestQuery.in("category_id", categories.map((item: { id: string }) => item.id));

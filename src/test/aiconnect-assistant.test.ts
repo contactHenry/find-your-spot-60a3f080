@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isPreviewHost, resolveAssistant } from "@/lib/assistant-config";
 import mcp from "@/lib/mcp";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
-import { cleanText, findListingsNearPlace, getPublicListing, isListingId, resolveKnownPlace } from "../../supabase/functions/_shared/listing-search.ts";
+import { categoryPattern, cleanText, findListingsNearPlace, getPublicListing, isListingId, resolveKnownPlace } from "../../supabase/functions/_shared/listing-search.ts";
 
 const PUBLISHED = "find-your-spot.lovable.app";
 const PREVIEW = "id-preview--87f54d56-7b94-4a01-9a9c-ac6ebdb72da9.lovable.app";
@@ -52,6 +52,11 @@ describe("MCP tool rules", () => {
   it("caps search text at 100 characters and strips filter punctuation", () => {
     expect(cleanText("x".repeat(150))).toHaveLength(100);
     expect(cleanText("sushi,(austin)%")).toBe("sushi austin");
+  });
+
+  it("matches category names that contain punctuation", () => {
+    expect(categoryPattern("Fitness & Wellness")).toBe("%Fitness%Wellness%");
+    expect(categoryPattern("Restaurants")).toBe("%Restaurants%");
   });
 
   it("resolves a named place to a known area and refuses unknown places", () => {

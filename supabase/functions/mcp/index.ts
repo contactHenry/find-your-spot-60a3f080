@@ -108,6 +108,9 @@ function inferCategory(value) {
   ];
   return categories.find(([, terms]) => terms.some((term) => query.includes(term)))?.[0];
 }
+function categoryPattern(category) {
+  return `%${cleanText(category).split(" ").join("%")}%`;
+}
 function isListingId(value) {
   return typeof value === "string" && UUID_PATTERN.test(value);
 }
@@ -119,7 +122,7 @@ async function queryPublicListings(client, query, category, location, limit = MA
     requestQuery = requestQuery.or(`title.ilike.${pattern},description.ilike.${pattern},location.ilike.${pattern}`);
   }
   if (category) {
-    const { data: categories, error: error2 } = await client.from("categories").select("id, name").ilike("name", `%${cleanText(category)}%`).limit(5);
+    const { data: categories, error: error2 } = await client.from("categories").select("id, name").ilike("name", categoryPattern(category)).limit(5);
     if (error2) throw new Error("Category search is temporarily unavailable.");
     if (!categories?.length) return [];
     requestQuery = requestQuery.in("category_id", categories.map((item) => item.id));
