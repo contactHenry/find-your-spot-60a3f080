@@ -15,8 +15,8 @@ export default defineTool({
     location: z.string().max(MAX_QUERY_LENGTH).optional().describe("City or neighborhood name, for example 'Asheville' or 'Brooklyn'."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ query, category, location }, ctx) => {
-    const supabase = await clientForLimitedCaller(ctx);
+  handler: async ({ query, category, location }) => {
+    const supabase = await clientForLimitedCaller();
     const listings = await searchPublicListings(supabase, query, category, location);
     return textResult({ listings: listings.map(toListingJson), note: DIRECTORY_NOTE });
   },

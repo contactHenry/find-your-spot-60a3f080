@@ -4,7 +4,6 @@ import { textResult } from "../format";
 import { clientForLimitedCaller } from "../supabase";
 
 const REFUSALS: Record<string, string> = {
-  not_signed_in: "Sign in to Listoria to send a request.",
   invalid_name: "The name must be between 2 and 80 characters.",
   invalid_email: "That email address does not look valid.",
   invalid_message: "The message must be between 10 and 500 characters.",
@@ -26,8 +25,8 @@ export default defineTool({
     message: z.string().min(10).max(500).describe("What the visitor wants to know."),
   },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-  handler: async ({ listing_id, name, email, message }, ctx) => {
-    const supabase = await clientForLimitedCaller(ctx);
+  handler: async ({ listing_id, name, email, message }) => {
+    const supabase = await clientForLimitedCaller();
     const { data, error } = await supabase.rpc("submit_listing_info_request", {
       p_listing_id: listing_id,
       p_name: name,

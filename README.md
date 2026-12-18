@@ -10,18 +10,16 @@ The homepage chat runs on the visitor's own AI account (ChatGPT, Claude, Gemini 
 
 1. The visitor opens the chat (`src/components/ListoriaAiConnectChat.tsx`, the SDK's `<aiconnect-chat variant="popup">` web component). The React package is not used because it needs React 19 and this app runs React 18.
 2. The visitor connects their AI with the AI Wallet browser extension or the TensorPass app (or signs in to OpenRouter).
-3. The visitor presses **Sign in to Listoria** under the message box. The chat signs in to Listoria's MCP server with standard OAuth (PKCE), the visitor approves on `/.lovable/oauth/consent`, and returns through `/assistant/callback`. Tokens stay in that browser (`src/lib/mcp-oauth.ts`).
-4. The visitor's AI model reads the tool list from the MCP server and calls tools from the page. Results go back to the model until it answers.
-
-Without step 3 the model has no tools and tells the visitor to sign in.
+3. The visitor's AI model reads the tool list from the MCP server and calls tools from the page. Results go back to the model until it answers. No Listoria sign-in is involved.
 
 ### MCP server
 
 - Source: `src/lib/mcp/` (one file per tool). The build generates `supabase/functions/mcp/index.ts`; never edit that file by hand.
 - Address: `<backend address>/functions/v1/mcp` (see `mcpServerUrl()` in `src/lib/assistant-config.ts`).
-- Access: sign-in required (OAuth). Every tool runs as the signed-in Listoria user, under row-level security. No admin key is used.
+- Access: public, no sign-in. Anyone on the internet can call the four tools. The three lookup tools return only data that is already public on the site. The server uses the public key only, so row-level security applies exactly as it does for an anonymous visitor; no admin key is used.
+- Why the whole server is public: the MCP toolkit (`@lovable.dev/mcp-js`) applies sign-in to the entire server or not at all. Requiring sign-in for `request_listing_info` alone is not possible, and keeping sign-in for everything would block anonymous search. So `request_listing_info` is protected by the Approve card and the server-side limits below instead of an account. A saved request carries an account id only when one is known, which through this server is never.
 - Browser access is limited to the published site and the project preview (`allowedOrigins` in `src/lib/mcp/index.ts`). Add a custom domain there if one is connected.
-- Limits: 30 tool calls per minute per user and 600 per minute site-wide (a simple database counter, not a hardened limiter).
+- Limits: 600 tool calls per minute site-wide (a simple database counter, not a hardened limiter; callers are anonymous, so there is no per-person call limit).
 
 | Tool | Input | Result |
 | --- | --- | --- |
@@ -30,7 +28,7 @@ Without step 3 the model has no tools and tells the visitor to sign in.
 | `get_listing_details` | `listing_id` (UUID) | Title, category, description, price range, rating, location |
 | `request_listing_info` | `listing_id`, `name` (2 to 80), `email`, `message` (10 to 500) | Saves a request for the Listoria team. Writes data. |
 
-`request_listing_info` is the only tool that changes data. The chat always shows a confirmation card (Approve or Decline) before it runs, using the SDK's approval policy (`ASSISTANT_APPROVAL`). The card is drawn by the page, so the server enforces its own limits too: one request per person per listing per day, three per person per day, and 60 site-wide per hour. Requests are stored in `listing_info_requests`, readable by admins only.
+`request_listing_info` is the only tool that changes data. The chat always shows a confirmation card (Approve or Decline) before it runs, using the SDK's approval policy (`ASSISTANT_APPROVAL`). The card is drawn by the page, so the server enforces its own limits too: one request per email address per listing per day, three per email address per day, and 60 site-wide per hour. Because callers are anonymous, the per-email limits can be sidestepped with a different address; the 60 per hour site-wide cap is the hard stop. Requests are stored in `listing_info_requests`, readable by admins only.
 
 Search rules are shared with the original chat in `supabase/functions/_shared/listing-search.ts`.
 

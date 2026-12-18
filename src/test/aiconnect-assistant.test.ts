@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isPreviewHost, resolveAssistant } from "@/lib/assistant-config";
+import mcp from "@/lib/mcp";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
 import { cleanText, findListingsNearPlace, getPublicListing, isListingId, resolveKnownPlace } from "../../supabase/functions/_shared/listing-search.ts";
 
@@ -25,8 +26,8 @@ describe("which chat the homepage shows", () => {
 });
 
 describe("sign-in return paths", () => {
-  it("keeps the consent page address with its query", () => {
-    expect(oauthReturnPath("/.lovable/oauth/consent?authorization_id=abc")).toBe("/.lovable/oauth/consent?authorization_id=abc");
+  it("keeps a page address with its query", () => {
+    expect(oauthReturnPath("/listing/abc?tab=reviews")).toBe("/listing/abc?tab=reviews");
   });
 
   it("rejects addresses that leave the site", () => {
@@ -73,5 +74,19 @@ describe("MCP tool rules", () => {
     expect(isListingId("not-an-id")).toBe(false);
     expect(await getPublicListing(client, "1 or 1=1")).toBeNull();
     expect((await getPublicListing(client, "3f0c2b6e-8a1d-4c5e-9b7a-1d2e3f4a5b6c"))?.id).toBe("a");
+  });
+});
+
+describe("MCP access", () => {
+  it("needs no sign-in, so anonymous visitors can use the listing tools", () => {
+    expect((mcp as { auth?: unknown }).auth).toBeUndefined();
+    expect(mcp.tools.map((tool) => tool.name)).toEqual(["search_listings", "find_listings_near", "get_listing_details", "request_listing_info"]);
+  });
+
+  it("only lets Listoria's own pages call it from a browser", () => {
+    expect(mcp.allowedOrigins).toEqual([
+      "https://find-your-spot.lovable.app",
+      "https://id-preview--87f54d56-7b94-4a01-9a9c-ac6ebdb72da9.lovable.app",
+    ]);
   });
 });

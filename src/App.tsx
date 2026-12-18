@@ -21,8 +21,6 @@ const Search = lazy(() => import("./pages/Search.tsx"));
 const ListYourProperty = lazy(() => import("./pages/ListYourProperty.tsx"));
 const Admin = lazy(() => import("./pages/Admin.tsx"));
 const Info = lazy(() => import("./pages/Info.tsx"));
-const OAuthConsent = lazy(() => import("./pages/OAuthConsent.tsx"));
-const AssistantCallback = lazy(() => import("./pages/AssistantCallback.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 
 const queryClient = new QueryClient({
@@ -56,8 +54,6 @@ const App = () => (
               <Route path="/list-your-property" element={<ListYourProperty />} />
               <Route path="/admin" element={<RequireAuth admin><Admin /></RequireAuth>} />
               <Route path="/info/:slug" element={<Info />} />
-              <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
-              <Route path="/assistant/callback" element={<AssistantCallback />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

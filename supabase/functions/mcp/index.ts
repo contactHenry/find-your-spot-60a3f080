@@ -3,7 +3,7 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineMcp } from "npm:@lovable.dev/mcp-js@3.7.1";
 
 // src/lib/mcp/tools/find-listings-near.ts
 import { defineTool } from "npm:@lovable.dev/mcp-js@3.7.1";
@@ -219,17 +219,13 @@ function supabasePublishableKey() {
   if (legacy) return legacy;
   throw new Error("SUPABASE_PUBLISHABLE_KEY, SUPABASE_PUBLISHABLE_KEYS, or SUPABASE_ANON_KEY is required");
 }
-function supabaseForUser(ctx) {
-  const token = ctx.getToken();
-  if (!token) throw new Error("supabaseForUser requires a verified OAuth token");
+function supabaseAnon() {
   return createClient(supabaseProjectUrl(), supabasePublishableKey(), {
-    global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { persistSession: false, autoRefreshToken: false }
   });
 }
-async function clientForLimitedCaller(ctx) {
-  if (!ctx.isAuthenticated()) throw new ToolError("Sign in to Listoria to use this tool.");
-  const supabase = supabaseForUser(ctx);
+async function clientForLimitedCaller() {
+  const supabase = supabaseAnon();
   const { data, error } = await supabase.rpc("mcp_rate_limit_hit");
   if (error) throw new ToolError("Listoria tools are temporarily unavailable. Please try again shortly.");
   if (data !== true) throw new ToolError("Too many requests. Please wait a minute and try again.");
@@ -246,8 +242,8 @@ var find_listings_near_default = defineTool({
     category: z.string().max(MAX_CATEGORY_LENGTH).optional().describe("Optional category name to narrow the results.")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ place, category }, ctx) => {
-    const supabase = await clientForLimitedCaller(ctx);
+  handler: async ({ place, category }) => {
+    const supabase = await clientForLimitedCaller();
     const result = await findListingsNearPlace(supabase, place, category);
     if (!result) {
       return textResult({ listings: [], note: "That place is not one Listoria covers yet. Ask the visitor for another city or neighborhood; do not guess." });
@@ -267,8 +263,8 @@ var get_listing_details_default = defineTool2({
     listing_id: z2.string().uuid().describe("The listing id returned by a search.")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ listing_id }, ctx) => {
-    const supabase = await clientForLimitedCaller(ctx);
+  handler: async ({ listing_id }) => {
+    const supabase = await clientForLimitedCaller();
     const listing = await getPublicListing(supabase, listing_id);
     if (!listing) return textResult({ listing: null, note: "No listing has that id. Search again instead of guessing." });
     return textResult({ listing: toListingJson(listing), note: DIRECTORY_NOTE });
@@ -279,7 +275,6 @@ var get_listing_details_default = defineTool2({
 import { defineTool as defineTool3, ToolError as ToolError2 } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z as z3 } from "npm:zod@^3.25.76";
 var REFUSALS = {
-  not_signed_in: "Sign in to Listoria to send a request.",
   invalid_name: "The name must be between 2 and 80 characters.",
   invalid_email: "That email address does not look valid.",
   invalid_message: "The message must be between 10 and 500 characters.",
@@ -299,8 +294,8 @@ var request_listing_info_default = defineTool3({
     message: z3.string().min(10).max(500).describe("What the visitor wants to know.")
   },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-  handler: async ({ listing_id, name, email, message }, ctx) => {
-    const supabase = await clientForLimitedCaller(ctx);
+  handler: async ({ listing_id, name, email, message }) => {
+    const supabase = await clientForLimitedCaller();
     const { data, error } = await supabase.rpc("submit_listing_info_request", {
       p_listing_id: listing_id,
       p_name: name,
@@ -327,24 +322,19 @@ var search_listings_default = defineTool4({
     location: z4.string().max(MAX_QUERY_LENGTH).optional().describe("City or neighborhood name, for example 'Asheville' or 'Brooklyn'.")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ query, category, location }, ctx) => {
-    const supabase = await clientForLimitedCaller(ctx);
+  handler: async ({ query, category, location }) => {
+    const supabase = await clientForLimitedCaller();
     const listings = await searchPublicListings(supabase, query, category, location);
     return textResult({ listings: listings.map(toListingJson), note: DIRECTORY_NOTE });
   }
 });
 
 // src/lib/mcp/index.ts
-var projectRef = "gjcltqudiqoaqitftcwi";
 var mcp_default = defineMcp({
   name: "listoria",
   title: "LISTORIA",
   version: "0.1.0",
-  instructions: "Tools for Listoria, a discovery directory of local places. Search and read real public listings, find listings near a named city or neighborhood, and save a signed-in visitor's request for more information about a listing. Use only returned results; Listoria has no booking, reservation or payment flow.",
-  auth: auth.oauth.issuer({
-    issuer: `https://${projectRef}.supabase.co/auth/v1`,
-    acceptedAudiences: "authenticated"
-  }),
+  instructions: "Tools for Listoria, a discovery directory of local places. Search and read real public listings, find listings near a named city or neighborhood, and save a visitor's request for more information about a listing. Use only returned results; Listoria has no booking, reservation or payment flow.",
   // Only Listoria's own pages may call the server from a browser.
   allowedOrigins: [
     "https://find-your-spot.lovable.app",

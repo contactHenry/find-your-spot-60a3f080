@@ -14,8 +14,8 @@ export default defineTool({
     category: z.string().max(MAX_CATEGORY_LENGTH).optional().describe("Optional category name to narrow the results."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ place, category }, ctx) => {
-    const supabase = await clientForLimitedCaller(ctx);
+  handler: async ({ place, category }) => {
+    const supabase = await clientForLimitedCaller();
     const result = await findListingsNearPlace(supabase, place, category);
     if (!result) {
       return textResult({ listings: [], note: "That place is not one Listoria covers yet. Ask the visitor for another city or neighborhood; do not guess." });

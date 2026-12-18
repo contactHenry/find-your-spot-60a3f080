@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { ToolError, type ToolContext } from "@lovable.dev/mcp-js";
+import { ToolError } from "@lovable.dev/mcp-js";
 
 type RuntimeGlobals = typeof globalThis & {
   Deno?: { env?: { get?: (name: string) => string | undefined } };
@@ -48,20 +48,16 @@ function supabasePublishableKey(): string {
   throw new Error("SUPABASE_PUBLISHABLE_KEY, SUPABASE_PUBLISHABLE_KEYS, or SUPABASE_ANON_KEY is required");
 }
 
-/** Database client that acts as the verified caller, so row-level security applies. */
-export function supabaseForUser(ctx: ToolContext) {
-  const token = ctx.getToken();
-  if (!token) throw new Error("supabaseForUser requires a verified OAuth token");
+/** Database client with the public key only, so it sees exactly what an anonymous visitor may see. */
+export function supabaseAnon() {
   return createClient(supabaseProjectUrl(), supabasePublishableKey(), {
-    global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
 
-/** Every tool starts here: signed-in callers only, then the per-user and site-wide rate limit. */
-export async function clientForLimitedCaller(ctx: ToolContext) {
-  if (!ctx.isAuthenticated()) throw new ToolError("Sign in to Listoria to use this tool.");
-  const supabase = supabaseForUser(ctx);
+/** Every tool starts here: the public client, after the site-wide rate limit has been counted. */
+export async function clientForLimitedCaller() {
+  const supabase = supabaseAnon();
   const { data, error } = await supabase.rpc("mcp_rate_limit_hit");
   if (error) throw new ToolError("Listoria tools are temporarily unavailable. Please try again shortly.");
   if (data !== true) throw new ToolError("Too many requests. Please wait a minute and try again.");

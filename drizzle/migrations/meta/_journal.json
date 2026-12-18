@@ -22,6 +22,13 @@
       "when": 1797575568538,
       "tag": "0002_listing_info_requests_and_mcp_rate_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797576673239,
+      "tag": "0003_mcp_public_access",
+      "breakpoints": true
     }
   ]
 }

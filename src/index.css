@@ -210,22 +210,6 @@ aiconnect-chat:not(:defined) > [slot="footer"] {
   line-height: 1.4;
   color: hsl(var(--assistant-muted));
 }
-.aiconnect-footer button {
-  border-radius: var(--radius);
-  border: 1px solid hsl(var(--assistant-border));
-  padding: 6px 10px;
-  font-weight: 600;
-  color: hsl(var(--assistant-foreground));
-  background: hsl(var(--assistant-control));
-}
-.aiconnect-footer button[data-primary] {
-  border-color: hsl(var(--assistant-brand));
-  color: hsl(var(--assistant-background));
-  background: hsl(var(--assistant-brand));
-}
-.aiconnect-footer button:disabled {
-  opacity: 0.6;
-}
 
 @layer components {
   .assistant-widget {

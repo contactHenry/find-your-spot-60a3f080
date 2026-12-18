@@ -13,8 +13,8 @@ export default defineTool({
     listing_id: z.string().uuid().describe("The listing id returned by a search."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ listing_id }, ctx) => {
-    const supabase = await clientForLimitedCaller(ctx);
+  handler: async ({ listing_id }) => {
+    const supabase = await clientForLimitedCaller();
     const listing = await getPublicListing(supabase, listing_id);
     if (!listing) return textResult({ listing: null, note: "No listing has that id. Search again instead of guessing." });
     return textResult({ listing: toListingJson(listing), note: DIRECTORY_NOTE });

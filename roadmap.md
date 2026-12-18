@@ -24,10 +24,10 @@
 # TensorPass AI Connect chat
 - [x] Shared listing search module used by the old chat function and the new tools.
 - [x] Info-request storage with limits; tool-call rate counter.
-- [x] MCP server protected with OAuth (user's choice): search_listings, find_listings_near, get_listing_details, request_listing_info.
+- [x] MCP server, public (user's revised choice; request tool behind the Approve card and server limits): search_listings, find_listings_near, get_listing_details, request_listing_info.
 - [x] AI Connect popup chat, themed, with the confirmation card; old HomepageAssistant kept behind one switch.
 - [x] Tests and README section.
 - [ ] Publish so the MCP server and approval page go live (waiting on the user).
-- [ ] After publish: live checks of sign-in, every tool and the confirmation card on desktop and phone (needs a real AI account or the site key).
+- [ ] After publish: live checks of every tool and the confirmation card on desktop and phone (needs a real AI account or the site key).
 - [ ] Switch the published site to the new chat (waiting on the user's go-ahead).
 - [ ] Add the TensorPass site key and its proof file once the user provides the key (waiting on the user).
